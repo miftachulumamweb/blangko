@@ -1,1 +1,2313 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Piagam Generator Ujian — Realtime Online</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Great+Vibes&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Montserrat:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Poppins:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
 
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warn: #d97706;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    /* HEADER */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .brand small {
+      display: block;
+      font-weight: 400;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: rgba(255,255,255,0.1);
+      color: #e2e8f0;
+    }
+    .sync-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #94a3b8;
+      flex-shrink: 0;
+    }
+    .sync-dot.online { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+    .sync-dot.syncing { background: #f59e0b; animation: pulse 0.9s infinite; }
+    .sync-dot.error { background: #ef4444; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .banner-warn {
+      background: #fef3c7;
+      color: #92400e;
+      border-bottom: 1px solid #fde68a;
+      padding: 10px 16px;
+      font-size: 13px;
+      display: none;
+    }
+    .banner-warn.show { display: block; }
+
+    /* QUICK NAV (MOBILE & DESKTOP JUMP) */
+    .quick-nav {
+      position: sticky;
+      top: 56px;
+      z-index: 35;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .quick-nav a {
+      text-decoration: none;
+      color: var(--text);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: 0.15s;
+    }
+    .quick-nav a:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* MAIN SINGLE-PAGE LAYOUT */
+    .workspace {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .col-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .col-preview {
+      position: sticky;
+      top: 108px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 10px;
+      }
+      .col-preview {
+        position: static;
+      }
+    }
+
+    /* CARDS */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      scroll-margin-top: 112px;
+    }
+    .card-header {
+      padding: 12px 14px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-title {
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* FORM CONTROLS */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+    }
+    textarea { resize: vertical; min-height: 54px; }
+    input[type="color"] {
+      width: 100%;
+      height: 36px;
+      padding: 2px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--primary); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+      background: #e2e8f0;
+      color: var(--text);
+    }
+    .btn:hover { filter: brightness(0.96); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: #fee2e2; color: var(--danger); border-color: #fecaca; }
+    .btn-outline { background: #fff; border-color: #cbd5e1; color: var(--text); }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; }
+    .btn-toggle.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .row-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    /* CHIPS VARIABEL */
+    .var-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .var-chip {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .var-chip:hover { background: #dbeafe; }
+
+    /* LAYER LIST */
+    .layer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    .layer-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+    .layer-item.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+    .layer-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .tag-type {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: #e2e8f0;
+      color: #334155;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .inspector-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* UPLOAD BOX */
+    .upload-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 480px) {
+      .upload-grid { grid-template-columns: 1fr; }
+    }
+    .upload-btn {
+      border: 1.5px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      background: #f8fafc;
+      transition: 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .upload-btn:hover { border-color: var(--primary); background: #eff6ff; }
+    .upload-btn strong { font-size: 12px; color: var(--text); }
+    .upload-btn span { font-size: 10.5px; color: var(--muted); }
+    .hidden-input { display: none; }
+
+    /* PREVIEW AREA */
+    .preview-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .preview-viewport {
+      width: 100%;
+      background: #cbd5e1;
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow: auto;
+      min-height: 260px;
+      touch-action: pan-x pan-y;
+    }
+    .cert-scale-wrapper {
+      position: relative;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
+      background: #fff;
+      flex-shrink: 0;
+    }
+    .cert-stage {
+      position: relative;
+      background: #ffffff;
+      overflow: hidden;
+      transform-origin: top left;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .cert-blangko {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .cert-margin-guide {
+      position: absolute;
+      border: 1.5px dashed rgba(37, 99, 235, 0.55);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .cert-el {
+      position: absolute;
+      cursor: grab;
+      z-index: 10;
+      touch-action: none;
+      border: 1.5px solid transparent;
+    }
+    .cert-el:active { cursor: grabbing; }
+    .cert-el.selected {
+      border: 1.5px dashed #2563eb;
+      background: rgba(37, 99, 235, 0.06);
+      z-index: 20;
+    }
+    .cert-text {
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      padding: 1px 3px;
+    }
+    .cert-img-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+      pointer-events: none;
+    }
+
+    /* DATA PESERTA TABLE */
+    .peserta-box {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      min-width: 620px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+    }
+    th {
+      background: #f8fafc;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    tr.active-row { background: #eff6ff; }
+    td input {
+      padding: 4px 6px;
+      font-size: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 4px;
+    }
+    td input:focus {
+      border-color: var(--primary);
+      background: #fff;
+      outline: none;
+    }
+
+    /* CETAK / DOWNLOAD */
+    .print-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .print-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 560px) {
+      .print-actions { grid-template-columns: 1fr; }
+    }
+
+    /* PRINT AREA (TERSEMBUNYI SAAT NORMAL, TAMPIL SAAT CETAK) */
+    #print-area { display: none; }
+
+    @media print {
+      body > *:not(#print-area) { display: none !important; }
+      html, body {
+        background: #fff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      #print-area {
+        display: block !important;
+      }
+      .print-page {
+        position: relative;
+        overflow: hidden;
+        background: #fff;
+        page-break-after: always;
+        break-after: page;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .print-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .print-page .cert-margin-guide { display: none !important; }
+      .print-page .cert-el { border-color: transparent !important; background: transparent !important; }
+    }
+  </style>
+  <style id="dynamic-print-style"></style>
+</head>
+<body>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div>
+        Piagam Generator Ujian
+        <small>Sinkron Otomatis 2 Arah Spreadsheets • Multi-Perangkat • Tanpa Penyimpanan Lokal</small>
+      </div>
+    </div>
+    <div class="sync-pill" id="syncPill">
+      <span class="sync-dot" id="syncDot"></span>
+      <span id="syncText">Menghubungkan ke Spreadsheets...</span>
+    </div>
+  </header>
+
+  <div class="banner-warn" id="configBanner">
+    <strong>URL Web App Google Apps Script belum dipasang!</strong>
+    Buka file HTML ini, lalu ganti nilai <code>GAS_WEB_APP_URL</code> di baris atas <code>&lt;script&gt;</code> dengan URL Deployment Google Apps Script Anda agar sinkronisasi online setiap 4 detik aktif.
+  </div>
+
+  <!-- NAVIGASI CEPAT 1 HALAMAN -->
+  <nav class="quick-nav">
+    <a href="#sec-blangko">1. Blangko</a>
+    <a href="#sec-text">2. Input Text</a>
+    <a href="#sec-image">3. Import Gambar</a>
+    <a href="#sec-preview">4. Preview & Peserta</a>
+    <a href="#sec-print">5. Cetak / Download</a>
+  </nav>
+
+  <!-- WORKSPACE SATU HALAMAN -->
+  <main class="workspace">
+
+    <!-- KOLOM KIRI: 1. BLANGKO, 2. INPUT TEXT, 3. IMPORT GAMBAR -->
+    <div class="col-controls">
+
+      <!-- 1. BLANGKO -->
+      <section class="card" id="sec-blangko">
+        <div class="card-header">
+          <div class="card-title"><span class="badge-num">1</span> Blangko & Halaman</div>
+        </div>
+        <div class="card-body">
+          <div class="grid-2">
+            <div class="field">
+              <label>Orientasi Halaman</label>
+              <select id="pageOrientation">
+                <option value="landscape">Landscape (Mendatar)</option>
+                <option value="portrait">Portrait (Tegak)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Ukuran Kertas</label>
+              <select id="paperSize">
+                <option value="A4">A4 (210 × 297 mm)</option>
+                <option value="F4">F4 (215 × 330 mm)</option>
+                <option value="custom">Custom (mm)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2" id="customPaperBox" style="display:none;">
+            <div class="field">
+              <label>Lebar Kertas (mm)</label>
+              <input type="number" id="customW" min="50" max="1000" value="210" />
+            </div>
+            <div class="field">
+              <label>Tinggi Kertas (mm)</label>
+              <input type="number" id="customH" min="50" max="1000" value="297" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>Margin</label>
+              <select id="marginPreset">
+                <option value="lebar">Lebar (25 mm)</option>
+                <option value="sedang">Sedang (15 mm)</option>
+                <option value="sempit">Sempit (8 mm)</option>
+                <option value="custom">Custom (mm)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Penyesuaian Blangko</label>
+              <select id="blangkoFit">
+                <option value="fill">Pas Ukuran Kertas (Penuh)</option>
+                <option value="cover">Proporsional (Cover)</option>
+                <option value="contain">Utuh (Contain)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-4" id="customMarginBox" style="display:none;">
+            <div class="field"><label>Atas</label><input type="number" id="mTop" min="0" max="100" value="15" /></div>
+            <div class="field"><label>Kanan</label><input type="number" id="mRight" min="0" max="100" value="15" /></div>
+            <div class="field"><label>Bawah</label><input type="number" id="mBottom" min="0" max="100" value="15" /></div>
+            <div class="field"><label>Kiri</label><input type="number" id="mLeft" min="0" max="100" value="15" /></div>
+          </div>
+
+          <div class="row-actions">
+            <label class="btn btn-primary" style="flex:1;">
+              Import Blangko (Gambar)
+              <input type="file" id="inputBlangko" class="hidden-input" accept="image/*" />
+            </label>
+            <button type="button" class="btn btn-danger" id="btnRemoveBlangko">Hapus Blangko</button>
+          </div>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;">
+            <input type="checkbox" id="showMarginGuide" checked />
+            Tampilkan garis bantu margin di Preview (tidak ikut tercetak)
+          </label>
+        </div>
+      </section>
+
+      <!-- 2. INPUT TEXT -->
+      <section class="card" id="sec-text">
+        <div class="card-header">
+          <div class="card-title"><span class="badge-num">2</span> Input Text</div>
+          <button type="button" class="btn btn-primary btn-sm" id="btnAddText">+ Tambah Tulisan</button>
+        </div>
+        <div class="card-body">
+          <div class="layer-list" id="textLayerList"></div>
+
+          <div class="inspector-box" id="textInspector" style="display:none;">
+            <div class="field">
+              <label>Isi Tulisan (klik variabel di bawah untuk data otomatis peserta)</label>
+              <textarea id="txtContent"></textarea>
+              <div class="var-chips" id="varChips">
+                <button type="button" class="var-chip" data-var="{{NAMA}}">{{NAMA}}</button>
+                <button type="button" class="var-chip" data-var="{{NIS}}">{{NIS}}</button>
+                <button type="button" class="var-chip" data-var="{{KELAS}}">{{KELAS}}</button>
+                <button type="button" class="var-chip" data-var="{{NILAI}}">{{NILAI}}</button>
+                <button type="button" class="var-chip" data-var="{{PREDIKAT}}">{{PREDIKAT}}</button>
+                <button type="button" class="var-chip" data-var="{{NO_PIAGAM}}">{{NO_PIAGAM}}</button>
+                <button type="button" class="var-chip" data-var="{{TANGGAL}}">{{TANGGAL}}</button>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label>Jenis Font</label>
+                <select id="txtFont">
+                  <option value="'Cinzel', serif">Cinzel (Formal Piagam)</option>
+                  <option value="'Playfair Display', serif">Playfair Display</option>
+                  <option value="'Great Vibes', cursive">Great Vibes (Kaligrafi)</option>
+                  <option value="'Merriweather', serif">Merriweather</option>
+                  <option value="'Montserrat', sans-serif">Montserrat</option>
+                  <option value="'Poppins', sans-serif">Poppins</option>
+                  <option value="Georgia, serif">Georgia</option>
+                  <option value="'Times New Roman', serif">Times New Roman</option>
+                  <option value="Arial, sans-serif">Arial</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Ukuran Font (pt)</label>
+                <input type="number" id="txtSize" min="6" max="120" step="0.5" />
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="field">
+                <label>Warna Teks</label>
+                <input type="color" id="txtColor" />
+              </div>
+              <div class="field">
+                <label>Perataan</label>
+                <select id="txtAlign">
+                  <option value="left">Kiri</option>
+                  <option value="center">Tengah</option>
+                  <option value="right">Kanan</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Lebar Kotak (mm)</label>
+                <input type="number" id="txtWidth" min="15" max="400" step="1" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Gaya Tulisan</label>
+              <div class="row-actions">
+                <button type="button" class="btn btn-outline btn-sm btn-toggle" id="btnBold"><b>B</b></button>
+                <button type="button" class="btn btn-outline btn-sm btn-toggle" id="btnItalic"><i>I</i></button>
+                <button type="button" class="btn btn-outline btn-sm btn-toggle" id="btnUnderline"><u>U</u></button>
+                <button type="button" class="btn btn-outline btn-sm btn-toggle" id="btnUpper">AA</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnCenterXText">Tengahkan Horizontal</button>
+              </div>
+            </div>
+
+            <div class="grid-4">
+              <div class="field"><label>Posisi X (mm)</label><input type="number" id="txtX" step="0.5" /></div>
+              <div class="field"><label>Posisi Y (mm)</label><input type="number" id="txtY" step="0.5" /></div>
+              <div class="field"><label>Spasi Huruf</label><input type="number" id="txtSpacing" min="-2" max="20" step="0.5" /></div>
+              <div class="field"><label>Tinggi Baris</label><input type="number" id="txtLineHeight" min="0.8" max="3" step="0.1" /></div>
+            </div>
+
+            <div class="row-actions" style="justify-content:space-between;">
+              <button type="button" class="btn btn-outline btn-sm" id="btnDupText">Duplikat</button>
+              <button type="button" class="btn btn-danger btn-sm" id="btnDelText">Hapus Tulisan</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. IMPORT GAMBAR -->
+      <section class="card" id="sec-image">
+        <div class="card-header">
+          <div class="card-title"><span class="badge-num">3</span> Import Gambar</div>
+        </div>
+        <div class="card-body">
+          <div class="upload-grid">
+            <label class="upload-btn">
+              <strong>+ Gambar Biasa</strong>
+              <span>Foto / hiasan normal</span>
+              <input type="file" id="inputImgNormal" class="hidden-input" accept="image/*" />
+            </label>
+            <label class="upload-btn">
+              <strong>+ Stempel / TTD</strong>
+              <span>Auto hapus background</span>
+              <input type="file" id="inputImgStamp" class="hidden-input" accept="image/*" />
+            </label>
+            <label class="upload-btn">
+              <strong>+ Logo</strong>
+              <span>Auto hapus background</span>
+              <input type="file" id="inputImgLogo" class="hidden-input" accept="image/*" />
+            </label>
+          </div>
+
+          <div class="layer-list" id="imageLayerList"></div>
+
+          <div class="inspector-box" id="imageInspector" style="display:none;">
+            <div class="row-actions" style="justify-content:space-between;">
+              <strong id="imgInspLabel" style="font-size:12.5px;">Pengaturan Gambar</strong>
+              <span class="tag-type" id="imgInspKind">BIASA</span>
+            </div>
+
+            <div class="grid-3">
+              <div class="field"><label>Posisi X (mm)</label><input type="number" id="imgX" step="0.5" /></div>
+              <div class="field"><label>Posisi Y (mm)</label><input type="number" id="imgY" step="0.5" /></div>
+              <div class="field"><label>Ukuran Lebar (mm)</label><input type="number" id="imgW" min="5" max="350" step="1" /></div>
+            </div>
+
+            <div class="field">
+              <label>Kemiringan / Rotasi: <strong id="imgRotVal">0°</strong></label>
+              <input type="range" id="imgRot" min="-180" max="180" step="1" value="0" />
+            </div>
+
+            <div class="field">
+              <label>Transparansi / Opasitas: <strong id="imgOpacityVal">100%</strong></label>
+              <input type="range" id="imgOpacity" min="10" max="100" step="1" value="100" />
+            </div>
+
+            <div id="bgRemoveControls" style="display:none; border-top:1px solid #cbd5e1; padding-top:8px;">
+              <div class="field">
+                <label>Sensitivitas Hapus Background Otomatis: <strong id="imgTolVal">38</strong></label>
+                <input type="range" id="imgTol" min="5" max="120" step="1" value="38" />
+              </div>
+              <div class="field" style="margin-top:6px;">
+                <label>Mode Hapus Background</label>
+                <select id="imgBgMode">
+                  <option value="global">Global (Cocok untuk Stempel & Tanda Tangan)</option>
+                  <option value="edge">Dari Tepi (Cocok untuk Logo agar isi putih aman)</option>
+                  <option value="none">Nonaktif (Tampilkan Asli)</option>
+                </select>
+              </div>
+              <small style="color:var(--muted);font-size:11px;display:block;margin-top:4px;">
+                Catatan: Atur sensitivitas langsung setelah mengimpor gambar pada sesi ini.
+              </small>
+            </div>
+
+            <div class="row-actions" style="justify-content:space-between;">
+              <button type="button" class="btn btn-outline btn-sm" id="btnResetRot">Reset 0°</button>
+              <button type="button" class="btn btn-danger btn-sm" id="btnDelImg">Hapus Gambar</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- KOLOM KANAN: 4. PREVIEW & PESERTA, 5. CETAK / DOWNLOAD -->
+    <div class="col-preview">
+
+      <!-- 4. PREVIEW -->
+      <section class="card" id="sec-preview">
+        <div class="card-header">
+          <div class="card-title"><span class="badge-num">4</span> Preview Hasil Cetak (Geser Elemen Langsung)</div>
+          <div class="row-actions">
+            <span id="paperInfoBadge" style="font-size:11.5px;color:var(--muted);font-weight:600;">A4 Landscape</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="preview-viewport" id="previewViewport">
+            <div class="cert-scale-wrapper" id="certScaleWrapper">
+              <div class="cert-stage" id="certStage"></div>
+            </div>
+          </div>
+
+          <!-- DATA PESERTA UJIAN (TERSINKRON 2 ARAH DENGAN SHEET 'Peserta') -->
+          <div class="peserta-box">
+            <div class="preview-toolbar">
+              <strong style="font-size:13px;">Data Peserta Ujian (Sinkron Otomatis ke Sheet "Peserta")</strong>
+              <button type="button" class="btn btn-outline btn-sm" id="btnAddPeserta">+ Tambah Peserta</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>No. Piagam</th>
+                    <th>Nama Peserta</th>
+                    <th>NIS</th>
+                    <th>Kelas</th>
+                    <th>Nilai</th>
+                    <th>Predikat</th>
+                    <th>Tanggal</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="pesertaTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. CETAK / DOWNLOAD -->
+      <section class="card" id="sec-print">
+        <div class="card-header">
+          <div class="card-title"><span class="badge-num">5</span> Cetak / Download</div>
+        </div>
+        <div class="card-body">
+          <div class="print-nav">
+            <button type="button" class="btn btn-outline" id="btnPrevPeserta">← Back</button>
+            <div style="text-align:center;flex:1;min-width:160px;">
+              <div id="activePesertaTitle" style="font-weight:700;font-size:13.5px;">-</div>
+              <div id="activePesertaCounter" style="font-size:11.5px;color:var(--muted);">0 / 0</div>
+            </div>
+            <button type="button" class="btn btn-outline" id="btnNextPeserta">Next →</button>
+          </div>
+
+          <div class="print-actions">
+            <button type="button" class="btn btn-primary" id="btnPrintSingle">Cetak Piagam Ini</button>
+            <button type="button" class="btn btn-success" id="btnDownloadPng">Download PNG Ini</button>
+            <button type="button" class="btn" style="background:#0f172a;color:#fff;" id="btnPrintMass">Cetak Masal Semua</button>
+          </div>
+          <small style="color:var(--muted);font-size:11.5px;">
+            Tips: Pada dialog cetak browser, aktifkan <b>Grafik Latar Belakang (Background Graphics)</b> dan pilih <b>Margin: Tidak Ada (None)</b>. Untuk menyimpan PDF, pilih tujuan printer <b>Simpan sebagai PDF</b>.
+          </small>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- AREA CETAK KHUSUS -->
+  <div id="print-area"></div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI DEPLOYMENT URL GOOGLE APPS SCRIPT (TANAM LANGSUNG DI SINI)
+    // =========================================================================
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/PASTE_DEPLOYMENT_URL_ANDA_DISINI/exec";
+    const SYNC_INTERVAL_MS = 4000; // Sinkronisasi otomatis setiap 4 detik
+    const PUSH_DEBOUNCE_MS = 650;  // Jeda pengiriman otomatis setelah edit
+
+    // =========================================================================
+    // KONSTANTA & STATE IN-MEMORY (TANPA PENYIMPANAN LOKAL / NO LOCALSTORAGE)
+    // =========================================================================
+    const PX_PER_MM = 96 / 25.4; // Standar CSS 1mm = 3.7795275591px
+    const PAPER_PRESETS = {
+      A4: { w: 210, h: 297 },
+      F4: { w: 215, h: 330 }
+    };
+    const MARGIN_PRESETS = {
+      lebar:  { top: 25, right: 25, bottom: 25, left: 25 },
+      sedang: { top: 15, right: 15, bottom: 15, left: 15 },
+      sempit: { top: 8,  right: 8,  bottom: 8,  left: 8  }
+    };
+
+    function createDefaultConfig() {
+      return {
+        blangko: {
+          orientation: 'landscape',
+          paperSize: 'A4',
+          customW: 210,
+          customH: 297,
+          marginPreset: 'sedang',
+          margin: { top: 15, right: 15, bottom: 15, left: 15 },
+          fit: 'fill',
+          mediaId: ''
+        },
+        texts: [
+          {
+            id: 't_judul',
+            content: 'PIAGAM PENGHARGAAN',
+            x: 28.5, y: 26, width: 240,
+            fontFamily: "'Cinzel', serif",
+            fontSize: 28,
+            color: '#1e3a8a',
+            align: 'center',
+            bold: true, italic: false, underline: false, uppercase: true,
+            letterSpacing: 2, lineHeight: 1.2
+          },
+          {
+            id: 't_nomor',
+            content: 'Nomor: {{NO_PIAGAM}}',
+            x: 28.5, y: 42, width: 240,
+            fontFamily: "'Montserrat', sans-serif",
+            fontSize: 11,
+            color: '#475569',
+            align: 'center',
+            bold: false, italic: false, underline: false, uppercase: false,
+            letterSpacing: 0.5, lineHeight: 1.3
+          },
+          {
+            id: 't_sub',
+            content: 'Diberikan kepada:',
+            x: 28.5, y: 60, width: 240,
+            fontFamily: "'Poppins', sans-serif",
+            fontSize: 13,
+            color: '#334155',
+            align: 'center',
+            bold: false, italic: false, underline: false, uppercase: false,
+            letterSpacing: 0, lineHeight: 1.4
+          },
+          {
+            id: 't_nama',
+            content: '{{NAMA}}',
+            x: 28.5, y: 74, width: 240,
+            fontFamily: "'Playfair Display', serif",
+            fontSize: 30,
+            color: '#0f172a',
+            align: 'center',
+            bold: true, italic: false, underline: true, uppercase: false,
+            letterSpacing: 0.5, lineHeight: 1.2
+          },
+          {
+            id: 't_detail',
+            content: 'NIS: {{NIS}}  •  Kelas: {{KELAS}}\nTelah menyelesaikan Ujian dengan Nilai {{NILAI}} ({{PREDIKAT}})',
+            x: 38.5, y: 104, width: 220,
+            fontFamily: "'Poppins', sans-serif",
+            fontSize: 12.5,
+            color: '#1e293b',
+            align: 'center',
+            bold: false, italic: false, underline: false, uppercase: false,
+            letterSpacing: 0, lineHeight: 1.6
+          },
+          {
+            id: 't_tgl',
+            content: '{{TANGGAL}}\nKetua Panitia Ujian',
+            x: 185, y: 145, width: 85,
+            fontFamily: "'Poppins', sans-serif",
+            fontSize: 11.5,
+            color: '#1e293b',
+            align: 'center',
+            bold: false, italic: false, underline: false, uppercase: false,
+            letterSpacing: 0, lineHeight: 1.5
+          }
+        ],
+        images: []
+      };
+    }
+
+    // State RAM
+    let state = {
+      config: createDefaultConfig(),
+      peserta: [
+        { NO_PIAGAM: '001/UJIAN/2026', NAMA: 'Ahmad Fauzi', NIS: '2026001', KELAS: 'XII IPA 1', NILAI: '94', PREDIKAT: 'Sangat Baik', TANGGAL: '18 Desember 2026' }
+      ]
+    };
+
+    const mediaStore = {};        // { mediaId: processedDataUrl } -> sinkron dengan Sheet Media
+    const rawUploadBuffer = {};   // { mediaId: originalDataUrl } -> RAM sesi ini untuk slider sensitivitas hapus BG
+    const pendingNewMedia = {};   // { mediaId: dataUrl } -> antrean upload media baru/ubah
+
+    let selectedType = 'text';    // 'text' | 'image' | null
+    let selectedId = 't_nama';
+    let currentPesertaIdx = 0;
+    let currentPreviewScale = 1;
+
+    // Kontrol Sinkronisasi Otomatis
+    let lastServerHash = '';
+    let isDirtyConfig = false;
+    let isDirtyPeserta = false;
+    let isPushing = false;
+    let isPulling = false;
+    let pushTimer = null;
+    let pollTimer = null;
+    let hasInitialSynced = false;
+
+    function isGasConfigured() {
+      return GAS_WEB_APP_URL &&
+        GAS_WEB_APP_URL.startsWith('https://script.google.com/') &&
+        !GAS_WEB_APP_URL.includes('PASTE_DEPLOYMENT_URL');
+    }
+
+    // =========================================================================
+    // UTILITAS
+    // =========================================================================
+    function uid(prefix) {
+      return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function escapeHtml(str) {
+      return String(str === null || str === undefined ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getPaperDimensions() {
+      const b = state.config.blangko;
+      let w, h;
+      if (b.paperSize === 'custom') {
+        w = Math.max(50, Number(b.customW) || 210);
+        h = Math.max(50, Number(b.customH) || 297);
+      } else {
+        const p = PAPER_PRESETS[b.paperSize] || PAPER_PRESETS.A4;
+        w = p.w;
+        h = p.h;
+      }
+      if (b.orientation === 'landscape' && w < h) {
+        return { w: h, h: w };
+      }
+      if (b.orientation === 'portrait' && w > h) {
+        return { w: h, h: w };
+      }
+      return { w, h };
+    }
+
+    function getMarginValues() {
+      const b = state.config.blangko;
+      if (b.marginPreset !== 'custom' && MARGIN_PRESETS[b.marginPreset]) {
+        return MARGIN_PRESETS[b.marginPreset];
+      }
+      return b.margin || { top: 15, right: 15, bottom: 15, left: 15 };
+    }
+
+    function getActivePeserta() {
+      if (!state.peserta.length) {
+        return { NO_PIAGAM: '', NAMA: '(Belum ada data peserta)', NIS: '', KELAS: '', NILAI: '', PREDIKAT: '', TANGGAL: '' };
+      }
+      if (currentPesertaIdx >= state.peserta.length) currentPesertaIdx = state.peserta.length - 1;
+      if (currentPesertaIdx < 0) currentPesertaIdx = 0;
+      return state.peserta[currentPesertaIdx];
+    }
+
+    function resolveVariables(text, pesertaObj) {
+      const p = pesertaObj || getActivePeserta();
+      return String(text || '').replace(/\{\{\s*([A-Za-z0-9_]+)\s*\}\}/g, function (_, key) {
+        const upper = key.toUpperCase();
+        return p[upper] !== undefined ? p[upper] : '';
+      });
+    }
+
+    function getActiveMediaIds() {
+      const ids = [];
+      if (state.config.blangko.mediaId) ids.push(state.config.blangko.mediaId);
+      state.config.images.forEach(function (img) {
+        if (img.mediaId) ids.push(img.mediaId);
+      });
+      return ids;
+    }
+
+    function setSyncStatus(mode, message) {
+      const dot = document.getElementById('syncDot');
+      const txt = document.getElementById('syncText');
+      dot.className = 'sync-dot ' + mode;
+      txt.textContent = message;
+    }
+
+    // =========================================================================
+    // SINKRONISASI OTOMATIS 2 ARAH (TANPA TOMBOL, SETIAP 4 DETIK)
+    // =========================================================================
+    function scheduleAutoPush(opts) {
+      const o = opts || {};
+      if (o.config !== false) isDirtyConfig = true;
+      if (o.peserta) isDirtyPeserta = true;
+
+      if (!isGasConfigured()) return;
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(pushToSpreadsheet, PUSH_DEBOUNCE_MS);
+    }
+
+    async function pushToSpreadsheet() {
+      if (!isGasConfigured() || isPushing) return;
+      if (!isDirtyConfig && !isDirtyPeserta && Object.keys(pendingNewMedia).length === 0) return;
+
+      isPushing = true;
+      setSyncStatus('syncing', 'Menyimpan otomatis ke Spreadsheets...');
+
+      const payload = {
+        activeMediaIds: getActiveMediaIds()
+      };
+      const sendConfig = isDirtyConfig;
+      const sendPeserta = isDirtyPeserta;
+      const mediaBatch = Object.assign({}, pendingNewMedia);
+
+      if (sendConfig) payload.config = state.config;
+      if (sendPeserta) payload.peserta = state.peserta;
+      if (Object.keys(mediaBatch).length > 0) payload.newMedia = mediaBatch;
+
+      // Reset flag sebelum await; jika user mengubah lagi saat request berjalan, flag akan aktif kembali
+      isDirtyConfig = false;
+      isDirtyPeserta = false;
+      Object.keys(mediaBatch).forEach(function (k) { delete pendingNewMedia[k]; });
+
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Gagal menyimpan');
+
+        if (data.hash) lastServerHash = data.hash;
+        const jam = new Date().toLocaleTimeString('id-ID');
+        setSyncStatus('online', 'Tersinkron otomatis • ' + jam);
+      } catch (err) {
+        // Kembalikan flag untuk dicoba ulang
+        if (sendConfig) isDirtyConfig = true;
+        if (sendPeserta) isDirtyPeserta = true;
+        Object.assign(pendingNewMedia, mediaBatch);
+        setSyncStatus('error', 'Gagal sinkron kirim: ' + err.message);
+      } finally {
+        isPushing = false;
+        if (isDirtyConfig || isDirtyPeserta || Object.keys(pendingNewMedia).length > 0) {
+          clearTimeout(pushTimer);
+          pushTimer = setTimeout(pushToSpreadsheet, 1500);
+        }
+      }
+    }
+
+    async function pullFromSpreadsheet() {
+      if (!isGasConfigured() || isPulling || isPushing) return;
+      // Jangan timpa saat ada perubahan lokal yang belum terkirim
+      if (isDirtyConfig || isDirtyPeserta || Object.keys(pendingNewMedia).length > 0) return;
+
+      isPulling = true;
+      try {
+        const knownIds = Object.keys(mediaStore).join(',');
+        const sep = GAS_WEB_APP_URL.includes('?') ? '&' : '?';
+        const url = GAS_WEB_APP_URL + sep +
+          'hash=' + encodeURIComponent(lastServerHash) +
+          '&knownMedia=' + encodeURIComponent(knownIds) +
+          '&_t=' + Date.now();
+
+        const res = await fetch(url, { method: 'GET', redirect: 'follow', cache: 'no-store' });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Gagal menarik data');
+
+        const jam = new Date().toLocaleTimeString('id-ID');
+
+        if (data.unchanged) {
+          hasInitialSynced = true;
+          setSyncStatus('online', 'Online (Auto 4 dtk) • ' + jam);
+          return;
+        }
+
+        // Ada perubahan dari Spreadsheets atau perangkat lain
+        lastServerHash = data.hash || '';
+
+        if (data.media && typeof data.media === 'object') {
+          Object.keys(data.media).forEach(function (id) {
+            mediaStore[id] = data.media[id];
+          });
+        }
+        // Bersihkan media RAM yang sudah dihapus di server
+        if (Array.isArray(data.activeMediaIds)) {
+          const activeSet = new Set(data.activeMediaIds);
+          Object.keys(mediaStore).forEach(function (id) {
+            if (!activeSet.has(id) && !pendingNewMedia[id]) delete mediaStore[id];
+          });
+        }
+
+        if (data.config && data.config.blangko) {
+          state.config = data.config;
+        } else if (!hasInitialSynced) {
+          // Spreadsheet baru pertama kali dipakai -> kirim konfigurasi awal otomatis
+          scheduleAutoPush({ config: true, peserta: false });
+        }
+
+        if (Array.isArray(data.peserta)) {
+          state.peserta = data.peserta;
+        }
+
+        hasInitialSynced = true;
+        renderAllUI();
+        setSyncStatus('online', 'Diperbarui dari Spreadsheets • ' + jam);
+      } catch (err) {
+        setSyncStatus('error', 'Offline / Gagal tarik: ' + err.message);
+      } finally {
+        isPulling = false;
+      }
+    }
+
+    function startRealtimeSync() {
+      if (!isGasConfigured()) {
+        document.getElementById('configBanner').classList.add('show');
+        setSyncStatus('error', 'URL Google Apps Script belum dipasang');
+        return;
+      }
+      pullFromSpreadsheet();
+      pollTimer = setInterval(pullFromSpreadsheet, SYNC_INTERVAL_MS);
+    }
+
+    // =========================================================================
+    // PEMROSESAN GAMBAR & HAPUS BACKGROUND OTOMATIS
+    // =========================================================================
+    function readFileAsResizedDataUrl(file, maxDim, mimeType, quality) {
+      return new Promise(function (resolve, reject) {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = function () {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              const ratio = Math.min(maxDim / w, maxDim / h);
+              w = Math.round(w * ratio);
+              h = Math.round(h * ratio);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve({
+              dataUrl: canvas.toDataURL(mimeType || 'image/png', quality || 0.86),
+              aspect: w / h
+            });
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function removeBackgroundFromDataUrl(srcDataUrl, mode, tolerance) {
+      return new Promise(function (resolve, reject) {
+        if (mode === 'none') {
+          resolve(srcDataUrl);
+          return;
+        }
+        const img = new Image();
+        img.onerror = reject;
+        img.onload = function () {
+          const w = img.width;
+          const h = img.height;
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          ctx.drawImage(img, 0, 0);
+
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const d = imgData.data;
+
+          // Ambil rata-rata warna 4 sudut sebagai referensi warna background
+          const corners = [
+            0,
+            (w - 1) * 4,
+            ((h - 1) * w) * 4,
+            ((h - 1) * w + (w - 1)) * 4
+          ];
+          let bgR = 0, bgG = 0, bgB = 0;
+          corners.forEach(function (idx) {
+            bgR += d[idx];
+            bgG += d[idx + 1];
+            bgB += d[idx + 2];
+          });
+          bgR = Math.round(bgR / 4);
+          bgG = Math.round(bgG / 4);
+          bgB = Math.round(bgB / 4);
+
+          const tol = Number(tolerance) || 38;
+          const distThreshold = tol * 2.2;
+          const featherBand = 24;
+
+          if (mode === 'global') {
+            // Cocok untuk stempel & tanda tangan (menghapus latar putih/terang termasuk di dalam rongga huruf/lingkaran)
+            const lumCut = Math.max(115, 255 - tol * 1.35);
+            for (let i = 0; i < d.length; i += 4) {
+              const r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3];
+              if (a === 0) continue;
+
+              const dr = r - bgR, dg = g - bgG, db = b - bgB;
+              const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+              const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+              const maxC = Math.max(r, g, b);
+              const minC = Math.min(r, g, b);
+              const sat = maxC - minC;
+
+              if (dist < distThreshold || (lum > lumCut && sat < 38)) {
+                d[i + 3] = 0;
+              } else if (dist < distThreshold + featherBand) {
+                const factor = (dist - distThreshold) / featherBand;
+                d[i + 3] = Math.round(a * factor);
+              }
+            }
+          } else if (mode === 'edge') {
+            // BFS Flood-Fill dari seluruh tepi gambar (cocok untuk Logo agar bagian putih di dalam logo tidak terhapus)
+            const visited = new Uint8Array(w * h);
+            const queue = new Int32Array(w * h);
+            let head = 0, tail = 0;
+
+            function colorDist(pos) {
+              const i = pos * 4;
+              const dr = d[i] - bgR;
+              const dg = d[i + 1] - bgG;
+              const db = d[i + 2] - bgB;
+              return Math.sqrt(dr * dr + dg * dg + db * db);
+            }
+
+            function enqueueIfMatch(x, y) {
+              const pos = y * w + x;
+              if (visited[pos]) return;
+              if (colorDist(pos) <= distThreshold) {
+                visited[pos] = 1;
+                queue[tail++] = pos;
+              }
+            }
+
+            for (let x = 0; x < w; x++) {
+              enqueueIfMatch(x, 0);
+              enqueueIfMatch(x, h - 1);
+            }
+            for (let y = 0; y < h; y++) {
+              enqueueIfMatch(0, y);
+              enqueueIfMatch(w - 1, y);
+            }
+
+            while (head < tail) {
+              const pos = queue[head++];
+              d[pos * 4 + 3] = 0;
+              const x = pos % w;
+              const y = (pos - x) / w;
+              if (x > 0) enqueueIfMatch(x - 1, y);
+              if (x < w - 1) enqueueIfMatch(x + 1, y);
+              if (y > 0) enqueueIfMatch(x, y - 1);
+              if (y < h - 1) enqueueIfMatch(x, y + 1);
+            }
+
+            // Haluskan tepian piksel yang berbatasan dengan area transparan
+            for (let y = 1; y < h - 1; y++) {
+              for (let x = 1; x < w - 1; x++) {
+                const pos = y * w + x;
+                if (visited[pos]) continue;
+                if (visited[pos - 1] || visited[pos + 1] || visited[pos - w] || visited[pos + w]) {
+                  const dist = colorDist(pos);
+                  if (dist < distThreshold + featherBand) {
+                    const factor = Math.max(0, (dist - distThreshold * 0.7) / (featherBand + distThreshold * 0.3));
+                    d[pos * 4 + 3] = Math.round(d[pos * 4 + 3] * factor);
+                  }
+                }
+              }
+            }
+          }
+
+          ctx.putImageData(imgData, 0, 0);
+          resolve(canvas.toDataURL('image/png'));
+        };
+        img.src = srcDataUrl;
+      });
+    }
+
+    // =========================================================================
+    // RENDER UI KONTROL & PREVIEW
+    // =========================================================================
+    function renderAllUI() {
+      syncBlangkoControls();
+      renderTextLayerList();
+      renderTextInspector();
+      renderImageLayerList();
+      renderImageInspector();
+      renderPesertaTable();
+      renderPrintNavigator();
+      renderPreviewStage();
+    }
+
+    function syncBlangkoControls() {
+      const b = state.config.blangko;
+      document.getElementById('pageOrientation').value = b.orientation;
+      document.getElementById('paperSize').value = b.paperSize;
+      document.getElementById('customPaperBox').style.display = b.paperSize === 'custom' ? 'grid' : 'none';
+      document.getElementById('customW').value = b.customW || 210;
+      document.getElementById('customH').value = b.customH || 297;
+
+      document.getElementById('marginPreset').value = b.marginPreset;
+      document.getElementById('customMarginBox').style.display = b.marginPreset === 'custom' ? 'grid' : 'none';
+      const m = getMarginValues();
+      document.getElementById('mTop').value = m.top;
+      document.getElementById('mRight').value = m.right;
+      document.getElementById('mBottom').value = m.bottom;
+      document.getElementById('mLeft').value = m.left;
+
+      document.getElementById('blangkoFit').value = b.fit || 'fill';
+
+      const dim = getPaperDimensions();
+      const labelOrient = b.orientation === 'landscape' ? 'Landscape' : 'Portrait';
+      document.getElementById('paperInfoBadge').textContent =
+        b.paperSize.toUpperCase() + ' ' + labelOrient + ' (' + dim.w + ' × ' + dim.h + ' mm)';
+    }
+
+    function renderTextLayerList() {
+      const container = document.getElementById('textLayerList');
+      if (!state.config.texts.length) {
+        container.innerHTML = '<div style="font-size:12px;color:var(--muted);">Belum ada tulisan. Klik "+ Tambah Tulisan".</div>';
+        return;
+      }
+      container.innerHTML = state.config.texts.map(function (t) {
+        const active = selectedType === 'text' && selectedId === t.id ? 'active' : '';
+        const previewTxt = (t.content || '(Kosong)').replace(/\n/g, ' ');
+        return '<div class="layer-item ' + active + '" data-select-text="' + t.id + '">' +
+          '<span class="tag-type">TEKS</span>' +
+          '<span class="layer-label">' + escapeHtml(previewTxt) + '</span>' +
+          '</div>';
+      }).join('');
+    }
+
+    function renderTextInspector() {
+      const box = document.getElementById('textInspector');
+      const item = selectedType === 'text'
+        ? state.config.texts.find(function (t) { return t.id === selectedId; })
+        : null;
+
+      if (!item) {
+        box.style.display = 'none';
+        return;
+      }
+      box.style.display = 'flex';
+      if (document.activeElement !== document.getElementById('txtContent')) {
+        document.getElementById('txtContent').value = item.content || '';
+      }
+      document.getElementById('txtFont').value = item.fontFamily || "'Poppins', sans-serif";
+      document.getElementById('txtSize').value = item.fontSize || 14;
+      document.getElementById('txtColor').value = item.color || '#0f172a';
+      document.getElementById('txtAlign').value = item.align || 'center';
+      document.getElementById('txtWidth').value = item.width || 120;
+      document.getElementById('txtX').value = Number(item.x || 0).toFixed(1);
+      document.getElementById('txtY').value = Number(item.y || 0).toFixed(1);
+      document.getElementById('txtSpacing').value = item.letterSpacing || 0;
+      document.getElementById('txtLineHeight').value = item.lineHeight || 1.3;
+
+      document.getElementById('btnBold').classList.toggle('active', !!item.bold);
+      document.getElementById('btnItalic').classList.toggle('active', !!item.italic);
+      document.getElementById('btnUnderline').classList.toggle('active', !!item.underline);
+      document.getElementById('btnUpper').classList.toggle('active', !!item.uppercase);
+    }
+
+    function renderImageLayerList() {
+      const container = document.getElementById('imageLayerList');
+      if (!state.config.images.length) {
+        container.innerHTML = '<div style="font-size:12px;color:var(--muted);">Belum ada gambar, stempel, tanda tangan, atau logo.</div>';
+        return;
+      }
+      const kindMap = { normal: 'BIASA', stamp: 'STEMPEL/TTD', logo: 'LOGO' };
+      container.innerHTML = state.config.images.map(function (im, idx) {
+        const active = selectedType === 'image' && selectedId === im.id ? 'active' : '';
+        return '<div class="layer-item ' + active + '" data-select-img="' + im.id + '">' +
+          '<span class="tag-type">' + (kindMap[im.kind] || 'IMG') + '</span>' +
+          '<span class="layer-label">' + escapeHtml(im.name || ('Gambar #' + (idx + 1))) + '</span>' +
+          '</div>';
+      }).join('');
+    }
+
+    function renderImageInspector() {
+      const box = document.getElementById('imageInspector');
+      const item = selectedType === 'image'
+        ? state.config.images.find(function (im) { return im.id === selectedId; })
+        : null;
+
+      if (!item) {
+        box.style.display = 'none';
+        return;
+      }
+      box.style.display = 'flex';
+      const kindMap = { normal: 'GAMBAR BIASA', stamp: 'STEMPEL / TTD', logo: 'LOGO' };
+      document.getElementById('imgInspLabel').textContent = item.name || 'Gambar';
+      document.getElementById('imgInspKind').textContent = kindMap[item.kind] || 'GAMBAR';
+
+      document.getElementById('imgX').value = Number(item.x || 0).toFixed(1);
+      document.getElementById('imgY').value = Number(item.y || 0).toFixed(1);
+      document.getElementById('imgW').value = Number(item.width || 40).toFixed(1);
+      document.getElementById('imgRot').value = item.rotation || 0;
+      document.getElementById('imgRotVal').textContent = (item.rotation || 0) + '°';
+      const opPct = Math.round((item.opacity !== undefined ? item.opacity : 1) * 100);
+      document.getElementById('imgOpacity').value = opPct;
+      document.getElementById('imgOpacityVal').textContent = opPct + '%';
+
+      const bgBox = document.getElementById('bgRemoveControls');
+      if (item.kind === 'stamp' || item.kind === 'logo') {
+        bgBox.style.display = 'block';
+        document.getElementById('imgTol').value = item.bgTolerance || 38;
+        document.getElementById('imgTolVal').textContent = item.bgTolerance || 38;
+        document.getElementById('imgBgMode').value = item.bgMode || (item.kind === 'logo' ? 'edge' : 'global');
+      } else {
+        bgBox.style.display = 'none';
+      }
+    }
+
+    function renderPesertaTable() {
+      const tbody = document.getElementById('pesertaTableBody');
+      const cols = ['NO_PIAGAM', 'NAMA', 'NIS', 'KELAS', 'NILAI', 'PREDIKAT', 'TANGGAL'];
+      if (!state.peserta.length) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:14px;">Belum ada data peserta. Tambah dari sini atau langsung di Google Spreadsheets.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = state.peserta.map(function (p, idx) {
+        const activeCls = idx === currentPesertaIdx ? 'active-row' : '';
+        const inputs = cols.map(function (c) {
+          return '<td><input type="text" data-pidx="' + idx + '" data-pcol="' + c + '" value="' + escapeHtml(p[c] || '') + '" /></td>';
+        }).join('');
+        return '<tr class="' + activeCls + '" data-prow="' + idx + '">' +
+          '<td><b>' + (idx + 1) + '</b></td>' +
+          inputs +
+          '<td><button type="button" class="btn btn-danger btn-sm" data-del-peserta="' + idx + '">×</button></td>' +
+          '</tr>';
+      }).join('');
+    }
+
+    function renderPrintNavigator() {
+      const total = state.peserta.length;
+      const p = getActivePeserta();
+      document.getElementById('activePesertaTitle').textContent = total ? (p.NAMA || '(Tanpa Nama)') : 'Tidak ada peserta';
+      document.getElementById('activePesertaCounter').textContent = total ? ('Peserta ' + (currentPesertaIdx + 1) + ' dari ' + total) : '0 / 0';
+      document.getElementById('btnPrevPeserta').disabled = currentPesertaIdx <= 0;
+      document.getElementById('btnNextPeserta').disabled = currentPesertaIdx >= total - 1;
+    }
+
+    // Membangun HTML 1 lembar piagam (dipakai untuk Preview maupun Cetak)
+    function buildCertificateInnerHtml(pesertaObj, interactive) {
+      const b = state.config.blangko;
+      const m = getMarginValues();
+      const blangkoSrc = b.mediaId ? mediaStore[b.mediaId] : '';
+      const showGuide = interactive && document.getElementById('showMarginGuide').checked;
+
+      let html = '';
+
+      if (blangkoSrc) {
+        html += '<img class="cert-blangko" src="' + blangkoSrc + '" style="object-fit:' + (b.fit || 'fill') + ';" />';
+      }
+
+      if (showGuide) {
+        html += '<div class="cert-margin-guide" style="top:' + m.top + 'mm;right:' + m.right + 'mm;bottom:' + m.bottom + 'mm;left:' + m.left + 'mm;"></div>';
+      }
+
+      // Render Gambar (Biasa, Stempel/TTD, Logo)
+      state.config.images.forEach(function (im) {
+        const src = im.mediaId ? mediaStore[im.mediaId] : '';
+        if (!src) return;
+        const sel = interactive && selectedType === 'image' && selectedId === im.id ? 'selected' : '';
+        const rot = Number(im.rotation || 0);
+        const op = im.opacity !== undefined ? im.opacity : 1;
+        html += '<div class="cert-el cert-img-wrap ' + sel + '" ' +
+          (interactive ? 'data-el-type="image" data-el-id="' + im.id + '" ' : '') +
+          'style="left:' + im.x + 'mm;top:' + im.y + 'mm;width:' + im.width + 'mm;opacity:' + op + ';transform:rotate(' + rot + 'deg);transform-origin:center center;">' +
+          '<img src="' + src + '" alt="" />' +
+          '</div>';
+      });
+
+      // Render Teks
+      state.config.texts.forEach(function (t) {
+        const sel = interactive && selectedType === 'text' && selectedId === t.id ? 'selected' : '';
+        const resolved = resolveVariables(t.content, pesertaObj);
+        const style = [
+          'left:' + t.x + 'mm',
+          'top:' + t.y + 'mm',
+          'width:' + (t.width || 120) + 'mm',
+          'font-family:' + (t.fontFamily || "'Poppins', sans-serif"),
+          'font-size:' + (t.fontSize || 14) + 'pt',
+          'color:' + (t.color || '#0f172a'),
+          'text-align:' + (t.align || 'center'),
+          'font-weight:' + (t.bold ? '700' : '400'),
+          'font-style:' + (t.italic ? 'italic' : 'normal'),
+          'text-decoration:' + (t.underline ? 'underline' : 'none'),
+          'text-transform:' + (t.uppercase ? 'uppercase' : 'none'),
+          'letter-spacing:' + (t.letterSpacing || 0) + 'px',
+          'line-height:' + (t.lineHeight || 1.3)
+        ].join(';');
+
+        html += '<div class="cert-el cert-text ' + sel + '" ' +
+          (interactive ? 'data-el-type="text" data-el-id="' + t.id + '" ' : '') +
+          'style="' + style + '">' + escapeHtml(resolved) + '</div>';
+      });
+
+      return html;
+    }
+
+    function renderPreviewStage() {
+      const dim = getPaperDimensions();
+      const stage = document.getElementById('certStage');
+      const wrapper = document.getElementById('certScaleWrapper');
+      const viewport = document.getElementById('previewViewport');
+
+      stage.style.width = dim.w + 'mm';
+      stage.style.height = dim.h + 'mm';
+      stage.innerHTML = buildCertificateInnerHtml(getActivePeserta(), true);
+
+      const stagePxW = dim.w * PX_PER_MM;
+      const stagePxH = dim.h * PX_PER_MM;
+      const availW = Math.max(240, viewport.clientWidth - 32);
+      currentPreviewScale = Math.min(1, availW / stagePxW);
+
+      stage.style.transform = 'scale(' + currentPreviewScale + ')';
+      wrapper.style.width = (stagePxW * currentPreviewScale) + 'px';
+      wrapper.style.height = (stagePxH * currentPreviewScale) + 'px';
+    }
+
+    // =========================================================================
+    // DRAG & DROP ELEMEN DI PREVIEW (MOUSE & SENTUHAN PONSEL)
+    // =========================================================================
+    let dragInfo = null;
+
+    document.getElementById('certStage').addEventListener('pointerdown', function (e) {
+      const el = e.target.closest('.cert-el');
+      if (!el) return;
+      e.preventDefault();
+      const type = el.dataset.elType;
+      const id = el.dataset.elId;
+      selectedType = type;
+      selectedId = id;
+
+      const obj = type === 'text'
+        ? state.config.texts.find(function (t) { return t.id === id; })
+        : state.config.images.find(function (im) { return im.id === id; });
+      if (!obj) return;
+
+      renderTextLayerList();
+      renderTextInspector();
+      renderImageLayerList();
+      renderImageInspector();
+      renderPreviewStage();
+
+      const freshEl = document.querySelector('.cert-el[data-el-type="' + type + '"][data-el-id="' + id + '"]');
+      if (freshEl && freshEl.setPointerCapture) {
+        try { freshEl.setPointerCapture(e.pointerId); } catch (ignore) {}
+      }
+
+      dragInfo = {
+        type: type,
+        id: id,
+        obj: obj,
+        startClientX: e.clientX,
+        startClientY: e.clientY,
+        origX: Number(obj.x || 0),
+        origY: Number(obj.y || 0),
+        moved: false
+      };
+    });
+
+    window.addEventListener('pointermove', function (e) {
+      if (!dragInfo) return;
+      const dxPx = e.clientX - dragInfo.startClientX;
+      const dyPx = e.clientY - dragInfo.startClientY;
+      if (Math.abs(dxPx) > 1 || Math.abs(dyPx) > 1) dragInfo.moved = true;
+
+      const dxMm = dxPx / (currentPreviewScale * PX_PER_MM);
+      const dyMm = dyPx / (currentPreviewScale * PX_PER_MM);
+
+      dragInfo.obj.x = Math.round((dragInfo.origX + dxMm) * 10) / 10;
+      dragInfo.obj.y = Math.round((dragInfo.origY + dyMm) * 10) / 10;
+
+      const el = document.querySelector('.cert-el[data-el-type="' + dragInfo.type + '"][data-el-id="' + dragInfo.id + '"]');
+      if (el) {
+        el.style.left = dragInfo.obj.x + 'mm';
+        el.style.top = dragInfo.obj.y + 'mm';
+      }
+      if (dragInfo.type === 'text') {
+        document.getElementById('txtX').value = dragInfo.obj.x.toFixed(1);
+        document.getElementById('txtY').value = dragInfo.obj.y.toFixed(1);
+      } else {
+        document.getElementById('imgX').value = dragInfo.obj.x.toFixed(1);
+        document.getElementById('imgY').value = dragInfo.obj.y.toFixed(1);
+      }
+    });
+
+    window.addEventListener('pointerup', function () {
+      if (!dragInfo) return;
+      if (dragInfo.moved) {
+        scheduleAutoPush({ config: true });
+      }
+      dragInfo = null;
+    });
+
+    // =========================================================================
+    // EVENT HANDLERS: 1. BLANGKO
+    // =========================================================================
+    document.getElementById('pageOrientation').addEventListener('change', function (e) {
+      state.config.blangko.orientation = e.target.value;
+      syncBlangkoControls();
+      renderPreviewStage();
+      scheduleAutoPush({ config: true });
+    });
+
+    document.getElementById('paperSize').addEventListener('change', function (e) {
+      state.config.blangko.paperSize = e.target.value;
+      syncBlangkoControls();
+      renderPreviewStage();
+      scheduleAutoPush({ config: true });
+    });
+
+    ['customW', 'customH'].forEach(function (id) {
+      document.getElementById(id).addEventListener('input', function (e) {
+        state.config.blangko[id] = Number(e.target.value) || 210;
+        syncBlangkoControls();
+        renderPreviewStage();
+        scheduleAutoPush({ config: true });
+      });
+    });
+
+    document.getElementById('marginPreset').addEventListener('change', function (e) {
+      state.config.blangko.marginPreset = e.target.value;
+      if (e.target.value !== 'custom' && MARGIN_PRESETS[e.target.value]) {
+        state.config.blangko.margin = Object.assign({}, MARGIN_PRESETS[e.target.value]);
+      }
+      syncBlangkoControls();
+      renderPreviewStage();
+      scheduleAutoPush({ config: true });
+    });
+
+    [['mTop', 'top'], ['mRight', 'right'], ['mBottom', 'bottom'], ['mLeft', 'left']].forEach(function (pair) {
+      document.getElementById(pair[0]).addEventListener('input', function (e) {
+        state.config.blangko.marginPreset = 'custom';
+        state.config.blangko.margin[pair[1]] = Number(e.target.value) || 0;
+        renderPreviewStage();
+        scheduleAutoPush({ config: true });
+      });
+    });
+
+    document.getElementById('blangkoFit').addEventListener('change', function (e) {
+      state.config.blangko.fit = e.target.value;
+      renderPreviewStage();
+      scheduleAutoPush({ config: true });
+    });
+
+    document.getElementById('showMarginGuide').addEventListener('change', renderPreviewStage);
+
+    document.getElementById('inputBlangko').addEventListener('change', async function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const res = await readFileAsResizedDataUrl(file, 1400, 'image/jpeg', 0.85);
+        const mediaId = uid('blg');
+        mediaStore[mediaId] = res.dataUrl;
+        pendingNewMedia[mediaId] = res.dataUrl;
+        state.config.blangko.mediaId = mediaId;
+        renderPreviewStage();
+        scheduleAutoPush({ config: true });
+      } catch (err) {
+        alert('Gagal membaca gambar blangko: ' + err.message);
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('btnRemoveBlangko').addEventListener('click', function () {
+      state.config.blangko.mediaId = '';
+      renderPreviewStage();
+      scheduleAutoPush({ config: true });
+    });
+
+    // =========================================================================
+    // EVENT HANDLERS: 2. INPUT TEXT
+    // =========================================================================
+    document.getElementById('btnAddText').addEventListener('click', function () {
+      const dim = getPaperDimensions();
+      const m = getMarginValues();
+      const newText = {
+        id: uid('txt'),
+        content: 'Teks Baru',
+        x: Math.round((dim.w - 120) / 2),
+        y: Math.max(m.top + 10, Math.round(dim.h / 2)),
+        width: 120,
+        fontFamily: "'Poppins', sans-serif",
+        fontSize: 16,
+        color: '#0f172a',
+        align: 'center',
+        bold: false, italic: false, underline: false, uppercase: false,
+        letterSpacing: 0, lineHeight: 1.3
+      };
+      state.config.texts.push(newText);
+      selectedType = 'text';
+      selectedId = newText.id;
+      renderTextLayerList();
+      renderTextInspector();
+      renderImageLayerList();
+      renderImageInspector();
+      renderPreviewStage();
+      scheduleAutoPush({ config: true });
+    });
+
+    document.getElementById('textLayerList').addEventListener('click', function (e) {
+      const row = e.target.closest('[data-select-text]');
+      if (!row) return;
+      selectedType = 'text';
+      selectedId = row.dataset.selectText;
+      renderAllUI();
+    });
+
+    function getSelectedText() {
+      if (selectedType !== 'text') return null;
+      return state.config.texts.find(function (t) { return t.id === selectedId; }) || null;
+    }
+
+    document.getElementById('varChips').addEventListener('click', function (e) {
+      const btn = e.target.closest('[data-var]');
+      if (!btn) return;
+      const item = getSelectedText();
+      if (!item) return;
+      const ta = document.getElementById('txtContent');
+      const start = ta.selectionStart || ta.value.length;
+      const end = ta.selectionEnd || ta.value.length;
+      const token = btn.dataset.var;
+      ta.value = ta.value.slice(0, start) + token + ta.value.slice(end);
+      item.content = ta.value;
+      renderTextLayerList();
+      renderPreviewStage();
+      scheduleAutoPush({ config: true });
+    });
+
+    const textBindings = [
+      ['txtContent', 'content', 'str'],
+      ['txtFont', 'fontFamily', 'str'],
+      ['txtSize', 'fontSize', 'num'],
+      ['txtColor', 'color', 'str'],
+      ['txtAlign', 'align', 'str'],
+      ['txtWidth', 'width', 'num'],
+      ['txtX', 'x', 'num'],
+      ['txtY', 'y', 'num'],
+      ['txtSpacing', 'letterSpacing', 'num'],
+      ['txtLineHeight', 'lineHeight', 'num']
+    ];
+    textBindings.forEach(function (b) {
+      document.getElementById(b[0]).addEventListener('input', function (e) {
+        const item = getSelectedText();
+        if (!item) return;
+        item[b[1]] = b[2] === 'num' ? Number(e.target.value) : e.target.value;
+        if (b[1] === 'content') renderTextLayerList();
+        renderPreviewStage();
+        scheduleAutoPush({ config: true });
+      });
+    });
+
+    [['btnBold', 'bold'], ['btnItalic', 'italic'], ['btnUnderline', 'underline'], ['btnUpper', 'uppercase']].forEach(function (pair) {
+      document.getElementById(pair[0]).addEventListener('click', function () {
+        const item = getSelectedText();
+        if (!item) return;
+        item[pair[1]] = !item[pair[1]];
+        renderTextInspector();
+        renderPreviewStage();
+        scheduleAutoPush({ config: true });
+      });
+    });
+
+    document.getElementById('btnCenterXText').addEventListener('click', function () {
+      const item = getSelectedText();
+      if (!item) return;
+      const dim = getPaperDimensions();
+      item.x = Math.round(((dim.w - (item.width || 120)) / 2) * 10) / 10;
+      renderTextInspector();
+      renderPreviewStage();
+      scheduleAutoPush({ config: true });
+    });
+
+    document.getElementById('btnDupText').addEventListener('click', function () {
+      const item = getSelectedText();
+      if (!item) return;
+      const copy = Object.assign({}, item, { id: uid('txt'), y: Number(item.y || 0) + 12 });
+      state.config.texts.push(copy);
+      selectedId = copy.id;
+      renderAllUI();
+      scheduleAutoPush({ config: true });
+    });
+
+    document.getElementById('btnDelText').addEventListener('click', function () {
+      const idx = state.config.texts.findIndex(function (t) { return t.id === selectedId; });
+      if (idx === -1) return;
+      state.config.texts.splice(idx, 1);
+      selectedId = state.config.texts[0] ? state.config.texts[0].id : null;
+      if (!selectedId) selectedType = null;
+      renderAllUI();
+      scheduleAutoPush({ config: true });
+    });
+
+    // =========================================================================
+    // EVENT HANDLERS: 3. IMPORT GAMBAR (BIASA, STEMPEL/TTD, LOGO)
+    // =========================================================================
+    async function handleImageImport(file, kind) {
+      if (!file) return;
+      try {
+        const maxDim = kind === 'normal' ? 900 : 650;
+        const mime = kind === 'normal' ? 'image/jpeg' : 'image/png';
+        const resized = await readFileAsResizedDataUrl(file, maxDim, mime, 0.88);
+        const mediaId = uid('img');
+
+        const defaultBgMode = kind === 'stamp' ? 'global' : (kind === 'logo' ? 'edge' : 'none');
+        const defaultTol = kind === 'stamp' ? 42 : 35;
+
+        let finalDataUrl = resized.dataUrl;
+        if (kind === 'stamp' || kind === 'logo') {
+          rawUploadBuffer[mediaId] = resized.dataUrl;
+          finalDataUrl = await removeBackgroundFromDataUrl(resized.dataUrl, defaultBgMode, defaultTol);
+        }
+
+        mediaStore[mediaId] = finalDataUrl;
+        pendingNewMedia[mediaId] = finalDataUrl;
+
+        const dim = getPaperDimensions();
+        const defW = kind === 'logo' ? 28 : (kind === 'stamp' ? 42 : 50);
+        const defX = kind === 'logo' ? 22 : (kind === 'stamp' ? Math.max(20, dim.w - 85) : Math.round((dim.w - defW) / 2));
+        const defY = kind === 'logo' ? 18 : (kind === 'stamp' ? Math.max(20, dim.h - 62) : Math.round(dim.h / 2 - 20));
+
+        const newImg = {
+          id: uid('im'),
+          kind: kind,
+          name: file.name,
+          mediaId: mediaId,
+          x: defX,
+          y: defY,
+          width: defW,
+          rotation: 0,
+          opacity: 1,
+          bgMode: defaultBgMode,
+          bgTolerance: defaultTol
+        };
+
+        state.config.images.push(newImg);
+        selectedType = 'image';
+        selectedId = newImg.id;
+        renderAllUI();
+        scheduleAutoPush({ config: true });
+      } catch (err) {
+        alert('Gagal memproses gambar: ' + err.message);
+      }
+    }
+
+    document.getElementById('inputImgNormal').addEventListener('change', function (e) {
+      handleImageImport(e.target.files[0], 'normal');
+      e.target.value = '';
+    });
+    document.getElementById('inputImgStamp').addEventListener('change', function (e) {
+      handleImageImport(e.target.files[0], 'stamp');
+      e.target.value = '';
+    });
+    document.getElementById('inputImgLogo').addEventListener('change', function (e) {
+      handleImageImport(e.target.files[0], 'logo');
+      e.target.value = '';
+    });
+
+    document.getElementById('imageLayerList').addEventListener('click', function (e) {
+      const row = e.target.closest('[data-select-img]');
+      if (!row) return;
+      selectedType = 'image';
+      selectedId = row.dataset.selectImg;
+      renderAllUI();
+    });
+
+    function getSelectedImage() {
+      if (selectedType !== 'image') return null;
+      return state.config.images.find(function (im) { return im.id === selectedId; }) || null;
+    }
+
+    [['imgX', 'x'], ['imgY', 'y'], ['imgW', 'width']].forEach(function (pair) {
+      document.getElementById(pair[0]).addEventListener('input', function (e) {
+        const item = getSelectedImage();
+        if (!item) return;
+        item[pair[1]] = Number(e.target.value) || 0;
+        renderPreviewStage();
+        scheduleAutoPush({ config: true });
+      });
+    });
+
+    document.getElementById('imgRot').addEventListener('input', function (e) {
+      const item = getSelectedImage();
+      if (!item) return;
+      item.rotation = Number(e.target.value) || 0;
+      document.getElementById('imgRotVal').textContent = item.rotation + '°';
+      renderPreviewStage();
+      scheduleAutoPush({ config: true });
+    });
+
+    document.getElementById('imgOpacity').addEventListener('input', function (e) {
+      const item = getSelectedImage();
+      if (!item) return;
+      const pct = Number(e.target.value) || 100;
+      item.opacity = pct / 100;
+      document.getElementById('imgOpacityVal').textContent = pct + '%';
+      renderPreviewStage();
+      scheduleAutoPush({ config: true });
+    });
+
+    document.getElementById('btnResetRot').addEventListener('click', function () {
+      const item = getSelectedImage();
+      if (!item) return;
+      item.rotation = 0;
+      renderImageInspector();
+      renderPreviewStage();
+      scheduleAutoPush({ config: true });
+    });
+
+    async function reprocessSelectedBg() {
+      const item = getSelectedImage();
+      if (!item) return;
+      const rawSrc = rawUploadBuffer[item.mediaId] || mediaStore[item.mediaId];
+      if (!rawSrc) return;
+      if (!rawUploadBuffer[item.mediaId]) {
+        rawUploadBuffer[item.mediaId] = rawSrc;
+      }
+      const processed = await removeBackgroundFromDataUrl(rawUploadBuffer[item.mediaId], item.bgMode, item.bgTolerance);
+      mediaStore[item.mediaId] = processed;
+      pendingNewMedia[item.mediaId] = processed;
+      renderPreviewStage();
+      scheduleAutoPush({ config: true });
+    }
+
+    document.getElementById('imgTol').addEventListener('input', function (e) {
+      const item = getSelectedImage();
+      if (!item) return;
+      item.bgTolerance = Number(e.target.value) || 35;
+      document.getElementById('imgTolVal').textContent = item.bgTolerance;
+      reprocessSelectedBg();
+    });
+
+    document.getElementById('imgBgMode').addEventListener('change', function (e) {
+      const item = getSelectedImage();
+      if (!item) return;
+      item.bgMode = e.target.value;
+      reprocessSelectedBg();
+    });
+
+    document.getElementById('btnDelImg').addEventListener('click', function () {
+      const idx = state.config.images.findIndex(function (im) { return im.id === selectedId; });
+      if (idx === -1) return;
+      state.config.images.splice(idx, 1);
+      selectedId = state.config.images[0] ? state.config.images[0].id : null;
+      if (!selectedId) selectedType = null;
+      renderAllUI();
+      scheduleAutoPush({ config: true });
+    });
+
+    // =========================================================================
+    // EVENT HANDLERS: DATA PESERTA (EDIT DI WEB OTOMATIS SINKRON KE SHEETS)
+    // =========================================================================
+    document.getElementById('btnAddPeserta').addEventListener('click', function () {
+      const num = String(state.peserta.length + 1).padStart(3, '0');
+      state.peserta.push({
+        NO_PIAGAM: num + '/UJIAN/2026',
+        NAMA: 'Peserta Baru ' + (state.peserta.length + 1),
+        NIS: '',
+        KELAS: '',
+        NILAI: '',
+        PREDIKAT: '',
+        TANGGAL: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })
+      });
+      currentPesertaIdx = state.peserta.length - 1;
+      renderPesertaTable();
+      renderPrintNavigator();
+      renderPreviewStage();
+      scheduleAutoPush({ config: false, peserta: true });
+    });
+
+    document.getElementById('pesertaTableBody').addEventListener('click', function (e) {
+      const delBtn = e.target.closest('[data-del-peserta]');
+      if (delBtn) {
+        const idx = Number(delBtn.dataset.delPeserta);
+        state.peserta.splice(idx, 1);
+        if (currentPesertaIdx >= state.peserta.length) currentPesertaIdx = Math.max(0, state.peserta.length - 1);
+        renderPesertaTable();
+        renderPrintNavigator();
+        renderPreviewStage();
+        scheduleAutoPush({ config: false, peserta: true });
+        return;
+      }
+      const row = e.target.closest('tr[data-prow]');
+      if (row) {
+        currentPesertaIdx = Number(row.dataset.prow);
+        document.querySelectorAll('#pesertaTableBody tr').forEach(function (tr, i) {
+          tr.classList.toggle('active-row', i === currentPesertaIdx);
+        });
+        renderPrintNavigator();
+        renderPreviewStage();
+      }
+    });
+
+    document.getElementById('pesertaTableBody').addEventListener('input', function (e) {
+      const inp = e.target.closest('input[data-pidx]');
+      if (!inp) return;
+      const idx = Number(inp.dataset.pidx);
+      const col = inp.dataset.pcol;
+      if (!state.peserta[idx]) return;
+      state.peserta[idx][col] = inp.value;
+      currentPesertaIdx = idx;
+      renderPrintNavigator();
+      renderPreviewStage();
+      scheduleAutoPush({ config: false, peserta: true });
+    });
+
+    // =========================================================================
+    // EVENT HANDLERS: 5. CETAK / DOWNLOAD (SATU PERSATU & MASAL)
+    // =========================================================================
+    document.getElementById('btnPrevPeserta').addEventListener('click', function () {
+      if (currentPesertaIdx > 0) {
+        currentPesertaIdx--;
+        renderPesertaTable();
+        renderPrintNavigator();
+        renderPreviewStage();
+      }
+    });
+
+    document.getElementById('btnNextPeserta').addEventListener('click', function () {
+      if (currentPesertaIdx < state.peserta.length - 1) {
+        currentPesertaIdx++;
+        renderPesertaTable();
+        renderPrintNavigator();
+        renderPreviewStage();
+      }
+    });
+
+    function triggerPrint(pesertaList) {
+      if (!pesertaList.length) {
+        alert('Tidak ada data peserta untuk dicetak.');
+        return;
+      }
+      const dim = getPaperDimensions();
+      document.getElementById('dynamic-print-style').textContent =
+        '@page { size: ' + dim.w + 'mm ' + dim.h + 'mm; margin: 0; }';
+
+      const printArea = document.getElementById('print-area');
+      printArea.innerHTML = pesertaList.map(function (p) {
+        return '<div class="print-page" style="width:' + dim.w + 'mm;height:' + dim.h + 'mm;">' +
+          buildCertificateInnerHtml(p, false) +
+          '</div>';
+      }).join('');
+
+      setTimeout(function () {
+        window.print();
+      }, 120);
+    }
+
+    document.getElementById('btnPrintSingle').addEventListener('click', function () {
+      triggerPrint([getActivePeserta()]);
+    });
+
+    document.getElementById('btnPrintMass').addEventListener('click', function () {
+      triggerPrint(state.peserta.length ? state.peserta : [getActivePeserta()]);
+    });
+
+    // Download PNG Resolusi Tinggi (300 DPI setara untuk cetak tajam)
+    function loadImageObj(src) {
+      return new Promise(function (resolve, reject) {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = function () { resolve(img); };
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    function wrapCanvasLines(ctx, text, maxWidth) {
+      const paragraphs = String(text || '').split('\n');
+      const lines = [];
+      paragraphs.forEach(function (para) {
+        const words = para.split(' ');
+        let line = '';
+        for (let n = 0; n < words.length; n++) {
+          const testLine = line ? (line + ' ' + words[n]) : words[n];
+          if (ctx.measureText(testLine).width > maxWidth && line) {
+            lines.push(line);
+            line = words[n];
+          } else {
+            line = testLine;
+          }
+        }
+        lines.push(line);
+      });
+      return lines;
+    }
+
+    document.getElementById('btnDownloadPng').addEventListener('click', async function () {
+      const dim = getPaperDimensions();
+      const pxPerMmExport = 8; // Resolusi tajam ~203 DPI
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(dim.w * pxPerMmExport);
+      canvas.height = Math.round(dim.h * pxPerMmExport);
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // 1. Blangko
+      const b = state.config.blangko;
+      if (b.mediaId && mediaStore[b.mediaId]) {
+        try {
+          const blgImg = await loadImageObj(mediaStore[b.mediaId]);
+          const fit = b.fit || 'fill';
+          if (fit === 'fill') {
+            ctx.drawImage(blgImg, 0, 0, canvas.width, canvas.height);
+          } else {
+            const scale = fit === 'cover'
+              ? Math.max(canvas.width / blgImg.width, canvas.height / blgImg.height)
+              : Math.min(canvas.width / blgImg.width, canvas.height / blgImg.height);
+            const dw = blgImg.width * scale;
+            const dh = blgImg.height * scale;
+            ctx.drawImage(blgImg, (canvas.width - dw) / 2, (canvas.height - dh) / 2, dw, dh);
+          }
+        } catch (ignore) {}
+      }
+
+      // 2. Gambar (Biasa, Stempel/TTD, Logo)
+      for (let i = 0; i < state.config.images.length; i++) {
+        const im = state.config.images[i];
+        if (!im.mediaId || !mediaStore[im.mediaId]) continue;
+        try {
+          const imgObj = await loadImageObj(mediaStore[im.mediaId]);
+          const dw = im.width * pxPerMmExport;
+          const dh = dw * (imgObj.height / imgObj.width);
+          const dx = im.x * pxPerMmExport;
+          const dy = im.y * pxPerMmExport;
+          ctx.save();
+          ctx.globalAlpha = im.opacity !== undefined ? im.opacity : 1;
+          ctx.translate(dx + dw / 2, dy + dh / 2);
+          ctx.rotate(((im.rotation || 0) * Math.PI) / 180);
+          ctx.drawImage(imgObj, -dw / 2, -dh / 2, dw, dh);
+          ctx.restore();
+        } catch (ignore) {}
+      }
+
+      // 3. Teks
+      const p = getActivePeserta();
+      state.config.texts.forEach(function (t) {
+        let text = resolveVariables(t.content, p);
+        if (t.uppercase) text = text.toUpperCase();
+
+        // 1pt = 0.352778mm
+        const fontPx = (t.fontSize || 14) * 0.352778 * pxPerMmExport;
+        const weight = t.bold ? '700' : '400';
+        const style = t.italic ? 'italic' : 'normal';
+        ctx.save();
+        ctx.font = style + ' ' + weight + ' ' + fontPx + 'px ' + (t.fontFamily || 'Poppins, sans-serif');
+        ctx.fillStyle = t.color || '#0f172a';
+        ctx.textBaseline = 'top';
+        ctx.textAlign = t.align || 'center';
+
+        const boxW = (t.width || 120) * pxPerMmExport;
+        const startX = t.x * pxPerMmExport;
+        const startY = t.y * pxPerMmExport;
+        const drawX = t.align === 'center' ? startX + boxW / 2 : (t.align === 'right' ? startX + boxW : startX);
+        const lineH = fontPx * (t.lineHeight || 1.3);
+        const lines = wrapCanvasLines(ctx, text, boxW);
+
+        lines.forEach(function (line, idx) {
+          const ly = startY + idx * lineH;
+          ctx.fillText(line, drawX, ly);
+          if (t.underline && line.trim()) {
+            const wLine = ctx.measureText(line).width;
+            const ux = t.align === 'center' ? drawX - wLine / 2 : (t.align === 'right' ? drawX - wLine : drawX);
+            ctx.fillRect(ux, ly + fontPx * 1.05, wLine, Math.max(1.5, fontPx * 0.06));
+          }
+        });
+        ctx.restore();
+      });
+
+      const safeName = (p.NAMA || 'piagam').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const link = document.createElement('a');
+      link.download = 'Piagam_' + safeName + '.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+
+    // Responsif skala preview saat ukuran layar berubah / rotasi HP
+    window.addEventListener('resize', renderPreviewStage);
+
+    // =========================================================================
+    // INISIALISASI AWAL
+    // =========================================================================
+    renderAllUI();
+    startRealtimeSync();
+  </script>
+</body>
+</html>
