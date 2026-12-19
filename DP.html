@@ -600,6 +600,35 @@
         <span id="syncText">Menghubungkan...</span>
       </div>
     </div>
+      <!-- PANEL PREVIEW -->
+      <div class="card">
+        <div class="preview-toolbar">
+          <div class="btn-group">
+            <button onclick="prevRow()">◀ Back</button>
+            <span id="rowCounter" style="font-weight:700;font-size:12px;padding:0 6px;">1 / 1</span>
+            <button onclick="nextRow()">Next ▶</button>
+            <select id="rowQuickSelect" style="width:auto;max-width:170px;" onchange="selectRowIndex(Number(this.value))"></select>
+          </div>
+          <div class="btn-group">
+            <button class="primary" onclick="printSingle()">🖨️ Cetak 1</button>
+            <button class="warn" onclick="printBulk()">🖨️ Cetak Masal</button>
+            <button class="success" onclick="downloadCurrent('pdf')">📄 PDF</button>
+            <button onclick="downloadCurrent('jpg')">JPG</button>
+            <button onclick="downloadCurrent('png')">PNG</button>
+            <button onclick="downloadBulkPDF()" title="Download semua peserta dalam 1 PDF">📚 PDF Masal</button>
+          </div>
+        </div>
+
+        <div class="stage-wrapper" id="previewStageWrap">
+          <div id="previewStageScaler" class="stage-scaler"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11px;color:#64748b;flex-wrap:wrap;gap:6px;">
+          <span id="paperInfoLabel">A4 Landscape (297 × 210 mm)</span>
+          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+            <input type="checkbox" id="toggleMarginGuide" checked onchange="renderPreview()"> Tampilkan garis bantu margin
+          </label>
+        </div>
+      </div>
   </header>
 
   <div class="setup-warning" id="setupWarning">
@@ -637,36 +666,6 @@
 
     <!-- KOLOM KIRI: LIVE PREVIEW & TABEL DATA PESERTA -->
     <div class="left-col">
-      <!-- PANEL PREVIEW -->
-      <div class="card">
-        <div class="preview-toolbar">
-          <div class="btn-group">
-            <button onclick="prevRow()">◀ Back</button>
-            <span id="rowCounter" style="font-weight:700;font-size:12px;padding:0 6px;">1 / 1</span>
-            <button onclick="nextRow()">Next ▶</button>
-            <select id="rowQuickSelect" style="width:auto;max-width:170px;" onchange="selectRowIndex(Number(this.value))"></select>
-          </div>
-          <div class="btn-group">
-            <button class="primary" onclick="printSingle()">🖨️ Cetak 1</button>
-            <button class="warn" onclick="printBulk()">🖨️ Cetak Masal</button>
-            <button class="success" onclick="downloadCurrent('pdf')">📄 PDF</button>
-            <button onclick="downloadCurrent('jpg')">JPG</button>
-            <button onclick="downloadCurrent('png')">PNG</button>
-            <button onclick="downloadBulkPDF()" title="Download semua peserta dalam 1 PDF">📚 PDF Masal</button>
-          </div>
-        </div>
-
-        <div class="stage-wrapper" id="previewStageWrap">
-          <div id="previewStageScaler" class="stage-scaler"></div>
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11px;color:#64748b;flex-wrap:wrap;gap:6px;">
-          <span id="paperInfoLabel">A4 Landscape (297 × 210 mm)</span>
-          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
-            <input type="checkbox" id="toggleMarginGuide" checked onchange="renderPreview()"> Tampilkan garis bantu margin
-          </label>
-        </div>
-      </div>
-
       <!-- TABEL DATA TULISAN / PESERTA LANGSUNG EDIT -->
       <div class="card">
         <div class="preview-toolbar" style="margin-bottom:8px;">
