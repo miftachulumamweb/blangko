@@ -637,7 +637,7 @@
     <!-- KOLOM KIRI: LIVE PREVIEW & TABEL DATA PESERTA -->
     <div class="left-col">
       <!-- PANEL PREVIEW -->
-      <div class="card">
+      <aside class="card">
         <div class="preview-toolbar">
           <div class="btn-group">
             <button onclick="prevRow()">◀ Back</button>
@@ -664,7 +664,7 @@
             <input type="checkbox" id="toggleMarginGuide" checked onchange="renderPreview()"> Tampilkan garis bantu margin
           </label>
         </div>
-      </div>
+      </aside>
 
       <!-- TABEL DATA TULISAN / PESERTA LANGSUNG EDIT -->
       <div class="card">
@@ -685,11 +685,11 @@
     <!-- KOLOM KANAN: PANEL 5 MODUL -->
     <aside class="card right-col">
       <nav class="tabs">
-        <button class="tab-btn active" onclick="switchTab('preview', this)">1. Preview</button>
-        <button class="tab-btn" onclick="switchTab('blangko', this)">2. Blangko</button>
-        <button class="tab-btn" onclick="switchTab('text', this)">3. Text</button>
-        <button class="tab-btn" onclick="switchTab('gambar', this)">4. Gambar</button>
-        <button class="tab-btn" onclick="switchTab('barcode', this)">5. Barcode</button>
+        <button class="tab-btn active" onclick="switchTab('preview', this)">Halaman</button>
+        <button class="tab-btn" onclick="switchTab('blangko', this)">Blangko</button>
+        <button class="tab-btn" onclick="switchTab('text', this)">Text</button>
+        <button class="tab-btn" onclick="switchTab('gambar', this)">Gambar</button>
+        <button class="tab-btn" onclick="switchTab('barcode', this)">Barcode</button>
       </nav>
 
       <div class="tab-content">
