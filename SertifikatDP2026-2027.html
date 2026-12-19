@@ -590,8 +590,7 @@
   <header class="topbar" id="mainTopbar">
     <div class="brand">
       <div>
-        🎓 Piagam Generator Ujian
-        <small>Online Realtime Multi-Perangkat • Sinkron Spreadsheets 4 Detik</small>
+        🎓 Blangko Online
       </div>
     </div>
     <div class="btn-group">
@@ -671,8 +670,7 @@
       <div class="card">
         <div class="preview-toolbar" style="margin-bottom:8px;">
           <div>
-            <strong>📋 Data Tulisan Peserta Ujian (Edit Langsung di Tabel)</strong>
-            <div style="font-size:11px;color:#64748b;">Perubahan otomatis terkirim & ditarik dari Google Spreadsheets setiap 4 detik.</div>
+            <strong>📋 Data</strong>
           </div>
           <div class="btn-group">
             <button class="primary sm" onclick="addPesertaRow()">+ Tambah Baris</button>
@@ -707,16 +705,16 @@
             <button onclick="downloadCurrent('png')">🖼️ Unduh PNG</button>
           </div>
 
-          <div class="section-title">Simpan Format Piagam</div>
+          <div class="section-title">Simpan</div>
           <div class="field">
-            <label>Nama Format</label>
+            <label>Nama</label>
             <div style="display:flex;gap:6px;">
-              <input type="text" id="formatNameInput" placeholder="Contoh: Piagam UAS 2026 Formal" />
+              <input type="text" id="formatNameInput" placeholder="" />
               <button class="primary" onclick="saveCurrentFormat()">Simpan</button>
             </div>
           </div>
 
-          <div class="section-title">Format Tersimpan (Cloud)</div>
+          <div class="section-title">Format</div>
           <div class="item-list" id="savedFormatsList"></div>
         </div>
 
@@ -727,8 +725,8 @@
             <div class="field">
               <label>Orientasi Halaman</label>
               <select id="pageOrientation" onchange="updatePageConfig()">
-                <option value="landscape">Landscape (Mendatar)</option>
-                <option value="portrait">Portrait (Tegak)</option>
+                <option value="landscape">Landscape</option>
+                <option value="portrait">Portrait</option>
               </select>
             </div>
             <div class="field">
@@ -752,7 +750,7 @@
             </div>
           </div>
 
-          <div class="section-title">Margin Custom (mm — Push Button)</div>
+          <div class="section-title">Margin Custom</div>
           <div class="grid-2">
             <div class="field">
               <label>Margin Atas</label>
@@ -790,21 +788,20 @@
 
           <div class="section-title">Import Blangko</div>
           <div class="field">
-            <label>Pilih Gambar Blangko (Otomatis menyesuaikan ukuran kertas)</label>
             <input type="file" id="blangkoUpload" accept="image/*" onchange="handleUploadMedia(this, 'blangko')" />
           </div>
           <div class="btn-group" style="margin-bottom:10px;">
-            <button class="sm danger" onclick="clearBlangko()">Lepas Blangko Aktif</button>
+            <button class="sm danger" onclick="clearBlangko()">Hapus Blangko Aktif</button>
           </div>
 
-          <div class="section-title">Blangko Pernah Diimpor (Siap Pakai)</div>
+          <div class="section-title">Blangko Tersedia</div>
           <div class="media-grid" id="blangkoLibrary"></div>
         </div>
 
         <!-- ==================== TAB 3: INPUT TEXT ==================== -->
         <div class="tab-pane" id="tab-text">
           <div class="section-title">
-            <span>Kelola Variabel Data</span>
+            <span>Variabel</span>
           </div>
           <div style="display:flex;gap:6px;margin-bottom:6px;">
             <input type="text" id="newVarName" placeholder="Nama variabel (cth: peringkat)" />
@@ -813,7 +810,7 @@
           <div id="variableManagerList" class="item-list" style="max-height:125px;overflow-y:auto;margin-bottom:10px;"></div>
 
           <div class="section-title">
-            <span>Daftar Tulisan di Piagam</span>
+            <span>Tulisan</span>
             <button class="primary sm" onclick="addTextLayer()">+ Tambah Tulisan</button>
           </div>
           <div id="textLayersList" class="item-list" style="max-height:130px;overflow-y:auto;margin-bottom:10px;"></div>
@@ -918,7 +915,7 @@
             </div>
 
             <div class="field">
-              <label>Pilih Font & Contoh Tampilan</label>
+              <label>Font</label>
               <div class="font-grid" id="fontPickerGrid"></div>
             </div>
           </div>
@@ -926,7 +923,7 @@
           <div class="section-title">Draft Tulisan Tersimpan</div>
           <div style="display:flex;gap:6px;margin-bottom:8px;">
             <input type="hidden" id="editingDraftId" value="" />
-            <input type="text" id="draftNameInput" placeholder="Nama draft tulisan..." />
+            <input type="text" id="draftNameInput" placeholder="" />
             <button class="primary sm" id="btnSaveDraft" onclick="saveTextDraft()">Simpan Draft</button>
           </div>
           <div class="item-list" id="savedDraftsList"></div>
@@ -936,15 +933,15 @@
         <div class="tab-pane" id="tab-gambar">
           <div class="section-title">Upload Gambar Baru</div>
           <div class="field">
-            <label>1. Gambar Biasa (Foto / Ornamen)</label>
+            <label>1. Gambar</label>
             <input type="file" accept="image/*" onchange="handleUploadMedia(this, 'biasa')" />
           </div>
           <div class="field">
-            <label>2. Stempel / Tandatangan <span style="color:#16a34a;">(Hapus Background Otomatis)</span></label>
+            <label>2. Stempel / Tandatangan</label>
             <input type="file" accept="image/*" onchange="handleUploadMedia(this, 'stempel')" />
           </div>
           <div class="field">
-            <label>3. Logo Sekolah / Instansi <span style="color:#16a34a;">(Hapus Background Otomatis)</span></label>
+            <label>3. Logo Sekolah / Instansi</label>
             <input type="file" accept="image/*" onchange="handleUploadMedia(this, 'logo')" />
           </div>
 
@@ -954,7 +951,7 @@
             <small style="color:#64748b;font-size:10.5px;">Semakin kecil angka, semakin agresif menghapus warna latar terang pada stempel/TTD/logo saat diupload.</small>
           </div>
 
-          <div class="section-title">Gambar Terpasang di Piagam</div>
+          <div class="section-title">Gambar Terpasang</div>
           <div class="item-list" id="imageLayersList" style="margin-bottom:10px;"></div>
 
           <!-- EDITOR GAMBAR TERPILIH -->
@@ -1003,22 +1000,20 @@
             </div>
           </div>
 
-          <div class="section-title">Galeri Gambar Pernah Diupload (Siap Pakai)</div>
+          <div class="section-title">Galeri</div>
           <div class="media-grid" id="imageLibrary"></div>
         </div>
 
         <!-- ==================== TAB 5: BARCODE ==================== -->
         <div class="tab-pane" id="tab-barcode">
-          <div class="section-title">URL Sertifikat Online</div>
+          <div class="section-title">URL Blangko Online</div>
           <div class="field">
-            <label>URL Dasar Aplikasi Web (untuk link di dalam QR/Barcode)</label>
+            <label>URL Dasar Aplikasi Web</label>
             <input type="text" id="baseOnlineUrl" onchange="updateBarcodeBaseUrl(this.value)" placeholder="https://domain-anda.com/index.html" />
-            <small style="color:#64748b;font-size:10.5px;">Otomatis terisi dari URL halaman saat ini. Pastikan halaman ini di-hosting online agar bisa dipindai dari ponsel.</small>
           </div>
 
-          <div class="section-title">Pasang QR/Barcode di Piagam</div>
           <label style="display:flex;align-items:center;gap:6px;margin-bottom:8px;font-weight:600;cursor:pointer;">
-            <input type="checkbox" id="chkShowQrOnCert" onchange="toggleQrOnCert(this.checked)"> Tampilkan QR/Barcode di dalam Piagam
+            <input type="checkbox" id="chkShowQrOnCert" onchange="toggleQrOnCert(this.checked)"> Tampilkan QR/Barcode di dalam Blangko
           </label>
           <div id="qrCertControls" class="grid-3" style="margin-bottom:10px;display:none;">
             <div class="field">
@@ -1053,7 +1048,7 @@
             <button class="success" onclick="downloadAllBarcodesPDF()">📄 PDF Kolektif</button>
           </div>
 
-          <div class="section-title">Daftar Barcode Per Peserta</div>
+          <div class="section-title">Daftar Barcode</div>
           <div class="barcode-grid" id="barcodeListGrid"></div>
         </div>
       </div>
@@ -1075,22 +1070,22 @@
     const MM_TO_PX = 3.7795275591; // 96 DPI standar presisi cetak
 
     const FONT_LIST = [
-      { name: 'Playfair Display', sample: 'Piagam Penghargaan' },
-      { name: 'Cinzel', sample: 'PIAGAM UJIAN NASIONAL' },
-      { name: 'Great Vibes', sample: 'Ahmad Fauzan' },
-      { name: 'Alex Brush', sample: 'Sertifikat Kelulusan' },
-      { name: 'Dancing Script', sample: 'Prestasi Terbaik' },
-      { name: 'Pacifico', sample: 'Juara Umum' },
-      { name: 'Cormorant Garamond', sample: 'Diberikan Kepada' },
-      { name: 'Libre Baskerville', sample: 'Nilai Sangat Baik' },
-      { name: 'Merriweather', sample: 'Kepala Sekolah' },
-      { name: 'Lora', sample: 'Tahun Ajaran 2026' },
-      { name: 'Montserrat', sample: 'UJIAN AKHIR SEMESTER' },
-      { name: 'Poppins', sample: 'Peserta Terbaik' },
-      { name: 'Roboto', sample: 'Nomor Piagam 001' },
-      { name: 'Open Sans', sample: 'Dinyatakan Lulus' },
-      { name: 'Oswald', sample: 'SERTIFIKAT RESMI' },
-      { name: 'Courier Prime', sample: 'ID: UJIAN-001' }
+      { name: 'Playfair Display', sample: 'Playfair Display' },
+      { name: 'Cinzel', sample: 'Cinzel' },
+      { name: 'Great Vibes', sample: 'Great Vibes' },
+      { name: 'Alex Brush', sample: 'Alex Brush' },
+      { name: 'Dancing Script', sample: 'Dancing Script' },
+      { name: 'Pacifico', sample: 'Pacifico' },
+      { name: 'Cormorant Garamond', sample: 'Cormorant Garamond' },
+      { name: 'Libre Baskerville', sample: 'Libre Baskerville' },
+      { name: 'Merriweather', sample: 'Merriweather' },
+      { name: 'Lora', sample: 'Lora' },
+      { name: 'Montserrat', sample: 'Montserrat' },
+      { name: 'Poppins', sample: 'Poppins' },
+      { name: 'Roboto', sample: 'Roboto' },
+      { name: 'Open Sans', sample: 'Open Sans' },
+      { name: 'Oswald', sample: 'Oswald' },
+      { name: 'Courier Prime', sample: 'Courier Prime' }
     ];
 
     /* =========================================================================
