@@ -1,2370 +1,2089 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Piagam Generator Ujian — Online Real-Time</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Piagam Generator Ujian — Real-Time Online</title>
 
-  <!-- Google Fonts Koleksi Lengkap untuk Piagam -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Cinzel:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400&family=Dancing+Script:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,700;1,400&family=Great+Vibes&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,700;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@400;600;700&family=Open+Sans:wght@400;600;700&family=Oswald:wght@400;600&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;600;700&family=Poppins:wght@400;600;700&family=Raleway:wght@400;600;700&family=Roboto:wght@400;500;700&family=Sacramento&display=swap" rel="stylesheet">
+<!-- Beragam Google Fonts untuk Piagam -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Dancing+Script:wght@500;700&family=Great+Vibes&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@400;500;600;700&family=Open+Sans:wght@400;600;700&family=Oswald:wght@400;600;700&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 
-  <!-- Library Export PDF, JPG, PNG -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<!-- Library Export PDF, JPG, PNG -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
-  <style>
-    :root {
-      --primary: #1d4ed8;
-      --primary-hover: #1e40af;
-      --primary-soft: #eff6ff;
-      --success: #15803d;
-      --danger: #dc2626;
-      --warning: #b45309;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --border: #cbd5e1;
-      --text: #0f172a;
-      --muted: #64748b;
-      --radius: 12px;
-    }
+<style id="dynamic-page-style">@page { size: 297mm 210mm; margin: 0; }</style>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #273449;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --radius: 10px;
+  }
 
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      font-size: 14px;
-      scroll-behavior: smooth;
-    }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    height: 100%;
+    overflow-x: hidden;
+  }
 
-    /* Header & Status Bar */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: #0f172a;
-      color: #fff;
-      padding: 10px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 16px;
-    }
-    .sync-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.12);
-      font-weight: 600;
-    }
-    .sync-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #22c55e;
-      display: inline-block;
-    }
-    .sync-dot.syncing { background: #facc15; animation: pulse 0.8s infinite; }
-    .sync-dot.offline { background: #ef4444; }
-    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+  /* Header Bar */
+  .topbar {
+    position: sticky; top: 0; z-index: 60;
+    background: rgba(15, 23, 42, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+  .brand-badge {
+    background: var(--primary); color: #fff; font-size: 11px;
+    padding: 2px 7px; border-radius: 6px; font-weight: 600;
+  }
+  .sync-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; padding: 4px 10px; border-radius: 999px;
+    background: var(--panel); border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); }
+  .sync-pill.syncing .sync-dot { background: var(--warn); animation: pulse 0.9s infinite; }
+  .sync-pill.error .sync-dot { background: var(--danger); }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:.4;transform:scale(.8);} }
 
-    .quick-nav {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding: 8px 14px;
-      background: #fff;
-      border-bottom: 1px solid var(--border);
+  /* Layout Utama Satu Halaman (Responsif Desktop & Ponsel) */
+  .workspace {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 12px;
+    padding: 12px;
+    max-width: 1700px;
+    margin: 0 auto;
+    align-items: start;
+  }
+
+  /* Panel 1: Preview */
+  .preview-panel {
+    position: sticky;
+    top: 56px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .panel-head {
+    padding: 9px 12px;
+    background: var(--panel-2);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    flex-wrap: wrap;
+  }
+  .panel-title { font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+  .preview-stage-wrap {
+    background: #0b1120;
+    background-image: radial-gradient(#1e293b 1px, transparent 1px);
+    background-size: 16px 16px;
+    padding: 16px;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 360px;
+    max-height: calc(100vh - 150px);
+    overflow: auto;
+    position: relative;
+  }
+  .preview-scaler {
+    position: relative;
+    flex-shrink: 0;
+    box-shadow: 0 18px 45px rgba(0,0,0,0.65);
+  }
+
+  /* Kanvas Piagam Sebenarnya (Ukuran mm Asli) */
+  .cert-page {
+    position: relative;
+    background: #ffffff;
+    color: #111827;
+    overflow: hidden;
+    transform-origin: top left;
+    user-select: none;
+  }
+  .cert-blangko {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .cert-margin-guide {
+    position: absolute;
+    border: 1px dashed rgba(59, 130, 246, 0.45);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .cert-el {
+    position: absolute;
+    box-sizing: border-box;
+    cursor: pointer;
+    z-index: 10;
+    transform-origin: center center;
+  }
+  .cert-el.selected {
+    outline: 2px solid #2563eb;
+    outline-offset: 1px;
+    background-color: rgba(59, 130, 246, 0.08);
+    z-index: 30;
+  }
+  .cert-text-inner {
+    width: 100%;
+    height: 100%;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow: visible;
+  }
+  .cert-img-el {
+    z-index: 15;
+  }
+  .cert-img-el img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    pointer-events: none;
+  }
+
+  /* Panel Kontrol Kanan */
+  .controls-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Navigasi Tab Section */
+  .section-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    background: var(--panel);
+    padding: 6px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    position: sticky;
+    top: 56px;
+    z-index: 40;
+  }
+  .nav-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    padding: 8px 6px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s;
+    text-align: center;
+  }
+  .nav-btn.active {
+    background: var(--primary);
+    color: #fff;
+  }
+  .nav-btn:hover:not(.active) { background: var(--panel-2); color: var(--text); }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card.active { display: flex; }
+
+  .subbox {
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .sub-title {
+    font-size: 12px; font-weight: 600; color: #cbd5e1;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  /* Form Elements & Push Buttons */
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+  label.field-label {
+    display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 500;
+  }
+  input[type="text"], input[type="number"], textarea, select {
+    width: 100%;
+    background: #0f172a;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 7px 9px;
+    font-family: inherit;
+    font-size: 12.5px;
+    outline: none;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--primary); }
+  textarea { resize: vertical; min-height: 62px; }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    padding: 7px 11px;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    transition: background .12s, transform .08s;
+    user-select: none;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:hover { background: #334155; }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
+  .btn-success:hover { background: #059669; }
+  .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .btn-danger:hover { background: #dc2626; }
+  .btn-warn { background: var(--warn); border-color: var(--warn); color: #111827; }
+  .btn-sm { padding: 5px 8px; font-size: 11.5px; }
+  .btn-active { background: var(--primary) !important; border-color: var(--primary) !important; color: #fff !important; }
+
+  /* Push Button Stepper (- Nilai +) */
+  .stepper {
+    display: grid;
+    grid-template-columns: 34px 1fr 34px;
+    align-items: stretch;
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    overflow: hidden;
+  }
+  .stepper button {
+    border: none;
+    background: var(--panel-2);
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  .stepper button:hover { background: var(--primary); color: #fff; }
+  .stepper button:active { background: var(--primary-hover); }
+  .stepper .step-val {
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; padding: 6px 4px;
+    color: var(--text);
+  }
+
+  /* Daftar Item (Teks / Gambar / Variabel) */
+  .item-list {
+    display: flex; flex-direction: column; gap: 5px;
+    max-height: 155px; overflow-y: auto;
+  }
+  .item-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 6px 9px;
+    border-radius: 7px;
+    background: #0f172a;
+    border: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .item-row.active { border-color: var(--primary); background: rgba(59,130,246,0.16); }
+  .item-row-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; font-size: 12px; }
+
+  /* Chip Variabel */
+  .var-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .var-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: #0f172a; border: 1px solid var(--border);
+    border-radius: 999px; padding: 3px 8px; font-size: 11.5px;
+  }
+  .var-chip button {
+    background: none; border: none; color: var(--muted); cursor: pointer;
+    padding: 0 2px; font-size: 12px; line-height: 1;
+  }
+  .var-chip button:hover { color: #fff; }
+  .var-chip .var-insert { color: #60a5fa; font-weight: 600; }
+
+  /* Pemilih Font dengan Contoh Visual */
+  .font-gallery {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    max-height: 185px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .font-card {
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 8px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color .12s;
+  }
+  .font-card:hover { border-color: #60a5fa; }
+  .font-card.active { border-color: var(--primary); background: rgba(59,130,246,0.18); }
+  .font-card-name { font-size: 10px; color: var(--muted); font-family: 'Poppins', sans-serif; margin-bottom: 2px; }
+  .font-card-sample { font-size: 16px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+
+  /* Tabel Mini Data Peserta */
+  .table-wrap { overflow-x: auto; max-height: 190px; border: 1px solid var(--border); border-radius: 7px; }
+  table.mini-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  table.mini-table th, table.mini-table td {
+    border-bottom: 1px solid var(--border); padding: 5px 6px; text-align: left; white-space: nowrap;
+  }
+  table.mini-table th { background: var(--panel-2); position: sticky; top: 0; z-index: 2; }
+  table.mini-table tr.active-row { background: rgba(59,130,246,0.2); }
+  table.mini-table td input {
+    padding: 3px 5px; font-size: 11.5px; min-width: 90px; background: #0b1120;
+  }
+
+  .upload-zone {
+    display: flex; flex-direction: column; gap: 6px;
+    border: 1px dashed #475569; border-radius: 8px; padding: 9px;
+    background: rgba(15, 23, 42, 0.4);
+  }
+  .upload-zone input[type="file"] { font-size: 11.5px; color: var(--muted); width: 100%; }
+
+  .hint { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+  /* Area Khusus Cetak */
+  #print-area { display: none; }
+
+  /* Responsif Ponsel */
+  @media (max-width: 960px) {
+    .workspace {
+      grid-template-columns: 1fr;
+      padding: 8px;
+      gap: 8px;
+    }
+    .preview-panel {
       position: sticky;
       top: 48px;
-      z-index: 90;
+      z-index: 45;
     }
-    .quick-nav a {
-      text-decoration: none;
-      color: var(--text);
-      background: var(--bg);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
-      border: 1px solid var(--border);
-      transition: 0.15s;
-    }
-    .quick-nav a:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-    .demo-alert {
-      background: #fef3c7;
-      color: #92400e;
-      border-bottom: 1px solid #f59e0b;
-      padding: 8px 16px;
-      font-size: 12.5px;
-      text-align: center;
-      display: none;
-    }
-
-    /* Main Responsive Layout */
-    .app-container {
-      max-width: 1520px;
-      margin: 0 auto;
-      padding: 14px;
-      display: grid;
-      grid-template-columns: 440px 1fr;
-      gap: 16px;
-      align-items: start;
-    }
-    @media (max-width: 1024px) {
-      .app-container {
-        grid-template-columns: 1fr;
-      }
-      .right-col {
-        position: static !important;
-      }
-    }
-
-    .left-col, .right-col {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      min-width: 0;
-    }
-    .right-col {
-      position: sticky;
-      top: 96px;
-    }
-
-    /* Card Section */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-      scroll-margin-top: 100px;
-    }
-    .card-header {
-      background: #f8fafc;
-      border-bottom: 1px solid var(--border);
-      padding: 11px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .card-title {
-      font-weight: 700;
-      font-size: 14.5px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: 0;
-    }
-    .step-num {
-      background: var(--primary);
-      color: #fff;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 700;
-      flex-shrink: 0;
-    }
-    .card-body {
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    /* Form Controls */
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .form-row-3 {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
-    }
-    .form-row-4 {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 0;
-    }
-    .field label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-    }
-    input[type="text"], input[type="number"], select, textarea {
-      width: 100%;
-      padding: 7px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 13px;
-      font-family: inherit;
-      background: #fff;
-      color: var(--text);
-    }
-    textarea { resize: vertical; min-height: 60px; }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 2px rgba(29,78,216,0.15);
-    }
-
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      font-weight: 600;
-      font-size: 12.5px;
-      cursor: pointer;
-      user-select: none;
-      transition: 0.15s;
-      touch-action: manipulation;
-    }
-    .btn:hover { background: #f8fafc; }
-    .btn:active { transform: scale(0.97); }
-    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
-    .btn-success:hover { background: #166534; }
-    .btn-danger { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
-    .btn-danger:hover { background: var(--danger); color: #fff; }
-    .btn-sm { padding: 5px 9px; font-size: 12px; }
-    .btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-    .btn-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    /* Push Button Stepper */
-    .stepper {
-      display: flex;
-      align-items: stretch;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-      background: #fff;
-    }
-    .stepper button {
-      width: 34px;
-      border: none;
-      background: #f1f5f9;
-      color: var(--text);
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      user-select: none;
-      touch-action: manipulation;
-      flex-shrink: 0;
-    }
-    .stepper button:hover { background: #e2e8f0; }
-    .stepper button:active { background: var(--primary); color: #fff; }
-    .stepper input {
-      border: none;
-      border-left: 1px solid var(--border);
-      border-right: 1px solid var(--border);
-      border-radius: 0;
-      text-align: center;
-      padding: 6px 4px;
-      font-weight: 600;
-      min-width: 0;
-      width: 100%;
-    }
-    .stepper input:focus { box-shadow: none; }
-
-    /* Layer List */
-    .layer-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 180px;
-      overflow-y: auto;
-    }
-    .layer-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 7px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #f8fafc;
-      cursor: pointer;
-    }
-    .layer-item.selected {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-    }
-    .layer-name {
-      font-size: 12.5px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      flex: 1;
-    }
-    .badge-type {
-      font-size: 10.5px;
-      padding: 2px 6px;
-      border-radius: 4px;
-      background: #e2e8f0;
-      color: #334155;
-      font-weight: 700;
-    }
-
-    /* Custom Font Picker (Menampilkan contoh asli pada setiap nama font) */
-    .font-picker {
-      position: relative;
-    }
-    .font-picker-btn {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      text-align: left;
-      font-size: 15px;
-    }
-    .font-picker-menu {
-      display: none;
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: calc(100% + 4px);
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      box-shadow: 0 12px 28px rgba(0,0,0,0.16);
-      max-height: 290px;
-      overflow-y: auto;
-      z-index: 200;
-      padding: 6px;
-    }
-    .font-picker-menu.open { display: block; }
-    .font-option {
-      padding: 8px 10px;
-      border-radius: 6px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      border-bottom: 1px solid #f1f5f9;
-    }
-    .font-option:hover, .font-option.active {
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
-    .font-option-name {
-      font-size: 17px;
-      line-height: 1.25;
-    }
-    .font-option-sample {
-      font-size: 11px;
-      color: var(--muted);
-      font-family: 'Plus Jakarta Sans', sans-serif;
-    }
-
-    /* Variable Chips */
-    .var-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .var-chip {
-      background: #eef2ff;
-      color: #3730a3;
-      border: 1px solid #c7d2fe;
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .var-chip:hover { background: #3730a3; color: #fff; }
-
-    /* Sub-box */
-    .sub-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
+    .preview-stage-wrap {
+      min-height: 210px;
+      max-height: 36vh;
       padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
     }
-    .sub-title {
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--primary);
+    .section-nav {
+      position: static;
+      grid-template-columns: repeat(4, 1fr);
     }
+    .nav-btn { font-size: 11px; padding: 7px 4px; }
+    .font-gallery { grid-template-columns: 1fr; }
+  }
 
-    /* Preview Canvas Container */
-    .preview-stage {
-      background: #cbd5e1;
-      background-image: radial-gradient(#94a3b8 1px, transparent 1px);
-      background-size: 16px 16px;
-      border-radius: 10px;
-      padding: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 360px;
-      overflow: hidden;
-      position: relative;
-    }
-    .preview-scaler {
-      position: relative;
-      transform-origin: top left;
-      box-shadow: 0 12px 32px rgba(15,23,42,0.28);
-      background: #fff;
-    }
-
-    /* Exact Millimeter Certificate Canvas */
-    .cert-canvas {
-      position: relative;
-      background: #ffffff;
-      overflow: hidden;
-      user-select: none;
-    }
-    .cert-blangko {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: fill;
-      pointer-events: none;
-      z-index: 1;
-    }
-    .cert-margin-guide {
-      position: absolute;
-      border: 1px dashed rgba(29, 78, 216, 0.45);
-      pointer-events: none;
-      z-index: 2;
-    }
-    .cert-text-el {
-      position: absolute;
-      z-index: 10;
-      white-space: pre-wrap;
-      word-break: break-word;
-      cursor: move;
-      padding: 1mm;
-      border: 1px solid transparent;
-    }
-    .cert-text-el.selected-el {
-      border: 1px dashed #2563eb;
-      background: rgba(37, 99, 235, 0.06);
-    }
-    .cert-img-el {
-      position: absolute;
-      z-index: 8;
-      cursor: move;
-      transform-origin: center center;
-      border: 1px solid transparent;
-    }
-    .cert-img-el img {
-      display: block;
-      width: 100%;
-      height: auto;
-      pointer-events: none;
-    }
-    .cert-img-el.selected-el {
-      border: 1px dashed #059669;
-      background: rgba(5, 150, 105, 0.06);
-    }
-
-    /* Participant Table */
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      max-height: 220px;
-    }
-    table.data-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-    table.data-table th, table.data-table td {
-      border: 1px solid #e2e8f0;
-      padding: 5px 6px;
-      text-align: left;
-      white-space: nowrap;
-    }
-    table.data-table th {
-      background: #f1f5f9;
-      position: sticky;
-      top: 0;
-      z-index: 2;
-    }
-    table.data-table tr.active-row {
-      background: #eff6ff;
-    }
-    table.data-table td input {
-      border: 1px solid transparent;
-      padding: 3px 5px;
-      font-size: 12px;
-      min-width: 90px;
-      background: transparent;
-    }
-    table.data-table td input:focus {
-      background: #fff;
-      border-color: var(--primary);
-    }
-
-    /* Hidden file inputs */
-    .file-btn {
+  /* Aturan Cetak Sebenarnya */
+  @media print {
+    html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; height: auto !important; }
+    .topbar, .workspace, #toast { display: none !important; }
+    #print-area { display: block !important; }
+    .print-sheet {
       position: relative;
       overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
-    .file-btn input[type="file"] {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      cursor: pointer;
-    }
+    .print-sheet:last-child { page-break-after: auto; break-after: auto; }
+    .print-sheet .cert-margin-guide { display: none !important; }
+    .print-sheet .cert-el.selected { outline: none !important; background: transparent !important; }
+  }
 
-    /* Print Area */
-    #print-area {
-      display: none;
-    }
-    @media print {
-      body * { visibility: hidden; }
-      #print-area, #print-area * { visibility: visible; }
-      #print-area {
-        display: block !important;
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-      }
-      .print-page {
-        page-break-after: always;
-        break-after: page;
-        position: relative;
-        overflow: hidden;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
-      .print-page:last-child {
-        page-break-after: auto;
-        break-after: auto;
-      }
-      .cert-margin-guide { display: none !important; }
-      .cert-text-el.selected-el, .cert-img-el.selected-el {
-        border-color: transparent !important;
-        background: transparent !important;
-      }
-    }
-
-    /* Overlay Loading Export */
-    .export-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(15,23,42,0.65);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-      color: #fff;
-      flex-direction: column;
-      gap: 10px;
-      font-weight: 600;
-    }
-    .export-overlay.show { display: flex; }
-  </style>
-  <style id="dynamic-print-style"></style>
+  #toast {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    background: #0f172a; color: #fff; border: 1px solid var(--primary);
+    padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 500;
+    z-index: 999; opacity: 0; pointer-events: none; transition: opacity .2s;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.45);
+  }
+  #toast.show { opacity: 1; }
+</style>
 </head>
 <body>
 
-  <!-- TOPBAR -->
-  <header class="topbar">
-    <div class="brand">
-      <span>🎓 Piagam Generator Ujian</span>
-    </div>
-    <div class="sync-badge" id="syncBadge">
-      <span class="sync-dot" id="syncDot"></span>
-      <span id="syncText">Menghubungkan...</span>
-    </div>
-  </header>
-
-  <div class="demo-alert" id="demoAlert">
-    ⚠️ <strong>Mode Uji Lokal:</strong> Ganti nilai <code>GAS_URL</code> di dalam skrip HTML dengan URL Web App Google Apps Script Anda untuk mengaktifkan sinkronisasi otomatis 4 detik ke Spreadsheets.
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="brand">
+    <span>Piagam Generator Ujian</span>
+    <span class="brand-badge">LIVE 4s</span>
   </div>
-
-  <!-- NAVIGASI CEPAT SATU HALAMAN -->
-  <nav class="quick-nav">
-    <a href="#sec-blangko">1. Blangko</a>
-    <a href="#sec-text">2. Input Text</a>
-    <a href="#sec-gambar">3. Import Gambar</a>
-    <a href="#sec-preview">4. Preview</a>
-    <a href="#sec-cetak">5. Cetak / Download</a>
-  </nav>
-
-  <main class="app-container">
-    <!-- KOLOM KIRI: KONTROL 1, 2, 3 -->
-    <div class="left-col">
-
-      <!-- ===================================== -->
-      <!-- 1. BLANGKO                            -->
-      <!-- ===================================== -->
-      <section class="card" id="sec-blangko">
-        <div class="card-header">
-          <h2 class="card-title"><span class="step-num">1</span> Blangko & Halaman</h2>
-        </div>
-        <div class="card-body">
-          <div class="form-row">
-            <div class="field">
-              <label>Orientasi Halaman</label>
-              <div class="btn-group">
-                <button type="button" class="btn btn-sm" id="btnPortrait" onclick="setOrientation('portrait')" style="flex:1">Potrait</button>
-                <button type="button" class="btn btn-sm" id="btnLandscape" onclick="setOrientation('landscape')" style="flex:1">Landscape</button>
-              </div>
-            </div>
-            <div class="field">
-              <label>Ukuran Kertas</label>
-              <select id="paperSize" onchange="setPaperSize(this.value)">
-                <option value="A4">A4 (210 × 297 mm)</option>
-                <option value="F4">F4 / Folio (215 × 330 mm)</option>
-                <option value="custom">Custom (mm)</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-row" id="customPaperWrap" style="display:none;">
-            <div class="field">
-              <label>Lebar Kertas (mm)</label>
-              <input type="number" id="customW" min="50" max="1000" oninput="setCustomPaper()" />
-            </div>
-            <div class="field">
-              <label>Tinggi Kertas (mm)</label>
-              <input type="number" id="customH" min="50" max="1000" oninput="setCustomPaper()" />
-            </div>
-          </div>
-
-          <div class="field">
-            <label>Margin Halaman</label>
-            <div class="btn-group">
-              <button type="button" class="btn btn-sm" id="m-wide" onclick="setMarginPreset('wide')">Lebar (25mm)</button>
-              <button type="button" class="btn btn-sm" id="m-medium" onclick="setMarginPreset('medium')">Sedang (15mm)</button>
-              <button type="button" class="btn btn-sm" id="m-narrow" onclick="setMarginPreset('narrow')">Sempit (8mm)</button>
-              <button type="button" class="btn btn-sm" id="m-custom" onclick="setMarginPreset('custom')">Custom</button>
-            </div>
-          </div>
-
-          <div class="form-row-4" id="customMarginWrap" style="display:none;">
-            <div class="field"><label>Atas</label><input type="number" id="mTop" min="0" max="100" oninput="setCustomMargin()" /></div>
-            <div class="field"><label>Kanan</label><input type="number" id="mRight" min="0" max="100" oninput="setCustomMargin()" /></div>
-            <div class="field"><label>Bawah</label><input type="number" id="mBottom" min="0" max="100" oninput="setCustomMargin()" /></div>
-            <div class="field"><label>Kiri</label><input type="number" id="mLeft" min="0" max="100" oninput="setCustomMargin()" /></div>
-          </div>
-
-          <div class="field">
-            <label>Import Blangko (Otomatis menyesuaikan ukuran kertas)</label>
-            <div class="btn-group">
-              <label class="btn btn-primary file-btn" style="flex:1">
-                🖼️ Pilih Gambar Blangko
-                <input type="file" accept="image/*" onchange="handleBlangkoUpload(event)" />
-              </label>
-              <button type="button" class="btn btn-danger" onclick="clearBlangko()">Hapus Blangko</button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ===================================== -->
-      <!-- 2. INPUT TEXT                         -->
-      <!-- ===================================== -->
-      <section class="card" id="sec-text">
-        <div class="card-header">
-          <h2 class="card-title"><span class="step-num">2</span> Input Text & Custom Variabel</h2>
-          <button type="button" class="btn btn-primary btn-sm" onclick="addTextLayer()">+ Tambah Tulisan</button>
-        </div>
-        <div class="card-body">
-          <!-- Daftar Layer Tulisan -->
-          <div class="field">
-            <label>Daftar Tulisan (klik untuk mengatur)</label>
-            <div class="layer-list" id="textLayerList"></div>
-          </div>
-
-          <!-- Editor Tulisan Aktif -->
-          <div class="sub-box" id="textEditorBox">
-            <div class="sub-title">Pengaturan Tulisan Terpilih</div>
-
-            <div class="field">
-              <label>Isi Tulisan (gunakan {{variabel}} untuk data otomatis)</label>
-              <textarea id="txtContent" oninput="updateSelectedText('text', this.value)"></textarea>
-            </div>
-
-            <!-- Custom Variabel Insert -->
-            <div class="field">
-              <label>Sisipkan Custom Variabel (klik untuk memasukkan ke tulisan)</label>
-              <div class="var-chips" id="varChips"></div>
-              <div style="display:flex; gap:6px; margin-top:6px;">
-                <input type="text" id="newVarName" placeholder="Nama variabel baru (misal: nilai_akhir)" />
-                <button type="button" class="btn btn-sm btn-primary" onclick="addCustomVariable()">+ Variabel</button>
-              </div>
-            </div>
-
-            <!-- Font Picker dengan Contoh Asli -->
-            <div class="field">
-              <label>Jenis Font (Tampilan asli pada nama font)</label>
-              <div class="font-picker" id="fontPicker">
-                <button type="button" class="font-picker-btn" id="fontPickerBtn" onclick="toggleFontMenu()">
-                  <span id="fontPickerCurrent">Playfair Display</span>
-                  <span>▾</span>
-                </button>
-                <div class="font-picker-menu" id="fontPickerMenu"></div>
-              </div>
-            </div>
-
-            <!-- Ukuran & Warna -->
-            <div class="form-row">
-              <div class="field">
-                <label>Ukuran Font (pt)</label>
-                <div class="stepper">
-                  <button type="button" data-hold="text:fontSize:-1">−</button>
-                  <input type="number" id="txtFontSize" min="6" max="180" oninput="updateSelectedText('fontSize', Number(this.value))" />
-                  <button type="button" data-hold="text:fontSize:1">+</button>
-                </div>
-              </div>
-              <div class="field">
-                <label>Warna & Gaya</label>
-                <div style="display:flex; gap:5px; align-items:center;">
-                  <input type="color" id="txtColor" style="width:38px; height:34px; padding:2px; border-radius:6px; border:1px solid var(--border); cursor:pointer;" oninput="updateSelectedText('color', this.value)" />
-                  <button type="button" class="btn btn-sm" id="btnBold" onclick="toggleTextStyle('bold')" style="flex:1"><b>B</b></button>
-                  <button type="button" class="btn btn-sm" id="btnItalic" onclick="toggleTextStyle('italic')" style="flex:1"><i>I</i></button>
-                  <button type="button" class="btn btn-sm" id="btnUnderline" onclick="toggleTextStyle('underline')" style="flex:1"><u>U</u></button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Posisi X, Y, Spasi Baris/Huruf, Tinggi Baris (Push Button) -->
-            <div class="form-row">
-              <div class="field">
-                <label>Posisi X (mm)</label>
-                <div class="stepper">
-                  <button type="button" data-hold="text:x:-1">−</button>
-                  <input type="number" id="txtX" step="1" oninput="updateSelectedText('x', Number(this.value))" />
-                  <button type="button" data-hold="text:x:1">+</button>
-                </div>
-              </div>
-              <div class="field">
-                <label>Posisi Y (mm)</label>
-                <div class="stepper">
-                  <button type="button" data-hold="text:y:-1">−</button>
-                  <input type="number" id="txtY" step="1" oninput="updateSelectedText('y', Number(this.value))" />
-                  <button type="button" data-hold="text:y:1">+</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="field">
-                <label>Spasi Huruf / Baris (px)</label>
-                <div class="stepper">
-                  <button type="button" data-hold="text:letterSpacing:-0.5">−</button>
-                  <input type="number" id="txtLetterSpacing" step="0.5" oninput="updateSelectedText('letterSpacing', Number(this.value))" />
-                  <button type="button" data-hold="text:letterSpacing:0.5">+</button>
-                </div>
-              </div>
-              <div class="field">
-                <label>Tinggi Baris (Line Height)</label>
-                <div class="stepper">
-                  <button type="button" data-hold="text:lineHeight:-0.1">−</button>
-                  <input type="number" id="txtLineHeight" step="0.1" min="0.5" max="4" oninput="updateSelectedText('lineHeight', Number(this.value))" />
-                  <button type="button" data-hold="text:lineHeight:0.1">+</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="field">
-              <label>Lebar Kotak Teks (mm)</label>
-              <div class="stepper">
-                <button type="button" data-hold="text:width:-5">−</button>
-                <input type="number" id="txtWidth" step="1" min="20" max="500" oninput="updateSelectedText('width', Number(this.value))" />
-                <button type="button" data-hold="text:width:5">+</button>
-              </div>
-            </div>
-
-            <!-- Perataan & Tengahkan Horizontal -->
-            <div class="field">
-              <label>Perataan & Tengahkan Horizontal</label>
-              <div class="btn-group">
-                <button type="button" class="btn btn-sm" id="align-left" onclick="updateSelectedText('align', 'left')">Kiri</button>
-                <button type="button" class="btn btn-sm" id="align-center" onclick="updateSelectedText('align', 'center')">Tengah</button>
-                <button type="button" class="btn btn-sm" id="align-right" onclick="updateSelectedText('align', 'right')">Kanan</button>
-                <button type="button" class="btn btn-sm" id="align-justify" onclick="updateSelectedText('align', 'justify')">Rata</button>
-                <button type="button" class="btn btn-sm btn-primary" onclick="centerTextHorizontally()" style="flex:1">↔ Tengahkan Horizontal</button>
-              </div>
-            </div>
-
-            <!-- Tombol Kapitalisasi -->
-            <div class="field">
-              <label>Kapitalisasi</label>
-              <div class="btn-group">
-                <button type="button" class="btn btn-sm" id="cap-none" onclick="updateSelectedText('textTransform', 'none')" style="flex:1">Normal</button>
-                <button type="button" class="btn btn-sm" id="cap-uppercase" onclick="updateSelectedText('textTransform', 'uppercase')" style="flex:1">BESAR (ABC)</button>
-                <button type="button" class="btn btn-sm" id="cap-lowercase" onclick="updateSelectedText('textTransform', 'lowercase')" style="flex:1">kecil (abc)</button>
-                <button type="button" class="btn btn-sm" id="cap-capitalize" onclick="updateSelectedText('textTransform', 'capitalize')" style="flex:1">Judul (Abc)</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ===================================== -->
-      <!-- 3. IMPORT GAMBAR                      -->
-      <!-- ===================================== -->
-      <section class="card" id="sec-gambar">
-        <div class="card-header">
-          <h2 class="card-title"><span class="step-num">3</span> Import Gambar</h2>
-        </div>
-        <div class="card-body">
-          <div class="form-row-3">
-            <label class="btn btn-sm file-btn" style="flex-direction:column; padding:10px 6px; text-align:center;">
-              <span>🖼️ Gambar Biasa</span>
-              <input type="file" accept="image/*" onchange="handleImageUpload(event, 'normal')" />
-            </label>
-            <label class="btn btn-sm file-btn" style="flex-direction:column; padding:10px 6px; text-align:center; border-color:#93c5fd; background:#eff6ff;">
-              <span>✍️ Stempel / TTD<br><small style="font-weight:400; color:#1d4ed8;">Auto Hapus BG</small></span>
-              <input type="file" accept="image/*" onchange="handleImageUpload(event, 'stamp')" />
-            </label>
-            <label class="btn btn-sm file-btn" style="flex-direction:column; padding:10px 6px; text-align:center; border-color:#86efac; background:#f0fdf4;">
-              <span>🏫 Logo<br><small style="font-weight:400; color:#15803d;">Auto Hapus BG</small></span>
-              <input type="file" accept="image/*" onchange="handleImageUpload(event, 'logo')" />
-            </label>
-          </div>
-
-          <div class="field">
-            <label>Daftar Gambar (klik untuk mengatur)</label>
-            <div class="layer-list" id="imageLayerList"></div>
-          </div>
-
-          <div class="sub-box" id="imageEditorBox" style="display:none;">
-            <div class="sub-title" id="imgEditorTitle">Pengaturan Gambar Terpilih</div>
-
-            <div class="form-row">
-              <div class="field">
-                <label>Posisi X (mm)</label>
-                <div class="stepper">
-                  <button type="button" data-hold="img:x:-1">−</button>
-                  <input type="number" id="imgX" oninput="updateSelectedImage('x', Number(this.value))" />
-                  <button type="button" data-hold="img:x:1">+</button>
-                </div>
-              </div>
-              <div class="field">
-                <label>Posisi Y (mm)</label>
-                <div class="stepper">
-                  <button type="button" data-hold="img:y:-1">−</button>
-                  <input type="number" id="imgY" oninput="updateSelectedImage('y', Number(this.value))" />
-                  <button type="button" data-hold="img:y:1">+</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="field">
-                <label>Ukuran / Lebar (mm)</label>
-                <div class="stepper">
-                  <button type="button" data-hold="img:width:-2">−</button>
-                  <input type="number" id="imgWidth" min="5" max="400" oninput="updateSelectedImage('width', Number(this.value))" />
-                  <button type="button" data-hold="img:width:2">+</button>
-                </div>
-              </div>
-              <div class="field">
-                <label>Kemiringan / Rotasi (°)</label>
-                <div class="stepper">
-                  <button type="button" data-hold="img:rotation:-2">−</button>
-                  <input type="number" id="imgRotation" min="-180" max="180" oninput="updateSelectedImage('rotation', Number(this.value))" />
-                  <button type="button" data-hold="img:rotation:2">+</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Kontrol Hapus Background Otomatis (Stempel/TTD & Logo) -->
-            <div id="bgRemoveControls" style="display:none; border-top:1px solid #e2e8f0; padding-top:8px;">
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
-                <label style="font-size:12.5px; font-weight:700; display:flex; align-items:center; gap:6px; cursor:pointer;">
-                  <input type="checkbox" id="imgBgRemoved" onchange="reprocessSelectedImageBg()" />
-                  Hapus Background Otomatis
-                </label>
-                <span id="bgThreshVal" style="font-size:12px; color:var(--muted);">Sensitivitas: 35</span>
-              </div>
-              <input type="range" id="imgBgThreshold" min="5" max="85" value="35" style="width:100%;" oninput="reprocessSelectedImageBg()" />
-            </div>
-
-            <div class="btn-group">
-              <button type="button" class="btn btn-sm" onclick="centerImageHorizontally()" style="flex:1">↔ Tengahkan Horizontal</button>
-              <button type="button" class="btn btn-sm btn-danger" onclick="deleteSelectedImage()">Hapus Gambar</button>
-            </div>
-          </div>
-        </div>
-      </section>
-
+  <div class="row">
+    <div id="sync-status" class="sync-pill">
+      <span class="sync-dot"></span>
+      <span id="sync-text">Menghubungkan...</span>
     </div>
-
-    <!-- KOLOM KANAN: 4. PREVIEW & 5. CETAK / DOWNLOAD + DATA PESERTA -->
-    <div class="right-col">
-
-      <!-- ===================================== -->
-      <!-- 4. PREVIEW                            -->
-      <!-- ===================================== -->
-      <section class="card" id="sec-preview">
-        <div class="card-header">
-          <h2 class="card-title"><span class="step-num">4</span> Preview Hasil Cetak</h2>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <label style="font-size:12px; display:flex; align-items:center; gap:4px; cursor:pointer;">
-              <input type="checkbox" id="toggleMarginGuide" checked onchange="renderPreview()" />
-              Garis Margin
-            </label>
-            <span id="paperInfoBadge" style="font-size:11.5px; background:#e2e8f0; padding:3px 8px; border-radius:6px; font-weight:600;">A4 Landscape</span>
-          </div>
-        </div>
-        <div class="card-body">
-          <div class="preview-stage" id="previewStage">
-            <div class="preview-scaler" id="previewScaler">
-              <div class="cert-canvas" id="certCanvas"></div>
-            </div>
-          </div>
-          <div style="font-size:11.5px; color:var(--muted); text-align:center;">
-            Tips: Klik teks atau gambar pada preview untuk memilih, atau geser (drag) langsung untuk memindahkan posisi.
-          </div>
-        </div>
-      </section>
-
-      <!-- ===================================== -->
-      <!-- 5. CETAK / DOWNLOAD                   -->
-      <!-- ===================================== -->
-      <section class="card" id="sec-cetak">
-        <div class="card-header">
-          <h2 class="card-title"><span class="step-num">5</span> Cetak, Download & Data Peserta</h2>
-          <button type="button" class="btn btn-sm btn-primary" onclick="addParticipantRow()">+ Tambah Peserta</button>
-        </div>
-        <div class="card-body">
-          <!-- Navigasi Cetak Satu Persatu (Back / Next) -->
-          <div class="sub-box">
-            <div class="sub-title">Cetak Satu Persatu & Cetak Masal</div>
-            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
-              <div style="display:flex; align-items:center; gap:6px;">
-                <button type="button" class="btn btn-sm" onclick="prevParticipant()">◀ Back</button>
-                <span id="participantCounter" style="font-weight:700; min-width:95px; text-align:center; font-size:13px;">1 / 1</span>
-                <button type="button" class="btn btn-sm" onclick="nextParticipant()">Next ▶</button>
-              </div>
-              <div class="btn-group">
-                <button type="button" class="btn btn-primary btn-sm" onclick="printSingle()">🖨️ Cetak Satu Ini</button>
-                <button type="button" class="btn btn-success btn-sm" onclick="printBulk()">🖨️ Cetak Masal (Semua)</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Download PDF / JPG / PNG -->
-          <div class="sub-box">
-            <div class="sub-title">Download Piagam</div>
-            <div class="btn-group">
-              <button type="button" class="btn btn-sm btn-primary" onclick="downloadPDF(false)" style="flex:1">📄 PDF (Saat Ini)</button>
-              <button type="button" class="btn btn-sm btn-success" onclick="downloadPDF(true)" style="flex:1">📚 PDF (Masal)</button>
-              <button type="button" class="btn btn-sm" onclick="downloadImage('jpeg')" style="flex:1">🖼️ Download JPG</button>
-              <button type="button" class="btn btn-sm" onclick="downloadImage('png')" style="flex:1">🖼️ Download PNG</button>
-            </div>
-          </div>
-
-          <!-- Tabel Data Peserta Tersinkron Otomatis dengan Google Sheets -->
-          <div class="field">
-            <label>Data Peserta Ujian (Otomatis sinkron 2 arah dengan Google Sheets setiap 4 detik)</label>
-            <div class="table-wrap">
-              <table class="data-table" id="participantTable"></table>
-            </div>
-          </div>
-        </div>
-      </section>
-
-    </div>
-  </main>
-
-  <!-- Area Khusus Cetak -->
-  <div id="print-area"></div>
-
-  <!-- Overlay Loading saat Export -->
-  <div class="export-overlay" id="exportOverlay">
-    <div id="exportMessage">Memproses file...</div>
   </div>
+</header>
+
+<!-- SATU HALAMAN WORKSPACE -->
+<main class="workspace">
+
+  <!-- 1. PREVIEW -->
+  <section class="preview-panel">
+    <div class="panel-head">
+      <div class="panel-title">1. Preview Hasil Cetak</div>
+      <div class="row" style="gap:5px;">
+        <button class="btn btn-sm" id="btn-prev-top" title="Peserta Sebelumnya">&lt; Back</button>
+        <span id="top-participant-info" style="font-size:11.5px;font-weight:600;padding:0 4px;">1 / 1</span>
+        <button class="btn btn-sm" id="btn-next-top" title="Peserta Berikutnya">Next &gt;</button>
+        <button class="btn btn-sm" id="btn-toggle-guide" title="Tampilkan/Sembunyikan Garis Margin">Margin: ON</button>
+      </div>
+    </div>
+    <div class="preview-stage-wrap" id="preview-stage-wrap">
+      <div class="preview-scaler" id="preview-scaler">
+        <div class="cert-page" id="cert-preview"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KONTROL 2, 3, 4, 5 -->
+  <section class="controls-col">
+    <nav class="section-nav">
+      <button class="nav-btn active" data-tab="tab-blangko">2. Blangko</button>
+      <button class="nav-btn" data-tab="tab-text">3. Input Text</button>
+      <button class="nav-btn" data-tab="tab-image">4. Gambar</button>
+      <button class="nav-btn" data-tab="tab-print">5. Cetak/Unduh</button>
+    </nav>
+
+    <!-- 2. BLANGKO -->
+    <div id="tab-blangko" class="card active">
+      <div class="subbox">
+        <div class="sub-title">Pengaturan Halaman &amp; Ukuran Kertas</div>
+        <div class="grid-2">
+          <div>
+            <label class="field-label">Orientasi Halaman</label>
+            <div class="grid-2">
+              <button class="btn btn-sm" id="btn-orient-portrait">Portrait</button>
+              <button class="btn btn-sm" id="btn-orient-landscape">Landscape</button>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Ukuran Kertas</label>
+            <select id="select-paper-size">
+              <option value="A4">A4 (210 × 297 mm)</option>
+              <option value="F4">F4 (215 × 330 mm)</option>
+              <option value="CUSTOM">Custom (mm)</option>
+            </select>
+          </div>
+        </div>
+        <div id="custom-size-row" class="grid-2" style="display:none;">
+          <div>
+            <label class="field-label">Lebar Kertas (mm)</label>
+            <div class="stepper" data-paper-prop="customW" data-step="1" data-min="50" data-max="600">
+              <button type="button" class="step-dec">−</button>
+              <div class="step-val" id="val-customW">210 mm</div>
+              <button type="button" class="step-inc">+</button>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Tinggi Kertas (mm)</label>
+            <div class="stepper" data-paper-prop="customH" data-step="1" data-min="50" data-max="600">
+              <button type="button" class="step-dec">−</button>
+              <div class="step-val" id="val-customH">297 mm</div>
+              <button type="button" class="step-inc">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subbox">
+        <div class="sub-title">Margin Kertas (Push Button)</div>
+        <div class="grid-2">
+          <div>
+            <label class="field-label">Margin Atas (mm)</label>
+            <div class="stepper" data-margin-prop="top" data-step="1" data-min="0" data-max="100">
+              <button type="button" class="step-dec">−</button>
+              <div class="step-val" id="val-m-top">10 mm</div>
+              <button type="button" class="step-inc">+</button>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Margin Bawah (mm)</label>
+            <div class="stepper" data-margin-prop="bottom" data-step="1" data-min="0" data-max="100">
+              <button type="button" class="step-dec">−</button>
+              <div class="step-val" id="val-m-bottom">10 mm</div>
+              <button type="button" class="step-inc">+</button>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Margin Kiri (mm)</label>
+            <div class="stepper" data-margin-prop="left" data-step="1" data-min="0" data-max="100">
+              <button type="button" class="step-dec">−</button>
+              <div class="step-val" id="val-m-left">10 mm</div>
+              <button type="button" class="step-inc">+</button>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Margin Kanan (mm)</label>
+            <div class="stepper" data-margin-prop="right" data-step="1" data-min="0" data-max="100">
+              <button type="button" class="step-dec">−</button>
+              <div class="step-val" id="val-m-right">10 mm</div>
+              <button type="button" class="step-inc">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subbox">
+        <div class="sub-title">Import Blangko Piagam</div>
+        <div class="upload-zone">
+          <input type="file" id="input-blangko" accept="image/*">
+          <div class="hint">Blangko otomatis menyesuaikan ukuran kertas (A4 / F4 / Custom) dan langsung tersinkron ke semua perangkat.</div>
+          <div class="row">
+            <button class="btn btn-danger btn-sm" id="btn-clear-blangko">Hapus Blangko</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. INPUT TEXT -->
+    <div id="tab-text" class="card">
+      <!-- Daftar Tulisan -->
+      <div class="subbox">
+        <div class="sub-title">
+          <span>Daftar Tulisan di Piagam</span>
+          <button class="btn btn-primary btn-sm" id="btn-add-text">+ Tambah Tulisan</button>
+        </div>
+        <div class="item-list" id="text-item-list"></div>
+      </div>
+
+      <!-- Manajemen Variabel (Sinkron dengan Kolom Spreadsheet) -->
+      <div class="subbox">
+        <div class="sub-title">
+          <span>Variabel Spreadsheet (Klik untuk Sisipkan)</span>
+        </div>
+        <div class="row">
+          <input type="text" id="input-new-var" placeholder="Nama variabel baru (mis: predikat_ujian)" style="flex:1;">
+          <button class="btn btn-primary btn-sm" id="btn-add-var">+ Variabel</button>
+        </div>
+        <div class="var-chips" id="var-chips-list"></div>
+        <div class="hint">Klik nama variabel untuk menyisipkan <code>{{variabel}}</code> ke teks aktif. Edit (✎) atau Hapus (×) akan otomatis memperbarui kolom Google Sheets.</div>
+      </div>
+
+      <!-- Editor Teks Aktif -->
+      <div class="subbox" id="text-editor-box">
+        <div class="sub-title">
+          <span>Pengaturan Teks Terpilih</span>
+          <div class="row" style="gap:5px;">
+            <button class="btn btn-danger btn-sm" id="btn-del-text">Hapus</button>
+            <button class="btn btn-success btn-sm" id="btn-done-text">Selesai Edit</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label">Isi Teks (bisa pakai variabel seperti {{nama}})</label>
+          <textarea id="input-text-content" placeholder="Ketik tulisan atau klik variabel di atas..."></textarea>
+        </div>
+
+        <!-- Posisi, Spasi, Tinggi Baris -->
+        <div class="grid-2">
+          <div>
+            <label class="field-label">Posisi X (mm)</label>
+            <div class="stepper" data-text-prop="x" data-step="1" data-min="-50" data-max="600">
+              <button type="button" class="step-dec">−</button>
+              <div class="step-val" id="val-tx-x">0 mm</div>
+              <button type="button" class="step-inc">+</button>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Posisi Y (mm)</label>
+            <div class="stepper" data-text-prop="y" data-step="1" data-min="-50" data-max="600">
+              <button type="button" class="step-dec">−</button>
+              <div class="step-val" id="val-tx-y">0 mm</div>
+              <button type="button" class="step-inc">+</button>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Spasi Huruf / Baris (px)</label>
+            <div class="stepper" data-text-prop="letterSpacing" data-step="0.5" data-min="-5" data-max="40">
+              <button type="button" class="step-dec">−</button>
+              <div class="step-val" id="val-tx-ls">0 px</div>
+              <button type="button" class="step-inc">+</button>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Tinggi Baris (Line Height)</label>
+            <div class="stepper" data-text-prop="lineHeight" data-step="0.05" data-min="0.6" data-max="3.5">
+              <button type="button" class="step-dec">−</button>
+              <div class="step-val" id="val-tx-lh">1.20</div>
+              <button type="button" class="step-inc">+</button>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Lebar Kotak Teks (mm)</label>
+            <div class="stepper" data-text-prop="w" data-step="2" data-min="10" data-max="600">
+              <button type="button" class="step-dec">−</button>
+              <div class="step-val" id="val-tx-w">150 mm</div>
+              <button type="button" class="step-inc">+</button>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Tinggi Kotak Teks (mm)</label>
+            <div class="stepper" data-text-prop="h" data-step="2" data-min="5" data-max="400">
+              <button type="button" class="step-dec">−</button>
+              <div class="step-val" id="val-tx-h">20 mm</div>
+              <button type="button" class="step-inc">+</button>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Ukuran Font (pt)</label>
+            <div class="stepper" data-text-prop="fontSize" data-step="1" data-min="6" data-max="160">
+              <button type="button" class="step-dec">−</button>
+              <div class="step-val" id="val-tx-size">20 pt</div>
+              <button type="button" class="step-inc">+</button>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Kemiringan / Rotasi (°)</label>
+            <div class="stepper" data-text-prop="rotate" data-step="1" data-min="-180" data-max="180">
+              <button type="button" class="step-dec">−</button>
+              <div class="step-val" id="val-tx-rot">0°</div>
+              <button type="button" class="step-inc">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Warna, Tebal, Miring, Tengahkan Horizontal -->
+        <div class="row">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <label class="field-label" style="margin:0;">Warna:</label>
+            <input type="color" id="input-text-color" value="#111827" style="width:36px;height:30px;border:none;background:none;cursor:pointer;">
+          </div>
+          <button class="btn btn-sm" id="btn-tx-bold"><b>B</b></button>
+          <button class="btn btn-sm" id="btn-tx-italic"><i>I</i></button>
+          <button class="btn btn-primary btn-sm" id="btn-tx-center-h" style="margin-left:auto;">↔ Tengahkan Horizontal</button>
+        </div>
+
+        <!-- Perataan -->
+        <div>
+          <label class="field-label">Perataan Teks</label>
+          <div class="grid-4">
+            <button class="btn btn-sm align-btn" data-align="left">Kiri</button>
+            <button class="btn btn-sm align-btn" data-align="center">Tengah</button>
+            <button class="btn btn-sm align-btn" data-align="right">Kanan</button>
+            <button class="btn btn-sm align-btn" data-align="justify">Rata Kiri-Kanan</button>
+          </div>
+        </div>
+
+        <!-- Tombol Kapitalisasi -->
+        <div>
+          <label class="field-label">Tombol Kapitalisasi</label>
+          <div class="grid-4">
+            <button class="btn btn-sm cap-btn" data-cap="none">Normal</button>
+            <button class="btn btn-sm cap-btn" data-cap="uppercase">BESAR</button>
+            <button class="btn btn-sm cap-btn" data-cap="lowercase">kecil</button>
+            <button class="btn btn-sm cap-btn" data-cap="capitalize">Judul</button>
+          </div>
+        </div>
+
+        <!-- Pilihan Font & Contohnya -->
+        <div>
+          <label class="field-label">Pilih Font (Lengkap dengan Contoh Tampilan)</label>
+          <div class="font-gallery" id="font-gallery"></div>
+        </div>
+      </div>
+
+      <!-- Data Peserta Ujian (Sinkron Langsung dengan Sheet Data_Peserta) -->
+      <div class="subbox">
+        <div class="sub-title">
+          <span>Data Peserta Ujian (Sinkron Spreadsheet)</span>
+          <button class="btn btn-primary btn-sm" id="btn-add-participant">+ Peserta</button>
+        </div>
+        <div class="table-wrap" id="participant-table-wrap"></div>
+      </div>
+    </div>
+
+    <!-- 4. IMPORT GAMBAR -->
+    <div id="tab-image" class="card">
+      <div class="subbox">
+        <div class="sub-title">Import Gambar Baru</div>
+        <div class="upload-zone">
+          <label class="field-label" style="margin:0;color:#e2e8f0;">1. Gambar Biasa (Foto / Ornamen)</label>
+          <input type="file" id="input-img-normal" accept="image/*">
+        </div>
+        <div class="upload-zone">
+          <label class="field-label" style="margin:0;color:#93c5fd;">2. Gambar Stempel atau Tandatangan (Hapus Background Otomatis)</label>
+          <input type="file" id="input-img-stamp" accept="image/*">
+        </div>
+        <div class="upload-zone">
+          <label class="field-label" style="margin:0;color:#6ee7b7;">3. Gambar Logo (Hapus Background Otomatis)</label>
+          <input type="file" id="input-img-logo" accept="image/*">
+        </div>
+      </div>
+
+      <div class="subbox">
+        <div class="sub-title">Daftar Gambar di Piagam</div>
+        <div class="item-list" id="image-item-list"></div>
+      </div>
+
+      <div class="subbox" id="image-editor-box">
+        <div class="sub-title">
+          <span id="img-editor-title">Pengaturan Gambar Terpilih</span>
+          <div class="row" style="gap:5px;">
+            <button class="btn btn-danger btn-sm" id="btn-del-img">Hapus</button>
+            <button class="btn btn-success btn-sm" id="btn-done-img">Selesai Edit</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label">Posisi X (mm)</label>
+            <div class="stepper" data-img-prop="x" data-step="1" data-min="-50" data-max="600">
+              <button type="button" class="step-dec">−</button>
+              <div class="step-val" id="val-im-x">0 mm</div>
+              <button type="button" class="step-inc">+</button>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Posisi Y (mm)</label>
+            <div class="stepper" data-img-prop="y" data-step="1" data-min="-50" data-max="600">
+              <button type="button" class="step-dec">−</button>
+              <div class="step-val" id="val-im-y">0 mm</div>
+              <button type="button" class="step-inc">+</button>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Lebar (mm)</label>
+            <div class="stepper" data-img-prop="w" data-step="1" data-min="5" data-max="500">
+              <button type="button" class="step-dec">−</button>
+              <div class="step-val" id="val-im-w">30 mm</div>
+              <button type="button" class="step-inc">+</button>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Tinggi (mm)</label>
+            <div class="stepper" data-img-prop="h" data-step="1" data-min="5" data-max="500">
+              <button type="button" class="step-dec">−</button>
+              <div class="step-val" id="val-im-h">30 mm</div>
+              <button type="button" class="step-inc">+</button>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Kemiringan / Rotasi (°)</label>
+            <div class="stepper" data-img-prop="rotate" data-step="1" data-min="-180" data-max="180">
+              <button type="button" class="step-dec">−</button>
+              <div class="step-val" id="val-im-rot">0°</div>
+              <button type="button" class="step-inc">+</button>
+            </div>
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <button class="btn btn-primary btn-sm" id="btn-img-center-h" style="width:100%;">↔ Tengahkan Horizontal</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. CETAK / DOWNLOAD -->
+    <div id="tab-print" class="card">
+      <div class="subbox">
+        <div class="sub-title">Cetak Satu Persatu</div>
+        <div class="row" style="justify-content:space-between;">
+          <button class="btn" id="btn-print-back">◀ Back</button>
+          <div style="text-align:center;">
+            <div id="print-current-label" style="font-weight:700;font-size:13px;">Peserta 1 / 1</div>
+            <div id="print-current-name" style="font-size:11.5px;color:#93c5fd;">-</div>
+          </div>
+          <button class="btn" id="btn-print-next">Next ▶</button>
+        </div>
+        <button class="btn btn-primary" id="btn-print-single" style="width:100%;">🖨️ Cetak Piagam Ini (1 Halaman)</button>
+      </div>
+
+      <div class="subbox">
+        <div class="sub-title">Cetak Masal (Semua Peserta)</div>
+        <div class="hint" id="bulk-count-info">Total peserta siap cetak: 0 piagam</div>
+        <button class="btn btn-success" id="btn-print-bulk" style="width:100%;">🖨️ Cetak Masal Semua Peserta</button>
+      </div>
+
+      <div class="subbox">
+        <div class="sub-title">Download File Piagam</div>
+        <div class="grid-2">
+          <button class="btn btn-warn" id="btn-dl-pdf-single">📄 Download PDF (1 Ini)</button>
+          <button class="btn btn-warn" id="btn-dl-pdf-all">📚 Download PDF (Semua)</button>
+          <button class="btn btn-primary" id="btn-dl-jpg">🖼️ Download JPG (1 Ini)</button>
+          <button class="btn btn-primary" id="btn-dl-png">🖼️ Download PNG (1 Ini)</button>
+        </div>
+        <div class="hint">Format PDF, JPG, dan PNG dirender dengan resolusi tinggi mengikuti ukuran kertas yang ditentukan.</div>
+      </div>
+    </div>
+
+  </section>
+</main>
+
+<!-- CONTAINER KHUSUS CETAK -->
+<div id="print-area"></div>
+<div id="toast"></div>
 
 <script>
 /* ============================================================================
-   KONFIGURASI URL GOOGLE APPS SCRIPT (TANAM LANGSUNG DI SINI)
+   KONFIGURASI URL WEB APP GOOGLE APPS SCRIPT (TANAM LANGSUNG DI SINI)
    ============================================================================ */
-const GAS_URL = "https://script.google.com/macros/s/AKfycbxBJHaMeFuhopx2P6hooh_iNypCUPGCG-MdkqsgKjBj4Fd_SAQZZm4GY_zbnbgZksuJew/exec";
-const POLL_INTERVAL_MS = 4000; // Selalu online, diperbarui otomatis setiap 4 detik (tanpa localStorage)
+const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxz38o4OAkgJ9Qk9A9AxBHxfLQYpZ5snwII6EmTzoNKG1JJiShg_J_nAz7LRjPe8TPN/exec";
+const POLL_INTERVAL_MS = 4000; // Sinkronisasi otomatis setiap 4 detik (tanpa localStorage)
 
 /* ============================================================================
-   DAFTAR FONT KOLEKSI PIAGAM
+   DAFTAR FONT & CONTOHNYA
    ============================================================================ */
 const FONT_LIST = [
-  { name: 'Playfair Display', css: "'Playfair Display', serif", cat: 'Serif Klasik' },
-  { name: 'Cinzel', css: "'Cinzel', serif", cat: 'Resmi / Piagam' },
-  { name: 'Cormorant Garamond', css: "'Cormorant Garamond', serif", cat: 'Elegan' },
-  { name: 'Libre Baskerville', css: "'Libre Baskerville', serif", cat: 'Formal' },
-  { name: 'Merriweather', css: "'Merriweather', serif", cat: 'Formal' },
-  { name: 'Lora', css: "'Lora', serif", cat: 'Serif Modern' },
-  { name: 'EB Garamond', css: "'EB Garamond', serif", cat: 'Klasik' },
-  { name: 'Great Vibes', css: "'Great Vibes', cursive", cat: 'Kaligrafi' },
-  { name: 'Alex Brush', css: "'Alex Brush', cursive", cat: 'Kaligrafi' },
-  { name: 'Pinyon Script', css: "'Pinyon Script', cursive", cat: 'Kaligrafi Resmi' },
-  { name: 'Allura', css: "'Allura', cursive", cat: 'Kaligrafi Halus' },
-  { name: 'Dancing Script', css: "'Dancing Script', cursive", cat: 'Tulisan Tangan' },
-  { name: 'Sacramento', css: "'Sacramento', cursive", cat: 'Skrip Tipis' },
-  { name: 'Montserrat', css: "'Montserrat', sans-serif", cat: 'Modern Sans' },
-  { name: 'Poppins', css: "'Poppins', sans-serif", cat: 'Modern Sans' },
-  { name: 'Plus Jakarta Sans', css: "'Plus Jakarta Sans', sans-serif", cat: 'Sans Bersih' },
-  { name: 'Roboto', css: "'Roboto', sans-serif", cat: 'Standar' },
-  { name: 'Open Sans', css: "'Open Sans', sans-serif", cat: 'Standar' },
-  { name: 'Raleway', css: "'Raleway', sans-serif", cat: 'Sans Elegan' },
-  { name: 'Oswald', css: "'Oswald', sans-serif", cat: 'Judul Tegas' },
-  { name: 'Times New Roman', css: "'Times New Roman', serif", cat: 'Sistem Resmi' },
-  { name: 'Georgia', css: "Georgia, serif", cat: 'Sistem Serif' },
-  { name: 'Arial', css: "Arial, sans-serif", cat: 'Sistem Sans' }
+  { name: "Playfair Display", css: "'Playfair Display', serif", sample: "Piagam Penghargaan" },
+  { name: "Cinzel", css: "'Cinzel', serif", sample: "SERTIFIKAT UJIAN" },
+  { name: "Great Vibes", css: "'Great Vibes', cursive", sample: "Ahmad Pratama" },
+  { name: "Alex Brush", css: "'Alex Brush', cursive", sample: "Siti Rahmawati" },
+  { name: "Pinyon Script", css: "'Pinyon Script', cursive", sample: "Piagam Kelulusan" },
+  { name: "Dancing Script", css: "'Dancing Script', cursive", sample: "Prestasi Terbaik" },
+  { name: "Cormorant Garamond", css: "'Cormorant Garamond', serif", sample: "Diberikan Kepada" },
+  { name: "Libre Baskerville", css: "'Libre Baskerville', serif", sample: "Nilai Ujian Akhir" },
+  { name: "Merriweather", css: "'Merriweather', serif", sample: "Panitia Ujian" },
+  { name: "Lora", css: "'Lora', serif", sample: "Lulus Dengan Predikat" },
+  { name: "UnifrakturMaguntia", css: "'UnifrakturMaguntia', cursive", sample: "Diploma Ujian" },
+  { name: "Montserrat", css: "'Montserrat', sans-serif", sample: "NOMOR: 001/2026" },
+  { name: "Poppins", css: "'Poppins', sans-serif", sample: "Matematika — 95" },
+  { name: "Oswald", css: "'Oswald', sans-serif", sample: "JUARA UMUM UJIAN" },
+  { name: "Roboto", css: "'Roboto', sans-serif", sample: "Kelas XII IPA 1" },
+  { name: "Open Sans", css: "'Open Sans', sans-serif", sample: "Kepala Sekolah" }
 ];
 
-const PAPER_SIZES = {
-  A4: { w: 210, h: 297 },
-  F4: { w: 215, h: 330 }
-};
-
 /* ============================================================================
-   STATE APLIKASI (100% DI MEMORI + SINKRON GOOGLE SHEETS, TANPA LOCALSTORAGE)
+   STATE MEMORI ONLINE (ZERO LOCALSTORAGE / ZERO SESSIONSTORAGE)
    ============================================================================ */
+const CLIENT_ID = "dev_" + Math.random().toString(36).slice(2, 10);
+
 let state = {
-  config: {
-    orientation: 'landscape',
-    paperSize: 'A4',
-    customW: 210,
-    customH: 297,
-    marginPreset: 'medium',
-    margins: { top: 15, right: 15, bottom: 15, left: 15 },
-    blangko: '',
+  design: {
+    paper: {
+      size: "A4",
+      orientation: "landscape",
+      customW: 210,
+      customH: 297,
+      margins: { top: 12, right: 12, bottom: 12, left: 12 }
+    },
+    blangko: "",
     texts: [
       {
-        id: 't1',
-        text: 'PIAGAM PENGHARGAAN',
-        x: 23, y: 28, width: 250,
-        fontSize: 30, fontFamily: 'Cinzel', color: '#1e3a8a',
-        bold: true, italic: false, underline: false,
-        align: 'center', letterSpacing: 2, lineHeight: 1.2, textTransform: 'uppercase'
+        id: "tx_1",
+        content: "PIAGAM PENGHARGAAN UJIAN",
+        x: 38, y: 26, w: 220, h: 18,
+        fontSize: 28, fontFamily: "'Cinzel', serif",
+        color: "#1e3a8a", bold: true, italic: false,
+        align: "center", textTransform: "uppercase",
+        letterSpacing: 2, lineHeight: 1.2, rotate: 0
       },
       {
-        id: 't2',
-        text: 'Diberikan dengan bangga kepada:',
-        x: 23, y: 55, width: 250,
-        fontSize: 14, fontFamily: 'Lora', color: '#334155',
-        bold: false, italic: true, underline: false,
-        align: 'center', letterSpacing: 0, lineHeight: 1.4, textTransform: 'none'
+        id: "tx_2",
+        content: "Nomor: {{nomor_piagam}}",
+        x: 73, y: 45, w: 150, h: 10,
+        fontSize: 12, fontFamily: "'Montserrat', sans-serif",
+        color: "#334155", bold: false, italic: false,
+        align: "center", textTransform: "none",
+        letterSpacing: 1, lineHeight: 1.2, rotate: 0
       },
       {
-        id: 't3',
-        text: '{{nama}}',
-        x: 23, y: 72, width: 250,
-        fontSize: 36, fontFamily: 'Great Vibes', color: '#0f172a',
-        bold: false, italic: false, underline: false,
-        align: 'center', letterSpacing: 1, lineHeight: 1.2, textTransform: 'none'
+        id: "tx_3",
+        content: "Diberikan kepada:\n{{nama}}",
+        x: 48, y: 74, w: 200, h: 32,
+        fontSize: 26, fontFamily: "'Great Vibes', cursive",
+        color: "#0f172a", bold: false, italic: false,
+        align: "center", textTransform: "none",
+        letterSpacing: 0.5, lineHeight: 1.35, rotate: 0
       },
       {
-        id: 't4',
-        text: 'NIS: {{nis}}  |  Kelas: {{kelas}}\nAtas pencapaian {{peringkat}} pada Ujian Akhir dengan nilai {{nilai}} ({{predikat}}).',
-        x: 33, y: 105, width: 230,
-        fontSize: 13, fontFamily: 'Merriweather', color: '#1e293b',
-        bold: false, italic: false, underline: false,
-        align: 'center', letterSpacing: 0, lineHeight: 1.6, textTransform: 'none'
-      },
-      {
-        id: 't5',
-        text: 'Ditetapkan pada {{tanggal}}\nKetua Panitia Ujian',
-        x: 180, y: 145, width: 90,
-        fontSize: 12, fontFamily: 'Lora', color: '#0f172a',
-        bold: false, italic: false, underline: false,
-        align: 'center', letterSpacing: 0, lineHeight: 1.5, textTransform: 'none'
+        id: "tx_4",
+        content: "NIS: {{nis}} | Kelas: {{kelas}}\nTelah menyelesaikan Ujian {{mapel}} dengan Nilai {{nilai}} ({{predikat}})",
+        x: 38, y: 118, w: 220, h: 28,
+        fontSize: 14, fontFamily: "'Lora', serif",
+        color: "#1f2937", bold: false, italic: false,
+        align: "center", textTransform: "none",
+        letterSpacing: 0, lineHeight: 1.5, rotate: 0
       }
     ],
-    images: []
+    images: [] // { id, type: 'normal'|'stamp'|'logo', name, src, x, y, w, h, rotate }
   },
-  headers: ['nama', 'nis', 'kelas', 'nilai', 'peringkat', 'predikat', 'tanggal'],
+  variables: ["nomor_piagam", "nama", "nis", "kelas", "mapel", "nilai", "predikat"],
   participants: [
-    { nama: 'Ahmad Fauzan', nis: '2026001', kelas: 'XII IPA 1', nilai: '96.5', peringkat: 'Juara 1', predikat: 'Sangat Memuaskan', tanggal: '18 Desember 2026' },
-    { nama: 'Siti Rahmawati', nis: '2026002', kelas: 'XII IPA 2', nilai: '94.0', peringkat: 'Juara 2', predikat: 'Sangat Memuaskan', tanggal: '18 Desember 2026' }
+    { nomor_piagam: "001/UJIAN/2026", nama: "Ahmad Pratama", nis: "2026001", kelas: "XII IPA 1", mapel: "Matematika", nilai: "95", predikat: "Sangat Baik" },
+    { nomor_piagam: "002/UJIAN/2026", nama: "Siti Rahmawati", nis: "2026002", kelas: "XII IPA 1", mapel: "Matematika", nilai: "92", predikat: "Sangat Baik" }
   ]
 };
 
-let selectedTextId = 't1';
-let selectedImageId = null;
-let currentParticipantIdx = 0;
+// State UI lokal sementara (tidak masuk spreadsheet)
+let ui = {
+  selectedTextId: null,
+  selectedImageId: null,
+  currentIndex: 0,
+  showMarginGuide: true
+};
 
-// Kontrol Sinkronisasi Otomatis
-let isLiveGAS = GAS_URL && !GAS_URL.includes('GANTI_DENGAN_DEPLOYMENT_ID_ANDA');
-let configDirty = false;
-let dataDirty = false;
-let isPushingConfig = false;
-let isPushingData = false;
-let configPushTimer = null;
-let dataPushTimer = null;
-let lastConfigHash = '';
-let lastDataHash = '';
+// Status Sinkronisasi
+let syncMeta = {
+  lastUpdatedAt: 0,
+  lastSheetHash: "",
+  dirtyDesign: false,
+  dirtySheet: false,
+  isPushing: false,
+  isPulling: false,
+  pushTimer: null
+};
+
+const isGasConfigured = () =>
+  GAS_WEB_APP_URL &&
+  GAS_WEB_APP_URL.startsWith("https://script.google.com/") &&
+  !GAS_WEB_APP_URL.includes("GANTI_DENGAN_DEPLOYMENT_ID_ANDA");
 
 /* ============================================================================
-   INISIALISASI
+   UTILITAS UKURAN KERTAS & VARIABEL
    ============================================================================ */
-window.addEventListener('DOMContentLoaded', () => {
-  buildFontPicker();
-  initHoldButtons();
+function getPaperDimsMm() {
+  const p = state.design.paper;
+  let w = 210, h = 297;
+  if (p.size === "A4") { w = 210; h = 297; }
+  else if (p.size === "F4") { w = 215; h = 330; }
+  else { w = Number(p.customW) || 210; h = Number(p.customH) || 297; }
 
-  if (!isLiveGAS) {
-    document.getElementById('demoAlert').style.display = 'block';
-    setSyncStatus('offline', 'Mode Lokal (Atur GAS_URL)');
-  } else {
-    setSyncStatus('syncing', 'Menarik data Sheets...');
-    pullFromGAS(true);
-    setInterval(() => pullFromGAS(false), POLL_INTERVAL_MS);
+  if (p.orientation === "landscape") {
+    return { w: Math.max(w, h), h: Math.min(w, h) };
   }
+  return { w: Math.min(w, h), h: Math.max(w, h) };
+}
 
-  renderAllUI();
-  window.addEventListener('resize', fitPreviewScale);
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('#fontPicker')) {
-      document.getElementById('fontPickerMenu').classList.remove('open');
-    }
+function getCurrentParticipant() {
+  if (!state.participants.length) return {};
+  if (ui.currentIndex >= state.participants.length) ui.currentIndex = state.participants.length - 1;
+  if (ui.currentIndex < 0) ui.currentIndex = 0;
+  return state.participants[ui.currentIndex] || {};
+}
+
+function resolveTextVariables(template, participant) {
+  return String(template || "").replace(/\{\{\s*([^}]+?)\s*\}\}/g, (_, key) => {
+    const k = key.trim();
+    return participant && participant[k] !== undefined ? participant[k] : `{{${k}}}`;
   });
-});
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function setSyncBadge(mode, text) {
+  const el = document.getElementById("sync-status");
+  el.classList.remove("syncing", "error");
+  if (mode === "syncing") el.classList.add("syncing");
+  if (mode === "error") el.classList.add("error");
+  document.getElementById("sync-text").textContent = text;
+}
 
 /* ============================================================================
-   SINKRONISASI OTOMATIS 2 ARAH (TANPA TOMBOL, SETIAP 4 DETIK, TANPA LOCALSTORAGE)
+   SINKRONISASI OTOMATIS 2 ARAH (TANPA TOMBOL SINKRON, TIAP 4 DETIK)
    ============================================================================ */
-function setSyncStatus(mode, text) {
-  const dot = document.getElementById('syncDot');
-  const lbl = document.getElementById('syncText');
-  dot.className = 'sync-dot' + (mode === 'syncing' ? ' syncing' : mode === 'offline' ? ' offline' : '');
-  lbl.textContent = text;
-}
+function scheduleAutoPush({ design = false, sheet = false }) {
+  if (design) syncMeta.dirtyDesign = true;
+  if (sheet) syncMeta.dirtySheet = true;
 
-function schedulePushConfig() {
-  if (!isLiveGAS) return;
-  configDirty = true;
-  setSyncStatus('syncing', 'Menyimpan desain...');
-  clearTimeout(configPushTimer);
-  configPushTimer = setTimeout(pushConfigToGAS, 650);
-}
-
-function schedulePushParticipants() {
-  if (!isLiveGAS) return;
-  dataDirty = true;
-  setSyncStatus('syncing', 'Menyimpan data peserta...');
-  clearTimeout(dataPushTimer);
-  dataPushTimer = setTimeout(pushParticipantsToGAS, 650);
-}
-
-async function pushConfigToGAS() {
-  if (!isLiveGAS || isPushingConfig) return;
-  isPushingConfig = true;
-  const snapshot = JSON.stringify(state.config);
-  try {
-    const res = await fetch(GAS_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ type: 'config', config: state.config })
-    });
-    const json = await res.json();
-    if (json.status === 'ok') {
-      lastConfigHash = snapshot;
-      if (JSON.stringify(state.config) === snapshot) {
-        configDirty = false;
-      }
-      setSyncStatus('online', 'Tersinkron Otomatis');
-    } else {
-      setSyncStatus('offline', 'Gagal kirim desain');
-    }
-  } catch (err) {
-    setSyncStatus('offline', 'Koneksi terganggu');
-  } finally {
-    isPushingConfig = false;
-    if (configDirty) schedulePushConfig();
+  if (!isGasConfigured()) {
+    setSyncBadge("error", "Pasang URL GAS di Skrip");
+    return;
   }
+
+  setSyncBadge("syncing", "Menyimpan ke Sheets...");
+  clearTimeout(syncMeta.pushTimer);
+  syncMeta.pushTimer = setTimeout(pushToServer, 550);
 }
 
-async function pushParticipantsToGAS() {
-  if (!isLiveGAS || isPushingData) return;
-  isPushingData = true;
-  const snapshot = JSON.stringify({ headers: state.headers, participants: state.participants });
+async function pushToServer() {
+  if (!isGasConfigured() || syncMeta.isPushing) return;
+  if (!syncMeta.dirtyDesign && !syncMeta.dirtySheet) return;
+
+  const sendDesign = syncMeta.dirtyDesign;
+  const sendSheet = syncMeta.dirtySheet;
+  syncMeta.dirtyDesign = false;
+  syncMeta.dirtySheet = false;
+  syncMeta.isPushing = true;
+  setSyncBadge("syncing", "Mengirim perubahan...");
+
   try {
-    const res = await fetch(GAS_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    const res = await fetch(GAS_WEB_APP_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({
-        type: 'participants',
-        headers: state.headers,
-        participants: state.participants
+        clientId: CLIENT_ID,
+        updateDesign: sendDesign,
+        design: sendDesign ? state.design : null,
+        updateSheet: sendSheet,
+        variables: sendSheet ? state.variables : null,
+        participants: sendSheet ? state.participants : null
       })
     });
-    const json = await res.json();
-    if (json.status === 'ok') {
-      lastDataHash = snapshot;
-      if (JSON.stringify({ headers: state.headers, participants: state.participants }) === snapshot) {
-        dataDirty = false;
-      }
-      setSyncStatus('online', 'Tersinkron Otomatis');
+    const data = await res.json();
+    if (data.status === "ok") {
+      syncMeta.lastUpdatedAt = data.updatedAt || syncMeta.lastUpdatedAt;
+      syncMeta.lastSheetHash = data.sheetHash || syncMeta.lastSheetHash;
+      setSyncBadge("ok", "Tersinkron Otomatis");
     } else {
-      setSyncStatus('offline', 'Gagal kirim peserta');
+      throw new Error(data.message || "Gagal menyimpan");
     }
   } catch (err) {
-    setSyncStatus('offline', 'Koneksi terganggu');
+    // Kembalikan flag dirty agar dicoba kirim lagi
+    if (sendDesign) syncMeta.dirtyDesign = true;
+    if (sendSheet) syncMeta.dirtySheet = true;
+    setSyncBadge("error", "Gagal kirim, mencoba lagi...");
   } finally {
-    isPushingData = false;
-    if (dataDirty) schedulePushParticipants();
+    syncMeta.isPushing = false;
+    if (syncMeta.dirtyDesign || syncMeta.dirtySheet) {
+      clearTimeout(syncMeta.pushTimer);
+      syncMeta.pushTimer = setTimeout(pushToServer, 1200);
+    }
   }
 }
 
-async function pullFromGAS(isInitial) {
-  if (!isLiveGAS) return;
+async function pullFromServer(isInitial = false) {
+  if (!isGasConfigured()) {
+    setSyncBadge("error", "Mode Demo (Isi URL GAS)");
+    return;
+  }
+  if (syncMeta.isPulling || syncMeta.isPushing || syncMeta.dirtyDesign || syncMeta.dirtySheet) {
+    return;
+  }
+
+  syncMeta.isPulling = true;
+  if (isInitial) setSyncBadge("syncing", "Menarik data Sheets...");
+
   try {
-    const res = await fetch(GAS_URL + '?t=' + Date.now(), { cache: 'no-store' });
-    const json = await res.json();
-    if (json.status !== 'ok') return;
+    const res = await fetch(`${GAS_WEB_APP_URL}?action=get&_=${Date.now()}`, { cache: "no-store" });
+    const data = await res.json();
+    if (data.status !== "ok") throw new Error(data.message || "Respon tidak valid");
 
-    let needRenderUI = false;
-    let needRenderData = false;
+    let changed = false;
 
-    // Tarik Konfigurasi Desain jika tidak sedang diedit di perangkat ini
-    if (!configDirty && !isPushingConfig) {
-      if (json.config && typeof json.config === 'object') {
-        const incomingCfgHash = JSON.stringify(json.config);
-        if (incomingCfgHash !== lastConfigHash) {
-          state.config = json.config;
-          lastConfigHash = incomingCfgHash;
-          if (!state.config.texts.some(t => t.id === selectedTextId)) {
-            selectedTextId = state.config.texts[0] ? state.config.texts[0].id : null;
-          }
-          if (!state.config.images.some(i => i.id === selectedImageId)) {
-            selectedImageId = state.config.images[0] ? state.config.images[0].id : null;
-          }
-          needRenderUI = true;
-        }
-      } else if (isInitial) {
-        // Sheet Konfigurasi masih kosong: otomatis kirim template awal
-        schedulePushConfig();
+    // 1. Cek pembaruan desain dari perangkat lain
+    if (data.design && data.updatedAt > syncMeta.lastUpdatedAt) {
+      state.design = Object.assign({}, state.design, data.design);
+      syncMeta.lastUpdatedAt = data.updatedAt;
+      changed = true;
+    } else if (isInitial && !data.design) {
+      // Spreadsheet baru masih kosong desainnya -> otomatis kirim desain awal
+      scheduleAutoPush({ design: true, sheet: false });
+    }
+
+    // 2. Cek pembaruan data peserta / variabel langsung dari Google Sheets
+    if (data.sheetHash && data.sheetHash !== syncMeta.lastSheetHash) {
+      if (Array.isArray(data.variables) && data.variables.length > 0) {
+        state.variables = data.variables;
       }
-    }
-
-    // Tarik Data Peserta & Header Variabel jika tidak sedang diedit
-    if (!dataDirty && !isPushingData && Array.isArray(json.headers) && json.headers.length > 0) {
-      const incomingDataHash = JSON.stringify({ headers: json.headers, participants: json.participants || [] });
-      if (incomingDataHash !== lastDataHash) {
-        state.headers = json.headers;
-        state.participants = json.participants || [];
-        if (currentParticipantIdx >= state.participants.length) {
-          currentParticipantIdx = Math.max(0, state.participants.length - 1);
-        }
-        lastDataHash = incomingDataHash;
-        needRenderData = true;
+      if (Array.isArray(data.participants)) {
+        state.participants = data.participants;
       }
+      syncMeta.lastSheetHash = data.sheetHash;
+      changed = true;
     }
 
-    if (needRenderUI) {
-      renderAllUI();
-    } else if (needRenderData) {
-      renderVariableChips();
-      renderParticipantTable();
-      renderPreview();
+    if (changed) {
+      renderAll();
     }
-
-    if (!configDirty && !dataDirty) {
-      const t = new Date();
-      const jam = String(t.getHours()).padStart(2,'0') + ':' + String(t.getMinutes()).padStart(2,'0') + ':' + String(t.getSeconds()).padStart(2,'0');
-      setSyncStatus('online', 'Online • ' + jam);
-    }
+    const timeStr = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    setSyncBadge("ok", `Online • ${timeStr}`);
   } catch (err) {
-    setSyncStatus('offline', 'Menunggu koneksi...');
+    setSyncBadge("error", "Koneksi terputus (4s retry)");
+  } finally {
+    syncMeta.isPulling = false;
   }
 }
 
 /* ============================================================================
-   1. PENGATURAN BLANGKO & KERTAS
+   RENDER KANVAS PIAGAM (PREVIEW & CETAK)
    ============================================================================ */
-function getPaperDimensions() {
-  const cfg = state.config;
-  let baseW, baseH;
-  if (cfg.paperSize === 'custom') {
-    baseW = Math.max(50, Number(cfg.customW) || 210);
-    baseH = Math.max(50, Number(cfg.customH) || 297);
-  } else {
-    const p = PAPER_SIZES[cfg.paperSize] || PAPER_SIZES.A4;
-    baseW = p.w;
-    baseH = p.h;
+function buildCertificateDOM(targetEl, participant, interactive = true) {
+  const { w, h } = getPaperDimsMm();
+  const m = state.design.paper.margins;
+
+  targetEl.innerHTML = "";
+  targetEl.style.width = w + "mm";
+  targetEl.style.height = h + "mm";
+
+  // 1. Blangko Background (otomatis penuh menyesuaikan kertas)
+  if (state.design.blangko) {
+    const bg = document.createElement("img");
+    bg.className = "cert-blangko";
+    bg.src = state.design.blangko;
+    targetEl.appendChild(bg);
   }
-  if (cfg.orientation === 'landscape') {
-    return { w: Math.max(baseW, baseH), h: Math.min(baseW, baseH) };
+
+  // 2. Garis Panduan Margin (khusus preview)
+  if (interactive && ui.showMarginGuide) {
+    const guide = document.createElement("div");
+    guide.className = "cert-margin-guide";
+    guide.style.top = m.top + "mm";
+    guide.style.right = m.right + "mm";
+    guide.style.bottom = m.bottom + "mm";
+    guide.style.left = m.left + "mm";
+    targetEl.appendChild(guide);
   }
-  return { w: Math.min(baseW, baseH), h: Math.max(baseW, baseH) };
-}
 
-function setOrientation(ori) {
-  state.config.orientation = ori;
-  renderBlangkoControls();
-  renderPreview();
-  schedulePushConfig();
-}
+  // 3. Elemen Gambar (Biasa, Stempel/TTD, Logo)
+  state.design.images.forEach(img => {
+    const wrap = document.createElement("div");
+    wrap.className = "cert-el cert-img-el" + (interactive && ui.selectedImageId === img.id ? " selected" : "");
+    wrap.style.left = img.x + "mm";
+    wrap.style.top = img.y + "mm";
+    wrap.style.width = img.w + "mm";
+    wrap.style.height = img.h + "mm";
+    wrap.style.transform = `rotate(${img.rotate || 0}deg)`;
 
-function setPaperSize(size) {
-  state.config.paperSize = size;
-  renderBlangkoControls();
-  renderPreview();
-  schedulePushConfig();
-}
+    const imageEl = document.createElement("img");
+    imageEl.src = img.src;
+    wrap.appendChild(imageEl);
 
-function setCustomPaper() {
-  state.config.customW = Number(document.getElementById('customW').value) || 210;
-  state.config.customH = Number(document.getElementById('customH').value) || 297;
-  renderPreview();
-  schedulePushConfig();
-}
-
-function setMarginPreset(preset) {
-  state.config.marginPreset = preset;
-  if (preset === 'wide') state.config.margins = { top: 25, right: 25, bottom: 25, left: 25 };
-  else if (preset === 'medium') state.config.margins = { top: 15, right: 15, bottom: 15, left: 15 };
-  else if (preset === 'narrow') state.config.margins = { top: 8, right: 8, bottom: 8, left: 8 };
-  renderBlangkoControls();
-  renderPreview();
-  schedulePushConfig();
-}
-
-function setCustomMargin() {
-  state.config.margins = {
-    top: Number(document.getElementById('mTop').value) || 0,
-    right: Number(document.getElementById('mRight').value) || 0,
-    bottom: Number(document.getElementById('mBottom').value) || 0,
-    left: Number(document.getElementById('mLeft').value) || 0
-  };
-  renderPreview();
-  schedulePushConfig();
-}
-
-function handleBlangkoUpload(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    compressImageDataURL(ev.target.result, 1400, 'image/jpeg', 0.82, (compressed) => {
-      state.config.blangko = compressed;
-      renderPreview();
-      schedulePushConfig();
-    });
-  };
-  reader.readAsDataURL(file);
-  e.target.value = '';
-}
-
-function clearBlangko() {
-  state.config.blangko = '';
-  renderPreview();
-  schedulePushConfig();
-}
-
-function renderBlangkoControls() {
-  const cfg = state.config;
-  document.getElementById('btnPortrait').classList.toggle('active', cfg.orientation === 'portrait');
-  document.getElementById('btnLandscape').classList.toggle('active', cfg.orientation === 'landscape');
-  document.getElementById('paperSize').value = cfg.paperSize;
-  document.getElementById('customPaperWrap').style.display = cfg.paperSize === 'custom' ? 'grid' : 'none';
-  document.getElementById('customW').value = cfg.customW;
-  document.getElementById('customH').value = cfg.customH;
-
-  ['wide', 'medium', 'narrow', 'custom'].forEach(m => {
-    document.getElementById('m-' + m).classList.toggle('active', cfg.marginPreset === m);
-  });
-  document.getElementById('customMarginWrap').style.display = cfg.marginPreset === 'custom' ? 'grid' : 'none';
-  document.getElementById('mTop').value = cfg.margins.top;
-  document.getElementById('mRight').value = cfg.margins.right;
-  document.getElementById('mBottom').value = cfg.margins.bottom;
-  document.getElementById('mLeft').value = cfg.margins.left;
-}
-
-/* ============================================================================
-   2. INPUT TEXT, FONT PICKER & CUSTOM VARIABEL
-   ============================================================================ */
-function buildFontPicker() {
-  const menu = document.getElementById('fontPickerMenu');
-  menu.innerHTML = '';
-  FONT_LIST.forEach(f => {
-    const opt = document.createElement('div');
-    opt.className = 'font-option';
-    opt.dataset.font = f.name;
-    opt.innerHTML = `
-      <div>
-        <div class="font-option-name" style="font-family:${f.css}">${f.name}</div>
-        <div style="font-family:${f.css}; font-size:13px; color:#475569;">Contoh Piagam Ujian 123</div>
-      </div>
-      <span class="font-option-sample">${f.cat}</span>
-    `;
-    opt.onclick = () => {
-      updateSelectedText('fontFamily', f.name);
-      menu.classList.remove('open');
-    };
-    menu.appendChild(opt);
-  });
-}
-
-function toggleFontMenu() {
-  document.getElementById('fontPickerMenu').classList.toggle('open');
-}
-
-function getFontCSS(name) {
-  const f = FONT_LIST.find(item => item.name === name);
-  return f ? f.css : `'${name}', sans-serif`;
-}
-
-function addTextLayer() {
-  const dim = getPaperDimensions();
-  const id = 't_' + Date.now();
-  const newItem = {
-    id,
-    text: 'Tulisan Baru',
-    x: Math.round(dim.w / 2 - 50),
-    y: Math.round(dim.h / 2),
-    width: 100,
-    fontSize: 18,
-    fontFamily: 'Playfair Display',
-    color: '#0f172a',
-    bold: false, italic: false, underline: false,
-    align: 'center',
-    letterSpacing: 0,
-    lineHeight: 1.3,
-    textTransform: 'none'
-  };
-  state.config.texts.push(newItem);
-  selectedTextId = id;
-  renderTextControls();
-  renderPreview();
-  schedulePushConfig();
-}
-
-function deleteTextLayer(id, ev) {
-  if (ev) ev.stopPropagation();
-  state.config.texts = state.config.texts.filter(t => t.id !== id);
-  if (selectedTextId === id) {
-    selectedTextId = state.config.texts[0] ? state.config.texts[0].id : null;
-  }
-  renderTextControls();
-  renderPreview();
-  schedulePushConfig();
-}
-
-function selectTextLayer(id) {
-  selectedTextId = id;
-  renderTextControls();
-  renderPreview();
-}
-
-function getSelectedText() {
-  return state.config.texts.find(t => t.id === selectedTextId) || null;
-}
-
-function updateSelectedText(prop, value) {
-  const t = getSelectedText();
-  if (!t) return;
-  t[prop] = value;
-  if (prop === 'text') renderTextLayerListOnly();
-  if (prop === 'fontFamily' || prop === 'align' || prop === 'textTransform') renderTextEditorValues();
-  renderPreview();
-  schedulePushConfig();
-}
-
-function toggleTextStyle(prop) {
-  const t = getSelectedText();
-  if (!t) return;
-  t[prop] = !t[prop];
-  renderTextEditorValues();
-  renderPreview();
-  schedulePushConfig();
-}
-
-function centerTextHorizontally() {
-  const t = getSelectedText();
-  if (!t) return;
-  const dim = getPaperDimensions();
-  const m = state.config.margins;
-  const usableW = dim.w - m.left - m.right;
-  if (t.width > usableW) t.width = usableW;
-  t.x = Math.round((m.left + (usableW - t.width) / 2) * 10) / 10;
-  t.align = 'center';
-  renderTextEditorValues();
-  renderPreview();
-  schedulePushConfig();
-}
-
-function insertVariableAtCursor(varName) {
-  const t = getSelectedText();
-  const ta = document.getElementById('txtContent');
-  if (!t || !ta) return;
-  const token = `{{${varName}}}`;
-  const start = ta.selectionStart || ta.value.length;
-  const end = ta.selectionEnd || ta.value.length;
-  const updated = ta.value.substring(0, start) + token + ta.value.substring(end);
-  ta.value = updated;
-  t.text = updated;
-  ta.focus();
-  ta.setSelectionRange(start + token.length, start + token.length);
-  renderTextLayerListOnly();
-  renderPreview();
-  schedulePushConfig();
-}
-
-function addCustomVariable() {
-  const input = document.getElementById('newVarName');
-  const raw = input.value.trim().toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
-  if (!raw) return;
-  if (!state.headers.includes(raw)) {
-    state.headers.push(raw);
-    state.participants.forEach(p => { if (!(raw in p)) p[raw] = ''; });
-    renderVariableChips();
-    renderParticipantTable();
-    schedulePushParticipants();
-  }
-  insertVariableAtCursor(raw);
-  input.value = '';
-}
-
-function renderVariableChips() {
-  const wrap = document.getElementById('varChips');
-  wrap.innerHTML = '';
-  state.headers.forEach(h => {
-    const chip = document.createElement('button');
-    chip.type = 'button';
-    chip.className = 'var-chip';
-    chip.textContent = `{{${h}}}`;
-    chip.onclick = () => insertVariableAtCursor(h);
-    wrap.appendChild(chip);
-  });
-}
-
-function renderTextLayerListOnly() {
-  const list = document.getElementById('textLayerList');
-  list.innerHTML = '';
-  state.config.texts.forEach((t, idx) => {
-    const div = document.createElement('div');
-    div.className = 'layer-item' + (t.id === selectedTextId ? ' selected' : '');
-    div.onclick = () => selectTextLayer(t.id);
-    const previewLabel = (t.text || '(Kosong)').replace(/\n/g, ' ');
-    div.innerHTML = `
-      <span class="layer-name">${idx + 1}. ${escapeHtml(previewLabel)}</span>
-      <button type="button" class="btn btn-sm btn-danger" onclick="deleteTextLayer('${t.id}', event)">✕</button>
-    `;
-    list.appendChild(div);
-  });
-}
-
-function renderTextEditorValues() {
-  const box = document.getElementById('textEditorBox');
-  const t = getSelectedText();
-  if (!t) {
-    box.style.display = 'none';
-    return;
-  }
-  box.style.display = 'flex';
-  const ta = document.getElementById('txtContent');
-  if (document.activeElement !== ta) ta.value = t.text;
-
-  const fontCurrent = document.getElementById('fontPickerCurrent');
-  fontCurrent.textContent = t.fontFamily;
-  fontCurrent.style.fontFamily = getFontCSS(t.fontFamily);
-  document.querySelectorAll('.font-option').forEach(opt => {
-    opt.classList.toggle('active', opt.dataset.font === t.fontFamily);
-  });
-
-  document.getElementById('txtFontSize').value = t.fontSize;
-  document.getElementById('txtColor').value = t.color;
-  document.getElementById('btnBold').classList.toggle('active', !!t.bold);
-  document.getElementById('btnItalic').classList.toggle('active', !!t.italic);
-  document.getElementById('btnUnderline').classList.toggle('active', !!t.underline);
-  document.getElementById('txtX').value = t.x;
-  document.getElementById('txtY').value = t.y;
-  document.getElementById('txtLetterSpacing').value = t.letterSpacing;
-  document.getElementById('txtLineHeight').value = t.lineHeight;
-  document.getElementById('txtWidth').value = t.width;
-
-  ['left', 'center', 'right', 'justify'].forEach(a => {
-    document.getElementById('align-' + a).classList.toggle('active', t.align === a);
-  });
-  ['none', 'uppercase', 'lowercase', 'capitalize'].forEach(c => {
-    document.getElementById('cap-' + c).classList.toggle('active', (t.textTransform || 'none') === c);
-  });
-}
-
-function renderTextControls() {
-  renderTextLayerListOnly();
-  renderTextEditorValues();
-  renderVariableChips();
-}
-
-/* ============================================================================
-   3. IMPORT GAMBAR & AUTO HAPUS BACKGROUND (STEMPEL/TTD & LOGO)
-   ============================================================================ */
-function handleImageUpload(e, type) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    // Perkecil resolusi wajar agar cepat & ringan tersinkron ke Sheets
-    const maxDim = type === 'normal' ? 700 : 520;
-    compressImageDataURL(ev.target.result, maxDim, 'image/png', 0.9, (rawDataUrl) => {
-      const dim = getPaperDimensions();
-      const autoRemove = (type === 'stamp' || type === 'logo');
-      const threshold = type === 'stamp' ? 38 : 30;
-
-      const createItem = (processedSrc) => {
-        const id = 'img_' + Date.now();
-        const labelMap = { normal: 'Gambar', stamp: 'Stempel/TTD', logo: 'Logo' };
-        const imgObj = {
-          id,
-          type,
-          name: `${labelMap[type]} ${state.config.images.length + 1}`,
-          rawSrc: rawDataUrl,
-          src: processedSrc,
-          x: Math.round(dim.w / 2 - 20),
-          y: Math.round(dim.h / 2 - 15),
-          width: type === 'logo' ? 28 : type === 'stamp' ? 42 : 55,
-          rotation: 0,
-          bgRemoved: autoRemove,
-          bgThreshold: threshold
-        };
-        state.config.images.push(imgObj);
-        selectedImageId = id;
-        renderImageControls();
-        renderPreview();
-        schedulePushConfig();
-      };
-
-      if (autoRemove) {
-        removeBackgroundAuto(rawDataUrl, type, threshold, createItem);
-      } else {
-        createItem(rawDataUrl);
-      }
-    });
-  };
-  reader.readAsDataURL(file);
-  e.target.value = '';
-}
-
-/**
- * Algoritma Hapus Background Otomatis:
- * - Mode 'stamp' (Stempel / Tandatangan): Menghapus latar kertas putih/abu terang
- *   sambil mempertahankan tinta berwarna (biru/merah/ungu) & goresan gelap secara halus.
- * - Mode 'logo': Mengambil sampel warna sudut lalu melakukan flood-fill dari seluruh tepi
- *   sehingga bagian putih di dalam logo tidak ikut terhapus.
- */
-function removeBackgroundAuto(dataUrl, mode, threshold, callback) {
-  const img = new Image();
-  img.onload = () => {
-    const canvas = document.createElement('canvas');
-    canvas.width = img.width;
-    canvas.height = img.height;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(img, 0, 0);
-    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const d = imgData.data;
-    const w = canvas.width;
-    const h = canvas.height;
-
-    if (mode === 'stamp') {
-      const lumCut = 255 - threshold * 2.1;
-      const softRange = 35;
-      for (let i = 0; i < d.length; i += 4) {
-        const r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3];
-        if (a === 0) continue;
-        const maxC = Math.max(r, g, b);
-        const minC = Math.min(r, g, b);
-        const sat = maxC - minC;
-        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-
-        // Kertas terang dengan saturasi rendah dihapus halus
-        if (sat < 42 && lum > lumCut) {
-          d[i + 3] = 0;
-        } else if (sat < 55 && lum > lumCut - softRange) {
-          const ratio = (lumCut - lum) / softRange;
-          d[i + 3] = Math.round(a * Math.max(0, Math.min(1, ratio)));
-        }
-      }
-    } else {
-      // Mode Logo: Flood-fill dari tepi berdasarkan warna sudut
-      const corners = [
-        0,
-        (w - 1) * 4,
-        ((h - 1) * w) * 4,
-        ((h - 1) * w + (w - 1)) * 4
-      ];
-      let bgR = 0, bgG = 0, bgB = 0, valid = 0;
-      corners.forEach(idx => {
-        if (d[idx + 3] > 20) {
-          bgR += d[idx]; bgG += d[idx + 1]; bgB += d[idx + 2]; valid++;
-        }
+    if (interactive) {
+      wrap.addEventListener("click", (e) => {
+        e.stopPropagation();
+        ui.selectedImageId = img.id;
+        ui.selectedTextId = null;
+        switchTab("tab-image");
+        renderAll();
       });
-      if (valid > 0) {
-        bgR /= valid; bgG /= valid; bgB /= valid;
-        const tol = threshold * 2.4;
-        const softTol = tol + 28;
-        const visited = new Uint8Array(w * h);
-        const queue = new Int32Array(w * h);
-        let head = 0, tail = 0;
-
-        const colorDist = (px) => {
-          const i = px * 4;
-          const dr = d[i] - bgR, dg = d[i + 1] - bgG, db = d[i + 2] - bgB;
-          return Math.sqrt(dr * dr + dg * dg + db * db);
-        };
-
-        const enqueue = (x, y) => {
-          const px = y * w + x;
-          if (visited[px]) return;
-          if (d[px * 4 + 3] === 0 || colorDist(px) <= softTol) {
-            visited[px] = 1;
-            queue[tail++] = px;
-          }
-        };
-
-        for (let x = 0; x < w; x++) { enqueue(x, 0); enqueue(x, h - 1); }
-        for (let y = 0; y < h; y++) { enqueue(0, y); enqueue(w - 1, y); }
-
-        while (head < tail) {
-          const px = queue[head++];
-          const dist = colorDist(px);
-          if (dist <= tol) {
-            d[px * 4 + 3] = 0;
-            const x = px % w;
-            const y = (px - x) / w;
-            if (x > 0) enqueue(x - 1, y);
-            if (x < w - 1) enqueue(x + 1, y);
-            if (y > 0) enqueue(x, y - 1);
-            if (y < h - 1) enqueue(x, y + 1);
-          } else if (dist <= softTol) {
-            const factor = (dist - tol) / (softTol - tol);
-            d[px * 4 + 3] = Math.round(d[px * 4 + 3] * factor);
-          }
-        }
-      }
     }
-
-    ctx.putImageData(imgData, 0, 0);
-    callback(canvas.toDataURL('image/png'));
-  };
-  img.src = dataUrl;
-}
-
-function reprocessSelectedImageBg() {
-  const imgObj = getSelectedImage();
-  if (!imgObj) return;
-  const checked = document.getElementById('imgBgRemoved').checked;
-  const thresh = Number(document.getElementById('imgBgThreshold').value);
-  document.getElementById('bgThreshVal').textContent = 'Sensitivitas: ' + thresh;
-
-  imgObj.bgRemoved = checked;
-  imgObj.bgThreshold = thresh;
-
-  if (!checked) {
-    imgObj.src = imgObj.rawSrc;
-    renderPreview();
-    schedulePushConfig();
-  } else {
-    removeBackgroundAuto(imgObj.rawSrc, imgObj.type, thresh, (processed) => {
-      imgObj.src = processed;
-      renderPreview();
-      schedulePushConfig();
-    });
-  }
-}
-
-function getSelectedImage() {
-  return state.config.images.find(i => i.id === selectedImageId) || null;
-}
-
-function selectImageLayer(id) {
-  selectedImageId = id;
-  renderImageControls();
-  renderPreview();
-}
-
-function updateSelectedImage(prop, val) {
-  const imgObj = getSelectedImage();
-  if (!imgObj) return;
-  imgObj[prop] = val;
-  renderPreview();
-  schedulePushConfig();
-}
-
-function centerImageHorizontally() {
-  const imgObj = getSelectedImage();
-  if (!imgObj) return;
-  const dim = getPaperDimensions();
-  imgObj.x = Math.round(((dim.w - imgObj.width) / 2) * 10) / 10;
-  renderImageControls();
-  renderPreview();
-  schedulePushConfig();
-}
-
-function deleteSelectedImage() {
-  if (!selectedImageId) return;
-  state.config.images = state.config.images.filter(i => i.id !== selectedImageId);
-  selectedImageId = state.config.images[0] ? state.config.images[0].id : null;
-  renderImageControls();
-  renderPreview();
-  schedulePushConfig();
-}
-
-function renderImageControls() {
-  const list = document.getElementById('imageLayerList');
-  list.innerHTML = '';
-  const typeLabels = { normal: 'Biasa', stamp: 'Stempel/TTD', logo: 'Logo' };
-
-  if (state.config.images.length === 0) {
-    list.innerHTML = '<div style="font-size:12px; color:var(--muted); padding:6px;">Belum ada gambar ditambahkan.</div>';
-  }
-
-  state.config.images.forEach(img => {
-    const div = document.createElement('div');
-    div.className = 'layer-item' + (img.id === selectedImageId ? ' selected' : '');
-    div.onclick = () => selectImageLayer(img.id);
-    div.innerHTML = `
-      <img src="${img.src}" style="width:26px; height:26px; object-fit:contain; background:#e2e8f0; border-radius:4px;" />
-      <span class="layer-name">${escapeHtml(img.name)}</span>
-      <span class="badge-type">${typeLabels[img.type] || 'Gambar'}</span>
-    `;
-    list.appendChild(div);
+    targetEl.appendChild(wrap);
   });
 
-  const box = document.getElementById('imageEditorBox');
-  const sel = getSelectedImage();
-  if (!sel) {
-    box.style.display = 'none';
-    return;
-  }
-  box.style.display = 'flex';
-  document.getElementById('imgEditorTitle').textContent = `Pengaturan: ${sel.name}`;
-  document.getElementById('imgX').value = sel.x;
-  document.getElementById('imgY').value = sel.y;
-  document.getElementById('imgWidth').value = sel.width;
-  document.getElementById('imgRotation').value = sel.rotation;
+  // 4. Elemen Teks
+  state.design.texts.forEach(tx => {
+    const wrap = document.createElement("div");
+    wrap.className = "cert-el" + (interactive && ui.selectedTextId === tx.id ? " selected" : "");
+    wrap.style.left = tx.x + "mm";
+    wrap.style.top = tx.y + "mm";
+    wrap.style.width = tx.w + "mm";
+    wrap.style.height = tx.h + "mm";
+    wrap.style.transform = `rotate(${tx.rotate || 0}deg)`;
 
-  const bgCtrl = document.getElementById('bgRemoveControls');
-  if (sel.type === 'stamp' || sel.type === 'logo') {
-    bgCtrl.style.display = 'block';
-    document.getElementById('imgBgRemoved').checked = !!sel.bgRemoved;
-    document.getElementById('imgBgThreshold').value = sel.bgThreshold || 35;
-    document.getElementById('bgThreshVal').textContent = 'Sensitivitas: ' + (sel.bgThreshold || 35);
-  } else {
-    bgCtrl.style.display = 'none';
-  }
-}
+    const inner = document.createElement("div");
+    inner.className = "cert-text-inner";
+    inner.style.fontFamily = tx.fontFamily;
+    inner.style.fontSize = tx.fontSize + "pt";
+    inner.style.color = tx.color;
+    inner.style.fontWeight = tx.bold ? "700" : "400";
+    inner.style.fontStyle = tx.italic ? "italic" : "normal";
+    inner.style.textAlign = tx.align || "center";
+    inner.style.textTransform = tx.textTransform || "none";
+    inner.style.letterSpacing = (tx.letterSpacing || 0) + "px";
+    inner.style.lineHeight = tx.lineHeight || 1.2;
+    inner.textContent = resolveTextVariables(tx.content, participant);
 
-/* ============================================================================
-   4. PREVIEW WYSIWYG (SESUAI HASIL CETAK + DRAG LANGSUNG)
-   ============================================================================ */
-function resolveVariables(text, participant) {
-  if (!text) return '';
-  const data = participant || {};
-  return text.replace(/\{\{\s*([^}]+?)\s*\}\}/g, (match, key) => {
-    const k = key.trim();
-    return (data[k] !== undefined && data[k] !== '') ? data[k] : match;
-  });
-}
+    wrap.appendChild(inner);
 
-function buildCertificateDOM(participant, isInteractive) {
-  const cfg = state.config;
-  const dim = getPaperDimensions();
-  const m = cfg.margins;
-
-  const canvas = document.createElement('div');
-  canvas.className = 'cert-canvas';
-  canvas.style.width = dim.w + 'mm';
-  canvas.style.height = dim.h + 'mm';
-
-  // Blangko otomatis menyesuaikan ukuran kertas
-  if (cfg.blangko) {
-    const bg = document.createElement('img');
-    bg.className = 'cert-blangko';
-    bg.src = cfg.blangko;
-    canvas.appendChild(bg);
-  }
-
-  // Garis panduan margin (hanya saat preview, tidak ikut dicetak)
-  if (isInteractive && document.getElementById('toggleMarginGuide').checked) {
-    const guide = document.createElement('div');
-    guide.className = 'cert-margin-guide';
-    guide.style.top = m.top + 'mm';
-    guide.style.right = m.right + 'mm';
-    guide.style.bottom = m.bottom + 'mm';
-    guide.style.left = m.left + 'mm';
-    canvas.appendChild(guide);
-  }
-
-  // Render Gambar (Biasa, Stempel/TTD, Logo)
-  cfg.images.forEach(img => {
-    const wrap = document.createElement('div');
-    wrap.className = 'cert-img-el' + (isInteractive && img.id === selectedImageId ? ' selected-el' : '');
-    wrap.style.left = img.x + 'mm';
-    wrap.style.top = img.y + 'mm';
-    wrap.style.width = img.width + 'mm';
-    wrap.style.transform = `rotate(${img.rotation || 0}deg)`;
-
-    const el = document.createElement('img');
-    el.src = img.src;
-    wrap.appendChild(el);
-
-    if (isInteractive) {
-      enableDragOnPreview(wrap, 'img', img.id);
+    if (interactive) {
+      wrap.addEventListener("click", (e) => {
+        e.stopPropagation();
+        ui.selectedTextId = tx.id;
+        ui.selectedImageId = null;
+        switchTab("tab-text");
+        renderAll();
+      });
     }
-    canvas.appendChild(wrap);
+    targetEl.appendChild(wrap);
   });
-
-  // Render Teks
-  cfg.texts.forEach(t => {
-    const el = document.createElement('div');
-    el.className = 'cert-text-el' + (isInteractive && t.id === selectedTextId ? ' selected-el' : '');
-    el.style.left = t.x + 'mm';
-    el.style.top = t.y + 'mm';
-    el.style.width = t.width + 'mm';
-    el.style.fontFamily = getFontCSS(t.fontFamily);
-    el.style.fontSize = t.fontSize + 'pt';
-    el.style.color = t.color;
-    el.style.fontWeight = t.bold ? '700' : '400';
-    el.style.fontStyle = t.italic ? 'italic' : 'normal';
-    el.style.textDecoration = t.underline ? 'underline' : 'none';
-    el.style.textAlign = t.align || 'center';
-    el.style.letterSpacing = (t.letterSpacing || 0) + 'px';
-    el.style.lineHeight = t.lineHeight || 1.3;
-    el.style.textTransform = t.textTransform || 'none';
-    el.textContent = resolveVariables(t.text, participant);
-
-    if (isInteractive) {
-      enableDragOnPreview(el, 'text', t.id);
-    }
-    canvas.appendChild(el);
-  });
-
-  return canvas;
-}
-
-let currentPreviewScale = 1;
-function renderPreview() {
-  const dim = getPaperDimensions();
-  const participant = state.participants[currentParticipantIdx] || {};
-  const scaler = document.getElementById('previewScaler');
-  scaler.innerHTML = '';
-  const certEl = buildCertificateDOM(participant, true);
-  certEl.id = 'certCanvas';
-  scaler.appendChild(certEl);
-
-  const sizeLabel = state.config.paperSize === 'custom'
-    ? `Custom (${dim.w}×${dim.h}mm)`
-    : `${state.config.paperSize} ${state.config.orientation === 'landscape' ? 'Landscape' : 'Potrait'} (${dim.w}×${dim.h}mm)`;
-  document.getElementById('paperInfoBadge').textContent = sizeLabel;
-
-  updateParticipantCounter();
-  fitPreviewScale();
 }
 
 function fitPreviewScale() {
-  const stage = document.getElementById('previewStage');
-  const scaler = document.getElementById('previewScaler');
-  const cert = scaler.firstElementChild;
-  if (!stage || !cert) return;
+  const wrap = document.getElementById("preview-stage-wrap");
+  const page = document.getElementById("cert-preview");
+  const scaler = document.getElementById("preview-scaler");
 
-  // 1 mm = 3.7795275591 px di CSS standar 96dpi
-  const dim = getPaperDimensions();
-  const certWpx = dim.w * 3.7795275591;
-  const certHpx = dim.h * 3.7795275591;
-  const availW = stage.clientWidth - 28;
-  const maxH = window.innerWidth <= 1024 ? 460 : 540;
+  // Ukur ukuran asli mm dalam piksel browser
+  const rawW = page.offsetWidth || 1;
+  const rawH = page.offsetHeight || 1;
+  const availW = Math.max(wrap.clientWidth - 28, 180);
+  const availH = Math.max(wrap.clientHeight - 28, 180);
 
-  const scale = Math.min(availW / certWpx, maxH / certHpx, 1);
-  currentPreviewScale = scale;
-
-  scaler.style.width = (certWpx * scale) + 'px';
-  scaler.style.height = (certHpx * scale) + 'px';
-  cert.style.transformOrigin = 'top left';
-  cert.style.transform = `scale(${scale})`;
+  const scale = Math.min(availW / rawW, availH / rawH, 1.15);
+  page.style.transform = `scale(${scale})`;
+  scaler.style.width = (rawW * scale) + "px";
+  scaler.style.height = (rawH * scale) + "px";
 }
 
-// Fitur drag langsung di atas preview (ponsel & desktop)
-function enableDragOnPreview(el, kind, id) {
-  el.addEventListener('pointerdown', (e) => {
-    e.stopPropagation();
-    if (kind === 'text') {
-      selectedTextId = id;
-      renderTextControls();
-    } else {
-      selectedImageId = id;
-      renderImageControls();
-    }
-
-    const item = kind === 'text'
-      ? state.config.texts.find(x => x.id === id)
-      : state.config.images.find(x => x.id === id);
-    if (!item) return;
-
-    const startX = e.clientX;
-    const startY = e.clientY;
-    const origX = item.x;
-    const origY = item.y;
-    const pxPerMm = 3.7795275591 * currentPreviewScale;
-    let moved = false;
-
-    const onMove = (ev) => {
-      const dxMm = (ev.clientX - startX) / pxPerMm;
-      const dyMm = (ev.clientY - startY) / pxPerMm;
-      if (Math.abs(dxMm) > 0.3 || Math.abs(dyMm) > 0.3) moved = true;
-      item.x = Math.round((origX + dxMm) * 10) / 10;
-      item.y = Math.round((origY + dyMm) * 10) / 10;
-      el.style.left = item.x + 'mm';
-      el.style.top = item.y + 'mm';
-      if (kind === 'text') {
-        document.getElementById('txtX').value = item.x;
-        document.getElementById('txtY').value = item.y;
-      } else {
-        document.getElementById('imgX').value = item.x;
-        document.getElementById('imgY').value = item.y;
-      }
-    };
-
-    const onUp = () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-      renderPreview();
-      if (moved) schedulePushConfig();
-    };
-
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
-  });
+function updateDynamicPrintPageStyle() {
+  const { w, h } = getPaperDimsMm();
+  document.getElementById("dynamic-page-style").textContent =
+    `@page { size: ${w}mm ${h}mm; margin: 0; }`;
 }
 
 /* ============================================================================
-   5. DATA PESERTA, CETAK (SATU PERSATU & MASAL) & DOWNLOAD (PDF, JPG, PNG)
+   RENDER SEMUA PANEL UI
    ============================================================================ */
-function updateParticipantCounter() {
-  const total = state.participants.length;
-  const cur = total > 0 ? currentParticipantIdx + 1 : 0;
-  const activeName = state.participants[currentParticipantIdx]?.nama || '';
-  document.getElementById('participantCounter').textContent = `${cur} / ${total}` + (activeName ? ` • ${activeName.substring(0, 14)}` : '');
+function renderAll() {
+  updateDynamicPrintPageStyle();
+  const participant = getCurrentParticipant();
+  buildCertificateDOM(document.getElementById("cert-preview"), participant, true);
+  requestAnimationFrame(fitPreviewScale);
+
+  renderPaperControls();
+  renderTextControls();
+  renderVariablesAndParticipants();
+  renderImageControls();
+  renderPrintControls();
 }
 
-function prevParticipant() {
-  if (state.participants.length === 0) return;
-  currentParticipantIdx = (currentParticipantIdx - 1 + state.participants.length) % state.participants.length;
-  renderParticipantTable();
-  renderPreview();
+function renderPaperControls() {
+  const p = state.design.paper;
+  document.getElementById("btn-orient-portrait").classList.toggle("btn-active", p.orientation === "portrait");
+  document.getElementById("btn-orient-landscape").classList.toggle("btn-active", p.orientation === "landscape");
+  document.getElementById("select-paper-size").value = p.size;
+  document.getElementById("custom-size-row").style.display = p.size === "CUSTOM" ? "grid" : "none";
+
+  document.getElementById("val-customW").textContent = p.customW + " mm";
+  document.getElementById("val-customH").textContent = p.customH + " mm";
+  document.getElementById("val-m-top").textContent = p.margins.top + " mm";
+  document.getElementById("val-m-bottom").textContent = p.margins.bottom + " mm";
+  document.getElementById("val-m-left").textContent = p.margins.left + " mm";
+  document.getElementById("val-m-right").textContent = p.margins.right + " mm";
+  document.getElementById("btn-toggle-guide").textContent = "Margin: " + (ui.showMarginGuide ? "ON" : "OFF");
 }
 
-function nextParticipant() {
-  if (state.participants.length === 0) return;
-  currentParticipantIdx = (currentParticipantIdx + 1) % state.participants.length;
-  renderParticipantTable();
-  renderPreview();
-}
+function renderTextControls() {
+  const listEl = document.getElementById("text-item-list");
+  listEl.innerHTML = "";
 
-function addParticipantRow() {
-  const obj = {};
-  state.headers.forEach(h => obj[h] = '');
-  obj[state.headers[0] || 'nama'] = 'Peserta ' + (state.participants.length + 1);
-  state.participants.push(obj);
-  currentParticipantIdx = state.participants.length - 1;
-  renderParticipantTable();
-  renderPreview();
-  schedulePushParticipants();
-}
+  state.design.texts.forEach((tx, idx) => {
+    const row = document.createElement("div");
+    row.className = "item-row" + (ui.selectedTextId === tx.id ? " active" : "");
+    row.innerHTML = `<span class="item-row-label">${idx + 1}. ${escapeHtml(tx.content.replace(/\n/g, " "))}</span>`;
+    row.onclick = () => {
+      ui.selectedTextId = tx.id;
+      ui.selectedImageId = null;
+      renderAll();
+    };
+    listEl.appendChild(row);
+  });
 
-function deleteParticipantRow(idx) {
-  state.participants.splice(idx, 1);
-  if (currentParticipantIdx >= state.participants.length) {
-    currentParticipantIdx = Math.max(0, state.participants.length - 1);
+  const editorBox = document.getElementById("text-editor-box");
+  const tx = state.design.texts.find(t => t.id === ui.selectedTextId);
+  if (!tx) {
+    editorBox.style.display = "none";
+    return;
   }
-  renderParticipantTable();
-  renderPreview();
-  schedulePushParticipants();
+  editorBox.style.display = "flex";
+
+  const contentEl = document.getElementById("input-text-content");
+  if (document.activeElement !== contentEl) contentEl.value = tx.content;
+
+  document.getElementById("val-tx-x").textContent = tx.x + " mm";
+  document.getElementById("val-tx-y").textContent = tx.y + " mm";
+  document.getElementById("val-tx-ls").textContent = Number(tx.letterSpacing || 0).toFixed(1) + " px";
+  document.getElementById("val-tx-lh").textContent = Number(tx.lineHeight || 1.2).toFixed(2);
+  document.getElementById("val-tx-w").textContent = tx.w + " mm";
+  document.getElementById("val-tx-h").textContent = tx.h + " mm";
+  document.getElementById("val-tx-size").textContent = tx.fontSize + " pt";
+  document.getElementById("val-tx-rot").textContent = (tx.rotate || 0) + "°";
+
+  document.getElementById("input-text-color").value = tx.color || "#111827";
+  document.getElementById("btn-tx-bold").classList.toggle("btn-active", !!tx.bold);
+  document.getElementById("btn-tx-italic").classList.toggle("btn-active", !!tx.italic);
+
+  document.querySelectorAll(".align-btn").forEach(b => {
+    b.classList.toggle("btn-active", b.dataset.align === (tx.align || "center"));
+  });
+  document.querySelectorAll(".cap-btn").forEach(b => {
+    b.classList.toggle("btn-active", b.dataset.cap === (tx.textTransform || "none"));
+  });
+
+  // Render Galeri Font + Contoh
+  const fg = document.getElementById("font-gallery");
+  if (!fg.children.length) {
+    FONT_LIST.forEach(f => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "font-card";
+      card.dataset.font = f.css;
+      card.innerHTML = `<div class="font-card-name">${f.name}</div><div class="font-card-sample" style="font-family:${f.css}">${f.sample}</div>`;
+      card.onclick = () => {
+        const cur = state.design.texts.find(t => t.id === ui.selectedTextId);
+        if (!cur) return;
+        cur.fontFamily = f.css;
+        renderAll();
+        scheduleAutoPush({ design: true });
+      };
+      fg.appendChild(card);
+    });
+  }
+  fg.querySelectorAll(".font-card").forEach(c => {
+    c.classList.toggle("active", c.dataset.font === tx.fontFamily);
+  });
 }
 
-function renderParticipantTable() {
-  const tbl = document.getElementById('participantTable');
-  let html = '<thead><tr><th>#</th>';
-  state.headers.forEach(h => { html += `<th>{{${escapeHtml(h)}}}</th>`; });
-  html += '<th>Aksi</th></tr></thead><tbody>';
+function renderVariablesAndParticipants() {
+  // Chip Variabel
+  const chipsEl = document.getElementById("var-chips-list");
+  chipsEl.innerHTML = "";
+  state.variables.forEach((v, idx) => {
+    const chip = document.createElement("div");
+    chip.className = "var-chip";
+    chip.innerHTML = `
+      <button type="button" class="var-insert" title="Sisipkan ke teks">{{${escapeHtml(v)}}}</button>
+      <button type="button" class="var-edit" title="Edit nama variabel">✎</button>
+      <button type="button" class="var-del" title="Hapus variabel">×</button>
+    `;
+    chip.querySelector(".var-insert").onclick = () => insertVariableIntoSelectedText(v);
+    chip.querySelector(".var-edit").onclick = () => editVariable(idx);
+    chip.querySelector(".var-del").onclick = () => deleteVariable(idx);
+    chipsEl.appendChild(chip);
+  });
+
+  // Tabel Peserta
+  const wrap = document.getElementById("participant-table-wrap");
+  // Hindari re-render saat user sedang mengetik di dalam sel tabel
+  if (wrap.contains(document.activeElement)) return;
+
+  let html = `<table class="mini-table"><thead><tr><th>#</th>`;
+  state.variables.forEach(v => { html += `<th>${escapeHtml(v)}</th>`; });
+  html += `<th>Aksi</th></tr></thead><tbody>`;
 
   state.participants.forEach((p, rIdx) => {
-    html += `<tr class="${rIdx === currentParticipantIdx ? 'active-row' : ''}" onclick="selectParticipantRow(${rIdx})">`;
-    html += `<td style="text-align:center; font-weight:700; cursor:pointer;">${rIdx + 1}</td>`;
-    state.headers.forEach(h => {
-      html += `<td><input type="text" value="${escapeAttr(p[h] || '')}" oninput="updateParticipantCell(${rIdx}, '${escapeAttr(h)}', this.value)" /></td>`;
+    html += `<tr class="${rIdx === ui.currentIndex ? 'active-row' : ''}" data-row="${rIdx}">`;
+    html += `<td style="cursor:pointer;font-weight:700;" class="pick-row">${rIdx + 1}</td>`;
+    state.variables.forEach(v => {
+      html += `<td><input type="text" data-r="${rIdx}" data-k="${escapeHtml(v)}" value="${escapeHtml(p[v] || "")}"></td>`;
     });
-    html += `<td><button type="button" class="btn btn-sm btn-danger" onclick="event.stopPropagation(); deleteParticipantRow(${rIdx})">✕</button></td>`;
-    html += '</tr>';
+    html += `<td><button type="button" class="btn btn-danger btn-sm del-part" data-r="${rIdx}">×</button></td></tr>`;
   });
-  html += '</tbody>';
-  tbl.innerHTML = html;
-  updateParticipantCounter();
-}
+  html += `</tbody></table>`;
+  wrap.innerHTML = html;
 
-function selectParticipantRow(idx) {
-  if (currentParticipantIdx === idx) return;
-  currentParticipantIdx = idx;
-  document.querySelectorAll('#participantTable tbody tr').forEach((tr, i) => {
-    tr.classList.toggle('active-row', i === idx);
+  wrap.querySelectorAll(".pick-row").forEach(td => {
+    td.onclick = () => {
+      ui.currentIndex = Number(td.parentElement.dataset.row);
+      renderAll();
+    };
   });
-  renderPreview();
-}
-
-function updateParticipantCell(rowIdx, key, val) {
-  if (!state.participants[rowIdx]) return;
-  state.participants[rowIdx][key] = val;
-  if (rowIdx === currentParticipantIdx) renderPreview();
-  schedulePushParticipants();
-}
-
-// Cetak Satu Persatu & Cetak Masal
-function preparePrintPages(list) {
-  const dim = getPaperDimensions();
-  document.getElementById('dynamic-print-style').textContent = `
-    @page { size: ${dim.w}mm ${dim.h}mm; margin: 0; }
-  `;
-  const printArea = document.getElementById('print-area');
-  printArea.innerHTML = '';
-  list.forEach(p => {
-    const page = document.createElement('div');
-    page.className = 'print-page';
-    page.style.width = dim.w + 'mm';
-    page.style.height = dim.h + 'mm';
-    page.appendChild(buildCertificateDOM(p, false));
-    printArea.appendChild(page);
-  });
-}
-
-function printSingle() {
-  const p = state.participants[currentParticipantIdx] || {};
-  preparePrintPages([p]);
-  setTimeout(() => window.print(), 200);
-}
-
-function printBulk() {
-  if (state.participants.length === 0) return alert('Belum ada data peserta.');
-  preparePrintPages(state.participants);
-  setTimeout(() => window.print(), 300);
-}
-
-// Helper Render Offscreen untuk Download PDF / JPG / PNG Tajam
-async function renderCertificateToCanvas(participant) {
-  const host = document.createElement('div');
-  host.style.position = 'fixed';
-  host.style.left = '-99999px';
-  host.style.top = '0';
-  host.style.zIndex = '-1';
-  const dom = buildCertificateDOM(participant, false);
-  host.appendChild(dom);
-  document.body.appendChild(host);
-
-  await document.fonts.ready;
-  const canvas = await html2canvas(dom, {
-    scale: 2.5,
-    useCORS: true,
-    backgroundColor: '#ffffff',
-    logging: false
-  });
-  document.body.removeChild(host);
-  return canvas;
-}
-
-function showOverlay(show, msg) {
-  const ov = document.getElementById('exportOverlay');
-  document.getElementById('exportMessage').textContent = msg || 'Memproses...';
-  ov.classList.toggle('show', show);
-}
-
-async function downloadImage(format) {
-  const p = state.participants[currentParticipantIdx] || {};
-  const safeName = (p.nama || 'piagam').replace(/[^a-z0-9_\-]/gi, '_');
-  showOverlay(true, `Menyiapkan gambar ${format.toUpperCase()}...`);
-  try {
-    const canvas = await renderCertificateToCanvas(p);
-    const mime = format === 'jpeg' ? 'image/jpeg' : 'image/png';
-    const ext = format === 'jpeg' ? 'jpg' : 'png';
-    const link = document.createElement('a');
-    link.download = `Piagam_${safeName}.${ext}`;
-    link.href = canvas.toDataURL(mime, 0.95);
-    link.click();
-  } catch (err) {
-    alert('Gagal membuat gambar: ' + err.message);
-  } finally {
-    showOverlay(false);
-  }
-}
-
-async function downloadPDF(isBulk) {
-  const list = isBulk ? state.participants : [state.participants[currentParticipantIdx] || {}];
-  if (list.length === 0) return alert('Belum ada data peserta.');
-
-  const dim = getPaperDimensions();
-  const { jsPDF } = window.jspdf;
-  const pdf = new jsPDF({
-    orientation: dim.w >= dim.h ? 'landscape' : 'portrait',
-    unit: 'mm',
-    format: [dim.w, dim.h]
-  });
-
-  showOverlay(true, `Membuat PDF (0/${list.length})...`);
-  try {
-    for (let i = 0; i < list.length; i++) {
-      showOverlay(true, `Membuat PDF (${i + 1}/${list.length})...`);
-      const canvas = await renderCertificateToCanvas(list[i]);
-      const imgData = canvas.toDataURL('image/jpeg', 0.94);
-      if (i > 0) pdf.addPage([dim.w, dim.h], dim.w >= dim.h ? 'landscape' : 'portrait');
-      pdf.addImage(imgData, 'JPEG', 0, 0, dim.w, dim.h);
-    }
-    const fname = isBulk
-      ? `Piagam_Masal_${list.length}_Peserta.pdf`
-      : `Piagam_${(list[0].nama || 'peserta').replace(/[^a-z0-9_\-]/gi, '_')}.pdf`;
-    pdf.save(fname);
-  } catch (err) {
-    alert('Gagal membuat PDF: ' + err.message);
-  } finally {
-    showOverlay(false);
-  }
-}
-
-/* ============================================================================
-   PUSH BUTTON TAHAN-TEKAN (HOLD TO REPEAT) & UTILITAS
-   ============================================================================ */
-function initHoldButtons() {
-  let timer = null;
-  let interval = null;
-
-  const applyStep = (spec) => {
-    const [target, prop, deltaStr] = spec.split(':');
-    const delta = parseFloat(deltaStr);
-    if (target === 'text') {
-      const t = getSelectedText();
-      if (!t) return;
-      let val = Number(t[prop] || 0) + delta;
-      val = Math.round(val * 100) / 100;
-      if (prop === 'fontSize') val = Math.max(6, Math.min(180, val));
-      if (prop === 'lineHeight') val = Math.max(0.5, Math.min(4, val));
-      if (prop === 'width') val = Math.max(20, Math.min(500, val));
-      t[prop] = val;
-      renderTextEditorValues();
-      renderPreview();
-      schedulePushConfig();
-    } else if (target === 'img') {
-      const img = getSelectedImage();
-      if (!img) return;
-      let val = Number(img[prop] || 0) + delta;
-      val = Math.round(val * 100) / 100;
-      if (prop === 'width') val = Math.max(5, Math.min(400, val));
-      if (prop === 'rotation') val = Math.max(-180, Math.min(180, val));
-      img[prop] = val;
-      renderImageControls();
-      renderPreview();
-      schedulePushConfig();
-    }
-  };
-
-  const stop = () => {
-    clearTimeout(timer);
-    clearInterval(interval);
-  };
-
-  document.querySelectorAll('[data-hold]').forEach(btn => {
-    const spec = btn.dataset.hold;
-    btn.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      applyStep(spec);
-      stop();
-      timer = setTimeout(() => {
-        interval = setInterval(() => applyStep(spec), 70);
-      }, 320);
+  wrap.querySelectorAll("input").forEach(inp => {
+    inp.addEventListener("focus", () => {
+      const r = Number(inp.dataset.r);
+      if (ui.currentIndex !== r) {
+        ui.currentIndex = r;
+        buildCertificateDOM(document.getElementById("cert-preview"), getCurrentParticipant(), true);
+        renderPrintControls();
+      }
     });
-    btn.addEventListener('pointerup', stop);
-    btn.addEventListener('pointerleave', stop);
-    btn.addEventListener('pointercancel', stop);
+    inp.addEventListener("input", () => {
+      const r = Number(inp.dataset.r);
+      const k = inp.dataset.k;
+      state.participants[r][k] = inp.value;
+      buildCertificateDOM(document.getElementById("cert-preview"), getCurrentParticipant(), true);
+      renderPrintControls();
+      scheduleAutoPush({ sheet: true });
+    });
+  });
+  wrap.querySelectorAll(".del-part").forEach(btn => {
+    btn.onclick = () => {
+      const r = Number(btn.dataset.r);
+      state.participants.splice(r, 1);
+      if (ui.currentIndex >= state.participants.length) ui.currentIndex = Math.max(0, state.participants.length - 1);
+      renderAll();
+      scheduleAutoPush({ sheet: true });
+    };
   });
 }
 
-function compressImageDataURL(dataUrl, maxDimension, mime, quality, callback) {
-  const img = new Image();
-  img.onload = () => {
-    let w = img.width, h = img.height;
-    if (w > maxDimension || h > maxDimension) {
-      if (w >= h) { h = Math.round(h * maxDimension / w); w = maxDimension; }
-      else { w = Math.round(w * maxDimension / h); h = maxDimension; }
-    }
-    const canvas = document.createElement('canvas');
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(img, 0, 0, w, h);
-    callback(canvas.toDataURL(mime, quality));
-  };
-  img.src = dataUrl;
+function renderImageControls() {
+  const listEl = document.getElementById("image-item-list");
+  listEl.innerHTML = "";
+  const typeLabels = { normal: "Gambar", stamp: "Stempel/TTD", logo: "Logo" };
+
+  if (!state.design.images.length) {
+    listEl.innerHTML = `<div class="hint" style="padding:4px;">Belum ada gambar yang diimpor.</div>`;
+  } else {
+    state.design.images.forEach((im, idx) => {
+      const row = document.createElement("div");
+      row.className = "item-row" + (ui.selectedImageId === im.id ? " active" : "");
+      row.innerHTML = `<span class="item-row-label">${idx + 1}. [${typeLabels[im.type] || 'Gambar'}] ${escapeHtml(im.name)}</span>`;
+      row.onclick = () => {
+        ui.selectedImageId = im.id;
+        ui.selectedTextId = null;
+        renderAll();
+      };
+      listEl.appendChild(row);
+    });
+  }
+
+  const box = document.getElementById("image-editor-box");
+  const im = state.design.images.find(x => x.id === ui.selectedImageId);
+  if (!im) {
+    box.style.display = "none";
+    return;
+  }
+  box.style.display = "flex";
+  document.getElementById("img-editor-title").textContent = `Edit ${typeLabels[im.type] || "Gambar"}: ${im.name}`;
+  document.getElementById("val-im-x").textContent = im.x + " mm";
+  document.getElementById("val-im-y").textContent = im.y + " mm";
+  document.getElementById("val-im-w").textContent = im.w + " mm";
+  document.getElementById("val-im-h").textContent = im.h + " mm";
+  document.getElementById("val-im-rot").textContent = (im.rotate || 0) + "°";
 }
 
-function renderAllUI() {
-  renderBlangkoControls();
-  renderTextControls();
-  renderImageControls();
-  renderParticipantTable();
-  renderPreview();
+function renderPrintControls() {
+  const total = state.participants.length;
+  const idx = total ? ui.currentIndex + 1 : 0;
+  const cur = getCurrentParticipant();
+  const labelName = cur.nama || Object.values(cur)[0] || "(Belum ada data)";
+
+  document.getElementById("top-participant-info").textContent = `${idx} / ${total}`;
+  document.getElementById("print-current-label").textContent = `Peserta ${idx} dari ${total}`;
+  document.getElementById("print-current-name").textContent = labelName;
+  document.getElementById("bulk-count-info").textContent = `Total peserta siap cetak masal: ${total} piagam`;
 }
 
 function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
-function escapeAttr(str) {
-  return String(str).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+/* ============================================================================
+   PEMROSESAN GAMBAR & HAPUS BACKGROUND OTOMATIS
+   ============================================================================ */
+function processUploadedImage(file, mode) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = mode === "blangko" ? 1500 : 650;
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          const r = Math.min(maxDim / w, maxDim / h);
+          w = Math.round(w * r);
+          h = Math.round(h * r);
+        }
+
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+
+        if (mode === "stamp") {
+          removeStampOrSignatureBg(ctx, w, h);
+          resolve({ dataUrl: canvas.toDataURL("image/png"), aspect: w / h });
+        } else if (mode === "logo") {
+          removeLogoBgFloodFill(ctx, w, h);
+          resolve({ dataUrl: canvas.toDataURL("image/png"), aspect: w / h });
+        } else if (mode === "blangko") {
+          resolve({ dataUrl: canvas.toDataURL("image/jpeg", 0.78), aspect: w / h });
+        } else {
+          // Gambar biasa (pertahankan transparansi jika PNG)
+          const mime = file.type === "image/png" ? "image/png" : "image/jpeg";
+          resolve({ dataUrl: canvas.toDataURL(mime, 0.85), aspect: w / h });
+        }
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
 }
+
+// Hapus background otomatis untuk Stempel & Tandatangan (menjaga tinta biru/merah/hitam tetap tajam)
+function removeStampOrSignatureBg(ctx, w, h) {
+  const imgData = ctx.getImageData(0, 0, w, h);
+  const d = imgData.data;
+  const hardCut = 225;
+  const softStart = 180;
+
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3];
+    if (a === 0) continue;
+    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+    const sat = Math.max(r, g, b) - Math.min(r, g, b);
+
+    // Kertas putih/abu terang tanpa saturasi tinta -> transparan
+    if (lum >= hardCut && sat < 42) {
+      d[i + 3] = 0;
+    } else if (lum > softStart && sat < 45) {
+      const factor = (hardCut - lum) / (hardCut - softStart);
+      d[i + 3] = Math.round(a * Math.max(0, Math.min(1, factor)));
+    }
+  }
+  ctx.putImageData(imgData, 0, 0);
+}
+
+// Hapus background otomatis untuk Logo menggunakan Flood-Fill dari tepi gambar
+// sehingga bagian putih DI DALAM logo tetap utuh!
+function removeLogoBgFloodFill(ctx, w, h) {
+  const imgData = ctx.getImageData(0, 0, w, h);
+  const d = imgData.data;
+
+  // Ambil sampel warna latar dari 4 sudut
+  const corners = [0, (w - 1) * 4, ((h - 1) * w) * 4, ((h * w) - 1) * 4];
+  let bgR = 0, bgG = 0, bgB = 0, opaqueCorners = 0;
+  corners.forEach(idx => {
+    if (d[idx + 3] > 200) {
+      bgR += d[idx]; bgG += d[idx + 1]; bgB += d[idx + 2];
+      opaqueCorners++;
+    }
+  });
+  if (opaqueCorners === 0) return; // Sudah transparan
+  bgR /= opaqueCorners; bgG /= opaqueCorners; bgB /= opaqueCorners;
+
+  const visited = new Uint8Array(w * h);
+  const queue = new Int32Array(w * h);
+  let head = 0, tail = 0;
+  const tol = 58;
+
+  const colorDist = (pIdx) => {
+    const i = pIdx * 4;
+    const dr = d[i] - bgR, dg = d[i + 1] - bgG, db = d[i + 2] - bgB;
+    return Math.sqrt(dr * dr + dg * dg + db * db);
+  };
+
+  const tryPush = (x, y) => {
+    if (x < 0 || y < 0 || x >= w || y >= h) return;
+    const p = y * w + x;
+    if (visited[p]) return;
+    if (colorDist(p) <= tol) {
+      visited[p] = 1;
+      queue[tail++] = p;
+    }
+  };
+
+  // Mulai dari seluruh tepi luar
+  for (let x = 0; x < w; x++) { tryPush(x, 0); tryPush(x, h - 1); }
+  for (let y = 0; y < h; y++) { tryPush(0, y); tryPush(w - 1, y); }
+
+  while (head < tail) {
+    const p = queue[head++];
+    const dist = colorDist(p);
+    const i = p * 4;
+    if (dist < tol * 0.65) {
+      d[i + 3] = 0;
+    } else {
+      const alphaScale = (dist - tol * 0.65) / (tol * 0.35);
+      d[i + 3] = Math.round(d[i + 3] * Math.min(1, alphaScale));
+    }
+    const x = p % w, y = (p - x) / w;
+    tryPush(x + 1, y); tryPush(x - 1, y);
+    tryPush(x, y + 1); tryPush(x, y - 1);
+  }
+  ctx.putImageData(imgData, 0, 0);
+}
+
+/* ============================================================================
+   INTERAKSI PUSH BUTTON (TAP & TAHAN UNTUK PERCEPATAN)
+   ============================================================================ */
+function bindPushButtonSteppers() {
+  document.querySelectorAll(".stepper").forEach(stepper => {
+    const step = parseFloat(stepper.dataset.step) || 1;
+    const min = parseFloat(stepper.dataset.min);
+    const max = parseFloat(stepper.dataset.max);
+
+    const applyDelta = (dir) => {
+      const delta = dir * step;
+      const clamp = (v) => {
+        let nv = Math.round((v + delta) * 100) / 100;
+        if (!isNaN(min)) nv = Math.max(min, nv);
+        if (!isNaN(max)) nv = Math.min(max, nv);
+        return nv;
+      };
+
+      if (stepper.dataset.paperProp) {
+        const prop = stepper.dataset.paperProp;
+        state.design.paper[prop] = clamp(Number(state.design.paper[prop]) || 210);
+      } else if (stepper.dataset.marginProp) {
+        const prop = stepper.dataset.marginProp;
+        state.design.paper.margins[prop] = clamp(Number(state.design.paper.margins[prop]) || 0);
+      } else if (stepper.dataset.textProp) {
+        const tx = state.design.texts.find(t => t.id === ui.selectedTextId);
+        if (!tx) return;
+        const prop = stepper.dataset.textProp;
+        tx[prop] = clamp(Number(tx[prop]) || 0);
+      } else if (stepper.dataset.imgProp) {
+        const im = state.design.images.find(x => x.id === ui.selectedImageId);
+        if (!im) return;
+        const prop = stepper.dataset.imgProp;
+        im[prop] = clamp(Number(im[prop]) || 0);
+      }
+
+      renderAll();
+      scheduleAutoPush({ design: true });
+    };
+
+    const bindHold = (btn, dir) => {
+      let holdTimeout = null, repeatInterval = null;
+      const stop = () => {
+        clearTimeout(holdTimeout);
+        clearInterval(repeatInterval);
+      };
+      btn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        applyDelta(dir);
+        holdTimeout = setTimeout(() => {
+          repeatInterval = setInterval(() => applyDelta(dir), 65);
+        }, 320);
+      });
+      btn.addEventListener("pointerup", stop);
+      btn.addEventListener("pointerleave", stop);
+      btn.addEventListener("pointercancel", stop);
+    };
+
+    bindHold(stepper.querySelector(".step-dec"), -1);
+    bindHold(stepper.querySelector(".step-inc"), 1);
+  });
+}
+
+/* ============================================================================
+   FUNGSI VARIABEL, TEKS, GAMBAR, NAVIGASI
+   ============================================================================ */
+function switchTab(tabId) {
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+  document.querySelectorAll(".card").forEach(c => c.classList.toggle("active", c.id === tabId));
+}
+
+function insertVariableIntoSelectedText(varName) {
+  let tx = state.design.texts.find(t => t.id === ui.selectedTextId);
+  if (!tx) {
+    // Jika belum ada teks dipilih, otomatis buat teks baru berisi variabel tersebut
+    addNewText(`{{${varName}}}`);
+    return;
+  }
+  const ta = document.getElementById("input-text-content");
+  const token = `{{${varName}}}`;
+  const start = ta.selectionStart ?? tx.content.length;
+  const end = ta.selectionEnd ?? tx.content.length;
+  tx.content = tx.content.slice(0, start) + token + tx.content.slice(end);
+  ta.value = tx.content;
+  renderAll();
+  scheduleAutoPush({ design: true });
+}
+
+function addNewText(initialText = "Tulisan Baru") {
+  const { w, h } = getPaperDimsMm();
+  const boxW = Math.min(140, Math.round(w * 0.7));
+  const id = "tx_" + Date.now();
+  state.design.texts.push({
+    id,
+    content: initialText,
+    x: Math.round((w - boxW) / 2),
+    y: Math.round(h / 2 - 10),
+    w: boxW,
+    h: 18,
+    fontSize: 18,
+    fontFamily: "'Poppins', sans-serif",
+    color: "#111827",
+    bold: false,
+    italic: false,
+    align: "center",
+    textTransform: "none",
+    letterSpacing: 0,
+    lineHeight: 1.25,
+    rotate: 0
+  });
+  ui.selectedTextId = id;
+  ui.selectedImageId = null;
+  renderAll();
+  scheduleAutoPush({ design: true });
+}
+
+function editVariable(idx) {
+  const oldName = state.variables[idx];
+  const newName = prompt("Edit nama variabel (tanpa spasi/simbol disarankan):", oldName);
+  if (!newName) return;
+  const clean = newName.trim().replace(/\s+/g, "_");
+  if (!clean || clean === oldName) return;
+  if (state.variables.includes(clean)) {
+    showToast("Nama variabel sudah ada");
+    return;
+  }
+
+  state.variables[idx] = clean;
+  state.participants.forEach(p => {
+    p[clean] = p[oldName] || "";
+    delete p[oldName];
+  });
+  // Perbarui referensi variabel di seluruh elemen teks
+  const reg = new RegExp(`\\{\\{\\s*${oldName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\}\\}`, "g");
+  state.design.texts.forEach(t => { t.content = t.content.replace(reg, `{{${clean}}}`); });
+
+  renderAll();
+  scheduleAutoPush({ design: true, sheet: true });
+  showToast(`Variabel diubah menjadi {{${clean}}}`);
+}
+
+function deleteVariable(idx) {
+  const name = state.variables[idx];
+  if (!confirm(`Hapus variabel "{{${name}}}" beserta kolomnya di Spreadsheet?`)) return;
+  state.variables.splice(idx, 1);
+  state.participants.forEach(p => delete p[name]);
+  renderAll();
+  scheduleAutoPush({ sheet: true });
+}
+
+async function handleImageImport(file, type) {
+  if (!file) return;
+  showToast(type === "normal" ? "Memproses gambar..." : "Menghapus background otomatis...");
+  try {
+    const { dataUrl, aspect } = await processUploadedImage(file, type);
+    const { w: pw, h: ph } = getPaperDimsMm();
+    const defaultW = type === "logo" ? 30 : (type === "stamp" ? 42 : 45);
+    const defaultH = Math.max(10, Math.round(defaultW / (aspect || 1)));
+    const id = "im_" + Date.now();
+
+    state.design.images.push({
+      id,
+      type,
+      name: file.name.slice(0, 24),
+      src: dataUrl,
+      x: Math.round((pw - defaultW) / 2),
+      y: Math.round((ph - defaultH) / 2),
+      w: defaultW,
+      h: defaultH,
+      rotate: 0
+    });
+    ui.selectedImageId = id;
+    ui.selectedTextId = null;
+    renderAll();
+    scheduleAutoPush({ design: true });
+    showToast("Gambar berhasil ditambahkan");
+  } catch (err) {
+    showToast("Gagal memproses gambar");
+  }
+}
+
+/* ============================================================================
+   CETAK SATU PERSATU, CETAK MASAL, DAN DOWNLOAD (PDF, JPG, PNG)
+   ============================================================================ */
+function triggerPrint(participantsList) {
+  if (!participantsList.length) {
+    showToast("Belum ada data peserta untuk dicetak");
+    return;
+  }
+  const printArea = document.getElementById("print-area");
+  printArea.innerHTML = "";
+  updateDynamicPrintPageStyle();
+
+  participantsList.forEach(p => {
+    const sheet = document.createElement("div");
+    sheet.className = "cert-page print-sheet";
+    buildCertificateDOM(sheet, p, false);
+    printArea.appendChild(sheet);
+  });
+
+  // Beri jeda singkat agar gambar ter-decode sebelum dialog print muncul
+  setTimeout(() => window.print(), 180);
+}
+
+async function renderCertificateToCanvas(participant) {
+  const { w, h } = getPaperDimsMm();
+  const holder = document.createElement("div");
+  holder.style.position = "fixed";
+  holder.style.left = "-99999px";
+  holder.style.top = "0";
+  const page = document.createElement("div");
+  page.className = "cert-page";
+  buildCertificateDOM(page, participant, false);
+  holder.appendChild(page);
+  document.body.appendChild(holder);
+
+  try {
+    await document.fonts.ready;
+    const canvas = await html2canvas(page, {
+      scale: 2.5,
+      useCORS: true,
+      backgroundColor: "#ffffff",
+      logging: false
+    });
+    return { canvas, w, h };
+  } finally {
+    document.body.removeChild(holder);
+  }
+}
+
+async function downloadImage(format) {
+  const p = getCurrentParticipant();
+  showToast(`Menyiapkan file ${format.toUpperCase()}...`);
+  try {
+    const { canvas } = await renderCertificateToCanvas(p);
+    const mime = format === "png" ? "image/png" : "image/jpeg";
+    const link = document.createElement("a");
+    const safeName = (p.nama || `piagam_${ui.currentIndex + 1}`).replace(/[^a-zA-Z0-9_-]/g, "_");
+    link.download = `Piagam_${safeName}.${format}`;
+    link.href = canvas.toDataURL(mime, 0.95);
+    link.click();
+    showToast(`Berhasil mengunduh ${format.toUpperCase()}`);
+  } catch (err) {
+    showToast("Gagal membuat file gambar");
+  }
+}
+
+async function downloadPDF(allParticipants = false) {
+  const list = allParticipants ? state.participants : [getCurrentParticipant()];
+  if (!list.length) { showToast("Tidak ada data peserta"); return; }
+
+  showToast(allParticipants ? `Membuat PDF (${list.length} halaman)...` : "Membuat file PDF...");
+  try {
+    const { jsPDF } = window.jspdf;
+    const { w, h } = getPaperDimsMm();
+    const orientation = w >= h ? "l" : "p";
+    const pdf = new jsPDF({ orientation, unit: "mm", format: [w, h] });
+
+    for (let i = 0; i < list.length; i++) {
+      if (i > 0) pdf.addPage([w, h], orientation);
+      const { canvas } = await renderCertificateToCanvas(list[i]);
+      const imgData = canvas.toDataURL("image/jpeg", 0.95);
+      pdf.addImage(imgData, "JPEG", 0, 0, w, h);
+    }
+
+    const fileName = allParticipants
+      ? `Piagam_Masal_${list.length}_Peserta.pdf`
+      : `Piagam_${(list[0].nama || "Peserta").replace(/[^a-zA-Z0-9_-]/g, "_")}.pdf`;
+    pdf.save(fileName);
+    showToast("PDF berhasil diunduh");
+  } catch (err) {
+    showToast("Gagal membuat PDF");
+  }
+}
+
+/* ============================================================================
+   EVENT LISTENERS INISIALISASI
+   ============================================================================ */
+document.addEventListener("DOMContentLoaded", () => {
+  // Tab Navigation
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.onclick = () => switchTab(btn.dataset.tab);
+  });
+
+  // Klik area kosong preview -> deselect
+  document.getElementById("cert-preview").addEventListener("click", () => {
+    ui.selectedTextId = null;
+    ui.selectedImageId = null;
+    renderAll();
+  });
+
+  // Toggle Garis Margin
+  document.getElementById("btn-toggle-guide").onclick = () => {
+    ui.showMarginGuide = !ui.showMarginGuide;
+    renderAll();
+  };
+
+  // Orientasi & Ukuran Kertas
+  document.getElementById("btn-orient-portrait").onclick = () => {
+    state.design.paper.orientation = "portrait";
+    renderAll(); scheduleAutoPush({ design: true });
+  };
+  document.getElementById("btn-orient-landscape").onclick = () => {
+    state.design.paper.orientation = "landscape";
+    renderAll(); scheduleAutoPush({ design: true });
+  };
+  document.getElementById("select-paper-size").onchange = (e) => {
+    state.design.paper.size = e.target.value;
+    renderAll(); scheduleAutoPush({ design: true });
+  };
+
+  // Import & Hapus Blangko
+  document.getElementById("input-blangko").onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    showToast("Mengimpor blangko...");
+    const { dataUrl } = await processUploadedImage(file, "blangko");
+    state.design.blangko = dataUrl;
+    e.target.value = "";
+    renderAll();
+    scheduleAutoPush({ design: true });
+    showToast("Blangko diterapkan sesuai ukuran kertas");
+  };
+  document.getElementById("btn-clear-blangko").onclick = () => {
+    state.design.blangko = "";
+    renderAll(); scheduleAutoPush({ design: true });
+  };
+
+  // Input Teks
+  document.getElementById("btn-add-text").onclick = () => addNewText();
+  document.getElementById("btn-del-text").onclick = () => {
+    state.design.texts = state.design.texts.filter(t => t.id !== ui.selectedTextId);
+    ui.selectedTextId = null;
+    renderAll(); scheduleAutoPush({ design: true });
+  };
+  document.getElementById("btn-done-text").onclick = () => {
+    ui.selectedTextId = null;
+    renderAll(); scheduleAutoPush({ design: true });
+    showToast("Edit teks selesai");
+  };
+  document.getElementById("input-text-content").addEventListener("input", (e) => {
+    const tx = state.design.texts.find(t => t.id === ui.selectedTextId);
+    if (!tx) return;
+    tx.content = e.target.value;
+    buildCertificateDOM(document.getElementById("cert-preview"), getCurrentParticipant(), true);
+    scheduleAutoPush({ design: true });
+  });
+  document.getElementById("input-text-color").addEventListener("input", (e) => {
+    const tx = state.design.texts.find(t => t.id === ui.selectedTextId);
+    if (!tx) return;
+    tx.color = e.target.value;
+    buildCertificateDOM(document.getElementById("cert-preview"), getCurrentParticipant(), true);
+    scheduleAutoPush({ design: true });
+  });
+  document.getElementById("btn-tx-bold").onclick = () => {
+    const tx = state.design.texts.find(t => t.id === ui.selectedTextId);
+    if (!tx) return;
+    tx.bold = !tx.bold;
+    renderAll(); scheduleAutoPush({ design: true });
+  };
+  document.getElementById("btn-tx-italic").onclick = () => {
+    const tx = state.design.texts.find(t => t.id === ui.selectedTextId);
+    if (!tx) return;
+    tx.italic = !tx.italic;
+    renderAll(); scheduleAutoPush({ design: true });
+  };
+  document.getElementById("btn-tx-center-h").onclick = () => {
+    const tx = state.design.texts.find(t => t.id === ui.selectedTextId);
+    if (!tx) return;
+    const { w } = getPaperDimsMm();
+    tx.x = Math.round(((w - tx.w) / 2) * 10) / 10;
+    renderAll(); scheduleAutoPush({ design: true });
+  };
+  document.querySelectorAll(".align-btn").forEach(b => {
+    b.onclick = () => {
+      const tx = state.design.texts.find(t => t.id === ui.selectedTextId);
+      if (!tx) return;
+      tx.align = b.dataset.align;
+      renderAll(); scheduleAutoPush({ design: true });
+    };
+  });
+  document.querySelectorAll(".cap-btn").forEach(b => {
+    b.onclick = () => {
+      const tx = state.design.texts.find(t => t.id === ui.selectedTextId);
+      if (!tx) return;
+      tx.textTransform = b.dataset.cap;
+      renderAll(); scheduleAutoPush({ design: true });
+    };
+  });
+
+  // Tambah Variabel & Tambah Peserta
+  document.getElementById("btn-add-var").onclick = () => {
+    const inp = document.getElementById("input-new-var");
+    const clean = inp.value.trim().replace(/\s+/g, "_");
+    if (!clean) return;
+    if (state.variables.includes(clean)) { showToast("Variabel sudah ada"); return; }
+    state.variables.push(clean);
+    state.participants.forEach(p => { p[clean] = ""; });
+    inp.value = "";
+    renderAll();
+    scheduleAutoPush({ sheet: true });
+    showToast(`Variabel {{${clean}}} ditambahkan`);
+  };
+  document.getElementById("btn-add-participant").onclick = () => {
+    const newRow = {};
+    state.variables.forEach(v => newRow[v] = "");
+    state.participants.push(newRow);
+    ui.currentIndex = state.participants.length - 1;
+    renderAll();
+    scheduleAutoPush({ sheet: true });
+  };
+
+  // Import Gambar (Biasa, Stempel/TTD, Logo)
+  document.getElementById("input-img-normal").onchange = async (e) => {
+    await handleImageImport(e.target.files[0], "normal"); e.target.value = "";
+  };
+  document.getElementById("input-img-stamp").onchange = async (e) => {
+    await handleImageImport(e.target.files[0], "stamp"); e.target.value = "";
+  };
+  document.getElementById("input-img-logo").onchange = async (e) => {
+    await handleImageImport(e.target.files[0], "logo"); e.target.value = "";
+  };
+  document.getElementById("btn-del-img").onclick = () => {
+    state.design.images = state.design.images.filter(x => x.id !== ui.selectedImageId);
+    ui.selectedImageId = null;
+    renderAll(); scheduleAutoPush({ design: true });
+  };
+  document.getElementById("btn-done-img").onclick = () => {
+    ui.selectedImageId = null;
+    renderAll(); scheduleAutoPush({ design: true });
+    showToast("Edit gambar selesai");
+  };
+  document.getElementById("btn-img-center-h").onclick = () => {
+    const im = state.design.images.find(x => x.id === ui.selectedImageId);
+    if (!im) return;
+    const { w } = getPaperDimsMm();
+    im.x = Math.round(((w - im.w) / 2) * 10) / 10;
+    renderAll(); scheduleAutoPush({ design: true });
+  };
+
+  // Navigasi Next & Back Peserta
+  const goPrev = () => {
+    if (!state.participants.length) return;
+    ui.currentIndex = (ui.currentIndex - 1 + state.participants.length) % state.participants.length;
+    renderAll();
+  };
+  const goNext = () => {
+    if (!state.participants.length) return;
+    ui.currentIndex = (ui.currentIndex + 1) % state.participants.length;
+    renderAll();
+  };
+  document.getElementById("btn-prev-top").onclick = goPrev;
+  document.getElementById("btn-next-top").onclick = goNext;
+  document.getElementById("btn-print-back").onclick = goPrev;
+  document.getElementById("btn-print-next").onclick = goNext;
+
+  // Cetak & Download
+  document.getElementById("btn-print-single").onclick = () => triggerPrint([getCurrentParticipant()]);
+  document.getElementById("btn-print-bulk").onclick = () => triggerPrint(state.participants);
+  document.getElementById("btn-dl-pdf-single").onclick = () => downloadPDF(false);
+  document.getElementById("btn-dl-pdf-all").onclick = () => downloadPDF(true);
+  document.getElementById("btn-dl-jpg").onclick = () => downloadImage("jpg");
+  document.getElementById("btn-dl-png").onclick = () => downloadImage("png");
+
+  // Bind semua Push Button (+ / -)
+  bindPushButtonSteppers();
+
+  // Sesuaikan skala preview saat layar ponsel/desktop berubah ukuran
+  window.addEventListener("resize", fitPreviewScale);
+
+  // Render awal + mulai sinkronisasi otomatis setiap 4 detik
+  renderAll();
+  pullFromServer(true);
+  setInterval(() => pullFromServer(false), POLL_INTERVAL_MS);
+});
 </script>
 </body>
 </html>
