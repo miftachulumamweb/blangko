@@ -2363,7 +2363,7 @@
     function renderImageLayersList() {
       const box = document.getElementById('imageLayersList');
       if (!state.config.images.length) {
-        box.innerHTML = '<div style="color:#64748b;font-size:11.5px;">Belum ada gambar terpasang di piagam.</div>';
+        box.innerHTML = '<div style="color:#64748b;font-size:11.5px;">Belum ada gambar</div>';
         return;
       }
       box.innerHTML = state.config.images.map(img => {
@@ -2630,7 +2630,7 @@
             <div class="bid">${escapeHtml(r.id)}</div>
             <img src="${qr.dataUrl}" alt="QR ${escapeAttr(r.id)}">
             <div class="btn-group" style="justify-content:center;margin-top:6px;">
-              <button class="sm" onclick="window.open('${escapeAttr(qr.url)}','_blank')" title="Buka sertifikat online">🔗 Buka</button>
+              <button class="sm" onclick="window.open('${escapeAttr(qr.url)}','_blank')" title="Buka online">🔗 Buka</button>
               <button class="sm primary" onclick="printBarcodes([state.rows[${idx}]])">🖨️</button>
               <button class="sm success" onclick="downloadBarcodesPDF([state.rows[${idx}]], 'Barcode_${escapeAttr((r.nama || r.id).replace(/[^a-zA-Z0-9_-]/g,'_'))}.pdf')">PDF</button>
             </div>
@@ -2654,7 +2654,7 @@
           <div style="font-size:10px;color:#475569;">${escapeHtml(r.kelas || '')} ${r.nis ? '• ' + escapeHtml(r.nis) : ''}</div>
           <img src="${qr.dataUrl}">
           <div style="font-family:monospace;font-size:10px;">${escapeHtml(r.id)}</div>
-          <div style="font-size:9px;color:#64748b;">Scan untuk Piagam Online</div>
+          <div style="font-size:9px;color:#64748b;">Scan</div>
         `;
         sheet.appendChild(item);
       });
@@ -2715,8 +2715,8 @@
         const res = await fetch(`${GAS_WEBAPP_URL}?action=cert&id=${encodeURIComponent(certId)}&_t=${Date.now()}`);
         const data = await res.json();
         if (!data.ok || !data.found) {
-          document.getElementById('onlineCertTitle').textContent = 'Piagam Tidak Ditemukan';
-          document.getElementById('onlineCertMeta').textContent = `Kode "${certId}" tidak terdaftar pada data ujian.`;
+          document.getElementById('onlineCertTitle').textContent = 'Tidak Ditemukan';
+          document.getElementById('onlineCertMeta').textContent = `Kode "${certId}" tidak terdaftar.`;
           setSyncStatus('error', 'Data tidak ditemukan');
           return;
         }
@@ -2739,7 +2739,7 @@
         scaleStageToContainer(wrap, scaler, size);
         setSyncStatus('online', 'Terverifikasi Online');
       } catch (err) {
-        document.getElementById('onlineCertTitle').textContent = 'Gagal Memuat Sertifikat';
+        document.getElementById('onlineCertTitle').textContent = 'Gagal Memuat';
         document.getElementById('onlineCertMeta').textContent = err.message;
         setSyncStatus('error', 'Gagal memuat');
       }
