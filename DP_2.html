@@ -1,0 +1,2774 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Piagam Generator Ujian — Online Realtime</title>
+
+  <!-- Google Fonts (Beragam gaya font piagam: Serif, Sans, Kaligrafi, Klasik) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cinzel:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400&family=Courier+Prime:wght@400;700&family=Dancing+Script:wght@400;700&family=Great+Vibes&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,700;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Montserrat:ital,wght@0,400;0,700;1,400&family=Open+Sans:ital,wght@0,400;0,700;1,400&family=Oswald:wght@400;700&family=Pacifico&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Poppins:ital,wght@0,400;0,700;1,400&family=Roboto:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+  <!-- Library Ekspor PDF, JPG, PNG & QR/Barcode -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warn: #d97706;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .brand small {
+      font-weight: 400;
+      color: #94a3b8;
+      font-size: 11px;
+      display: block;
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.1);
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+    .sync-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+    }
+    .sync-dot.syncing { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+    .sync-dot.error { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+
+    .setup-warning {
+      background: #fef3c7;
+      color: #92400e;
+      border-bottom: 1px solid #f59e0b;
+      padding: 8px 16px;
+      font-size: 12px;
+      display: none;
+    }
+
+    /* MAIN SINGLE-PAGE LAYOUT */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(350px, 460px);
+      gap: 14px;
+      padding: 14px;
+      max-width: 1650px;
+      margin: 0 auto;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    /* LEFT COLUMN: PREVIEW + TABLE */
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .preview-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    button, .btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: 0.15s;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:hover { background: #f8fafc; border-color: #94a3b8; }
+    button:active { transform: scale(0.97); }
+    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.primary:hover { background: var(--primary-hover); }
+    button.success { background: var(--success); color: #fff; border-color: var(--success); }
+    button.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    button.warn { background: var(--warn); color: #fff; border-color: var(--warn); }
+    button.sm { padding: 4px 8px; font-size: 11px; }
+    button.active { background: #dbeafe; border-color: var(--primary); color: var(--primary); }
+
+    /* PREVIEW VIEWPORT */
+    .stage-wrapper {
+      background: #cbd5e1;
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      min-height: 260px;
+      position: relative;
+    }
+
+    .stage-scaler {
+      transform-origin: top left;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
+      background: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cert-canvas {
+      position: relative;
+      background: #fff;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .cert-blangko {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .cert-margin-guide {
+      position: absolute;
+      border: 1px dashed rgba(37, 99, 235, 0.45);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .cert-layer {
+      position: absolute;
+      cursor: move;
+      z-index: 10;
+      box-sizing: border-box;
+      touch-action: none;
+    }
+    .cert-layer.selected {
+      outline: 2px dashed #2563eb;
+      background: rgba(37, 99, 235, 0.06);
+      z-index: 30;
+    }
+    .cert-text-inner {
+      width: 100%;
+      height: 100%;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: break-word;
+    }
+    .cert-img-layer img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* RIGHT COLUMN: 5-MODULE CONTROL PANEL */
+    .right-col {
+      position: sticky;
+      top: 66px;
+      max-height: calc(100vh - 80px);
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      border: none;
+      border-radius: 0;
+      border-bottom: 3px solid transparent;
+      background: transparent;
+      padding: 10px 4px;
+      font-size: 11px;
+      flex-direction: column;
+      gap: 2px;
+      color: var(--muted);
+    }
+    .tab-btn.active {
+      color: var(--primary);
+      background: #fff;
+      border-bottom-color: var(--primary);
+    }
+
+    .tab-content {
+      padding: 14px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* FORM CONTROLS & PUSH BUTTONS */
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      margin: 14px 0 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .section-title:first-child { margin-top: 0; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .field { margin-bottom: 8px; }
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 3px;
+    }
+    input[type="text"], input[type="number"], textarea, select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 12px;
+      background: #fff;
+      color: var(--text);
+    }
+    textarea { resize: vertical; min-height: 54px; }
+
+    /* PUSH BUTTON STEPPER */
+    .stepper {
+      display: grid;
+      grid-template-columns: 32px 1fr 32px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .stepper button {
+      border: none;
+      border-radius: 0;
+      background: #f1f5f9;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 4px;
+    }
+    .stepper button:hover { background: #e2e8f0; }
+    .stepper .step-val {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 12px;
+      padding: 0 4px;
+      min-width: 40px;
+    }
+
+    /* FONT PICKER */
+    .font-grid {
+      max-height: 170px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 4px;
+      background: #f8fafc;
+    }
+    .font-item {
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .font-item.active { border-color: var(--primary); background: #eff6ff; }
+    .font-item .sample { font-size: 15px; }
+    .font-item .fname { font-size: 10px; color: var(--muted); font-family: 'Poppins', sans-serif; }
+
+    /* CHIPS & LISTS */
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
+    .chip {
+      font-size: 11px;
+      padding: 3px 8px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .chip:hover { background: #dbeafe; }
+
+    .item-list { display: flex; flex-direction: column; gap: 6px; }
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      background: #f8fafc;
+    }
+    .list-row.active { border-color: var(--primary); background: #eff6ff; }
+    .list-row .meta { min-width: 0; flex: 1; }
+    .list-row .meta strong { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .list-row .meta small { color: var(--muted); font-size: 10.5px; }
+
+    /* MEDIA GALLERY */
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .media-card {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px;
+      background: #fff;
+      text-align: center;
+      position: relative;
+    }
+    .media-card img {
+      width: 100%;
+      height: 58px;
+      object-fit: contain;
+      background: repeating-conic-gradient(#e2e8f0 0% 25%, #fff 0% 50%) 50% / 10px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .media-card .mname {
+      font-size: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: 4px 0;
+    }
+
+    /* EDITABLE PARTICIPANT TABLE */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      max-height: 300px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      background: #fff;
+    }
+    th, td {
+      border-bottom: 1px solid #e2e8f0;
+      border-right: 1px solid #e2e8f0;
+      padding: 4px 6px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      background: #f8fafc;
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      font-size: 11px;
+      color: #334155;
+    }
+    tr.active-row { background: #eff6ff; }
+    td input {
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 4px 5px;
+      min-width: 100px;
+      font-size: 12px;
+    }
+    td input:focus {
+      background: #fff;
+      border-color: var(--primary);
+      outline: none;
+    }
+
+    /* BARCODE LIST */
+    .barcode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .barcode-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+      background: #fff;
+    }
+    .barcode-card img { width: 115px; height: 115px; margin: 4px auto; display: block; }
+    .barcode-card .bname { font-weight: 700; font-size: 11.5px; margin-bottom: 2px; }
+    .barcode-card .bid { font-size: 10px; color: var(--muted); margin-bottom: 6px; }
+
+    /* ONLINE CERTIFICATE VIEWER MODE (?cert=ID) */
+    #onlineCertView {
+      display: none;
+      max-width: 1050px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .online-header {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .verified-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #dcfce7;
+      color: #166534;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    /* EXPORT OFFSCREEN STAGE */
+    #exportStage {
+      position: fixed;
+      left: -99999px;
+      top: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* PRINT AREA */
+    #printArea { display: none; }
+
+    @media print {
+      body > *:not(#printArea) { display: none !important; }
+      #printArea {
+        display: block !important;
+        margin: 0;
+        padding: 0;
+      }
+      .print-page {
+        page-break-after: always;
+        break-after: page;
+        position: relative;
+        overflow: hidden;
+      }
+      .print-page:last-child { page-break-after: auto; break-after: auto; }
+      .print-barcode-sheet {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        padding: 10mm;
+      }
+      .print-barcode-item {
+        border: 1px solid #94a3b8;
+        border-radius: 8px;
+        padding: 10px;
+        text-align: center;
+        page-break-inside: avoid;
+      }
+      .print-barcode-item img { width: 130px; height: 130px; display: block; margin: 4px auto; }
+    }
+
+    /* RESPONSIVE MOBILE */
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 10px;
+      }
+      .right-col {
+        position: static;
+        max-height: none;
+      }
+      .stage-wrapper { padding: 10px; min-height: 200px; }
+      .tab-btn { font-size: 10.5px; padding: 9px 2px; }
+      .media-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+  <style id="dynamicPrintStyle"></style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="topbar" id="mainTopbar">
+    <div class="brand">
+      <div>
+        🎓 Piagam Generator Ujian
+        <small>Online Realtime Multi-Perangkat • Sinkron Spreadsheets 4 Detik</small>
+      </div>
+    </div>
+    <div class="btn-group">
+      <div class="sync-badge" id="syncBadge">
+        <span class="sync-dot" id="syncDot"></span>
+        <span id="syncText">Menghubungkan...</span>
+      </div>
+    </div>
+      <!-- PANEL PREVIEW -->
+      <div class="card">
+        <div class="preview-toolbar">
+          <div class="btn-group">
+            <button onclick="prevRow()">◀ Back</button>
+            <span id="rowCounter" style="font-weight:700;font-size:12px;padding:0 6px;">1 / 1</span>
+            <button onclick="nextRow()">Next ▶</button>
+            <select id="rowQuickSelect" style="width:auto;max-width:170px;" onchange="selectRowIndex(Number(this.value))"></select>
+          </div>
+          <div class="btn-group">
+            <button class="primary" onclick="printSingle()">🖨️ Cetak 1</button>
+            <button class="warn" onclick="printBulk()">🖨️ Cetak Masal</button>
+            <button class="success" onclick="downloadCurrent('pdf')">📄 PDF</button>
+            <button onclick="downloadCurrent('jpg')">JPG</button>
+            <button onclick="downloadCurrent('png')">PNG</button>
+            <button onclick="downloadBulkPDF()" title="Download semua peserta dalam 1 PDF">📚 PDF Masal</button>
+          </div>
+        </div>
+
+        <div class="stage-wrapper" id="previewStageWrap">
+          <div id="previewStageScaler" class="stage-scaler"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11px;color:#64748b;flex-wrap:wrap;gap:6px;">
+          <span id="paperInfoLabel">A4 Landscape (297 × 210 mm)</span>
+          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+            <input type="checkbox" id="toggleMarginGuide" checked onchange="renderPreview()"> Tampilkan garis bantu margin
+          </label>
+        </div>
+      </div>
+  </header>
+
+  <div class="setup-warning" id="setupWarning">
+    ⚠️ <strong>URL Web App Google Apps Script belum diatur.</strong> Buka file HTML ini dan ganti nilai <code>GAS_WEBAPP_URL</code> di bagian atas skrip dengan URL Deployment Google Apps Script Anda agar sinkronisasi otomatis aktif.
+  </div>
+
+  <!-- =========================================================
+       MODE SERTIFIKAT ONLINE (SAAT DIBUKA LEWAT BARCODE ?cert=ID)
+       ========================================================= -->
+  <section id="onlineCertView">
+    <div class="online-header">
+      <div>
+        <span class="verified-pill">✓ Piagam Ujian Terverifikasi Online</span>
+        <h2 id="onlineCertTitle" style="margin:6px 0 2px;font-size:18px;">Memuat Sertifikat...</h2>
+        <div id="onlineCertMeta" style="font-size:12px;color:#64748b;"></div>
+      </div>
+      <div class="btn-group">
+        <button class="primary" onclick="printOnlineCert()">🖨️ Cetak Langsung</button>
+        <button class="success" onclick="exportOnlineCert('pdf')">📄 Download PDF</button>
+        <button onclick="exportOnlineCert('jpg')">🖼️ JPG</button>
+        <button onclick="exportOnlineCert('png')">🖼️ PNG</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="stage-wrapper" id="onlineStageWrap">
+        <div id="onlineStageScaler" class="stage-scaler"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       WORKSPACE EDITOR UTAMA (SATU HALAMAN)
+       ========================================================= -->
+  <main class="workspace" id="editorWorkspace">
+
+    <!-- KOLOM KIRI: LIVE PREVIEW & TABEL DATA PESERTA -->
+    <div class="left-col">
+      <!-- TABEL DATA TULISAN / PESERTA LANGSUNG EDIT -->
+      <div class="card">
+        <div class="preview-toolbar" style="margin-bottom:8px;">
+          <div>
+            <strong>📋 Data Tulisan Peserta Ujian (Edit Langsung di Tabel)</strong>
+            <div style="font-size:11px;color:#64748b;">Perubahan otomatis terkirim & ditarik dari Google Spreadsheets setiap 4 detik.</div>
+          </div>
+          <div class="btn-group">
+            <button class="primary sm" onclick="addPesertaRow()">+ Tambah Baris</button>
+          </div>
+        </div>
+        <div class="table-wrap" id="pesertaTableContainer">
+          <table id="pesertaTable"></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- KOLOM KANAN: PANEL 5 MODUL -->
+    <aside class="card right-col">
+      <nav class="tabs">
+        <button class="tab-btn active" onclick="switchTab('preview', this)">1. Preview</button>
+        <button class="tab-btn" onclick="switchTab('blangko', this)">2. Blangko</button>
+        <button class="tab-btn" onclick="switchTab('text', this)">3. Text</button>
+        <button class="tab-btn" onclick="switchTab('gambar', this)">4. Gambar</button>
+        <button class="tab-btn" onclick="switchTab('barcode', this)">5. Barcode</button>
+      </nav>
+
+      <div class="tab-content">
+        <!-- ==================== TAB 1: PREVIEW & FORMAT ==================== -->
+        <div class="tab-pane active" id="tab-preview">
+          <div class="section-title">Cetak & Unduh Cepat</div>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <button class="primary" onclick="printSingle()">🖨️ Cetak Saat Ini</button>
+            <button class="warn" onclick="printBulk()">🖨️ Cetak Masal</button>
+            <button class="success" onclick="downloadCurrent('pdf')">📄 Unduh PDF</button>
+            <button onclick="downloadBulkPDF()">📚 PDF Masal</button>
+            <button onclick="downloadCurrent('jpg')">🖼️ Unduh JPG</button>
+            <button onclick="downloadCurrent('png')">🖼️ Unduh PNG</button>
+          </div>
+
+          <div class="section-title">Simpan Format Piagam</div>
+          <div class="field">
+            <label>Nama Format</label>
+            <div style="display:flex;gap:6px;">
+              <input type="text" id="formatNameInput" placeholder="Contoh: Piagam UAS 2026 Formal" />
+              <button class="primary" onclick="saveCurrentFormat()">Simpan</button>
+            </div>
+          </div>
+
+          <div class="section-title">Format Tersimpan (Cloud)</div>
+          <div class="item-list" id="savedFormatsList"></div>
+        </div>
+
+        <!-- ==================== TAB 2: BLANGKO ==================== -->
+        <div class="tab-pane" id="tab-blangko">
+          <div class="section-title">Pengaturan Halaman & Kertas</div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Orientasi Halaman</label>
+              <select id="pageOrientation" onchange="updatePageConfig()">
+                <option value="landscape">Landscape (Mendatar)</option>
+                <option value="portrait">Portrait (Tegak)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Ukuran Kertas</label>
+              <select id="paperSize" onchange="updatePageConfig()">
+                <option value="A4">A4 (210 × 297 mm)</option>
+                <option value="F4">F4 (215 × 330 mm)</option>
+                <option value="CUSTOM">Custom (mm)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2" id="customPaperBox" style="display:none;">
+            <div class="field">
+              <label>Lebar Kertas (mm)</label>
+              <input type="number" id="customW" min="50" max="600" value="210" onchange="updatePageConfig()">
+            </div>
+            <div class="field">
+              <label>Tinggi Kertas (mm)</label>
+              <input type="number" id="customH" min="50" max="600" value="297" onchange="updatePageConfig()">
+            </div>
+          </div>
+
+          <div class="section-title">Margin Custom (mm — Push Button)</div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Margin Atas</label>
+              <div class="stepper">
+                <button data-hold="marginTop:-1">−</button>
+                <div class="step-val" id="valMarginTop">15 mm</div>
+                <button data-hold="marginTop:1">+</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Margin Bawah</label>
+              <div class="stepper">
+                <button data-hold="marginBottom:-1">−</button>
+                <div class="step-val" id="valMarginBottom">15 mm</div>
+                <button data-hold="marginBottom:1">+</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Margin Kiri</label>
+              <div class="stepper">
+                <button data-hold="marginLeft:-1">−</button>
+                <div class="step-val" id="valMarginLeft">15 mm</div>
+                <button data-hold="marginLeft:1">+</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Margin Kanan</label>
+              <div class="stepper">
+                <button data-hold="marginRight:-1">−</button>
+                <div class="step-val" id="valMarginRight">15 mm</div>
+                <button data-hold="marginRight:1">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title">Import Blangko</div>
+          <div class="field">
+            <label>Pilih Gambar Blangko (Otomatis menyesuaikan ukuran kertas)</label>
+            <input type="file" id="blangkoUpload" accept="image/*" onchange="handleUploadMedia(this, 'blangko')" />
+          </div>
+          <div class="btn-group" style="margin-bottom:10px;">
+            <button class="sm danger" onclick="clearBlangko()">Lepas Blangko Aktif</button>
+          </div>
+
+          <div class="section-title">Blangko Pernah Diimpor (Siap Pakai)</div>
+          <div class="media-grid" id="blangkoLibrary"></div>
+        </div>
+
+        <!-- ==================== TAB 3: INPUT TEXT ==================== -->
+        <div class="tab-pane" id="tab-text">
+          <div class="section-title">
+            <span>Kelola Variabel Data</span>
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:6px;">
+            <input type="text" id="newVarName" placeholder="Nama variabel (cth: peringkat)" />
+            <button class="primary sm" onclick="addVariable()">+ Variabel</button>
+          </div>
+          <div id="variableManagerList" class="item-list" style="max-height:125px;overflow-y:auto;margin-bottom:10px;"></div>
+
+          <div class="section-title">
+            <span>Daftar Tulisan di Piagam</span>
+            <button class="primary sm" onclick="addTextLayer()">+ Tambah Tulisan</button>
+          </div>
+          <div id="textLayersList" class="item-list" style="max-height:130px;overflow-y:auto;margin-bottom:10px;"></div>
+
+          <!-- EDITOR TEKS TERPILIH -->
+          <div id="textEditorBox" style="display:none;border:1px solid #93c5fd;background:#f8fafc;border-radius:8px;padding:10px;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong style="color:#1d4ed8;">✏️ Edit Tulisan Aktif</strong>
+              <button class="success sm" onclick="finishEditSelection()">✓ Selesai Edit</button>
+            </div>
+
+            <div class="field">
+              <label>Isi Tulisan (klik variabel untuk menyisipkan)</label>
+              <textarea id="txtContent" oninput="updateSelectedTextField('text', this.value)"></textarea>
+              <div class="chip-wrap" id="varInsertChips"></div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label>Posisi X (px)</label>
+                <div class="stepper">
+                  <button data-hold="textX:-2">−</button>
+                  <div class="step-val" id="valTxtX">0</div>
+                  <button data-hold="textX:2">+</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Posisi Y (px)</label>
+                <div class="stepper">
+                  <button data-hold="textY:-2">−</button>
+                  <div class="step-val" id="valTxtY">0</div>
+                  <button data-hold="textY:2">+</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Lebar Teks (px)</label>
+                <div class="stepper">
+                  <button data-hold="textW:-10">−</button>
+                  <div class="step-val" id="valTxtW">300</div>
+                  <button data-hold="textW:10">+</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Tinggi Teks (px)</label>
+                <div class="stepper">
+                  <button data-hold="textH:-5">−</button>
+                  <div class="step-val" id="valTxtH">40</div>
+                  <button data-hold="textH:5">+</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Spasi Baris</label>
+                <div class="stepper">
+                  <button data-hold="textLH:-0.05">−</button>
+                  <div class="step-val" id="valTxtLH">1.30</div>
+                  <button data-hold="textLH:0.05">+</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Kemiringan (°)</label>
+                <div class="stepper">
+                  <button data-hold="textRot:-1">−</button>
+                  <div class="step-val" id="valTxtRot">0°</div>
+                  <button data-hold="textRot:1">+</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Ukuran Font (px)</label>
+                <div class="stepper">
+                  <button data-hold="textSize:-1">−</button>
+                  <div class="step-val" id="valTxtSize">24</div>
+                  <button data-hold="textSize:1">+</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Warna Teks</label>
+                <input type="color" id="txtColor" style="height:32px;padding:2px;" oninput="updateSelectedTextField('color', this.value)">
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Perataan, Gaya & Posisi</label>
+              <div class="btn-group" style="margin-bottom:6px;">
+                <button class="sm" id="alignLeft" onclick="updateSelectedTextField('align','left')">Kiri</button>
+                <button class="sm" id="alignCenter" onclick="updateSelectedTextField('align','center')">Tengah</button>
+                <button class="sm" id="alignRight" onclick="updateSelectedTextField('align','right')">Kanan</button>
+                <button class="sm" id="alignJustify" onclick="updateSelectedTextField('align','justify')">Rata</button>
+                <button class="sm" id="btnBold" onclick="toggleTextStyle('bold')"><b>B</b></button>
+                <button class="sm" id="btnItalic" onclick="toggleTextStyle('italic')"><i>I</i></button>
+                <button class="sm primary" onclick="centerSelectedTextHorizontally()">↔ Tengahkan Horizontal</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Kapitalisasi</label>
+              <div class="btn-group">
+                <button class="sm" id="capNone" onclick="updateSelectedTextField('casing','none')">Normal</button>
+                <button class="sm" id="capUpper" onclick="updateSelectedTextField('casing','upper')">BESAR (ABC)</button>
+                <button class="sm" id="capLower" onclick="updateSelectedTextField('casing','lower')">kecil (abc)</button>
+                <button class="sm" id="capTitle" onclick="updateSelectedTextField('casing','title')">Judul (Abc)</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Pilih Font & Contoh Tampilan</label>
+              <div class="font-grid" id="fontPickerGrid"></div>
+            </div>
+          </div>
+
+          <div class="section-title">Draft Tulisan Tersimpan</div>
+          <div style="display:flex;gap:6px;margin-bottom:8px;">
+            <input type="hidden" id="editingDraftId" value="" />
+            <input type="text" id="draftNameInput" placeholder="Nama draft tulisan..." />
+            <button class="primary sm" id="btnSaveDraft" onclick="saveTextDraft()">Simpan Draft</button>
+          </div>
+          <div class="item-list" id="savedDraftsList"></div>
+        </div>
+
+        <!-- ==================== TAB 4: IMPORT GAMBAR ==================== -->
+        <div class="tab-pane" id="tab-gambar">
+          <div class="section-title">Upload Gambar Baru</div>
+          <div class="field">
+            <label>1. Gambar Biasa (Foto / Ornamen)</label>
+            <input type="file" accept="image/*" onchange="handleUploadMedia(this, 'biasa')" />
+          </div>
+          <div class="field">
+            <label>2. Stempel / Tandatangan <span style="color:#16a34a;">(Hapus Background Otomatis)</span></label>
+            <input type="file" accept="image/*" onchange="handleUploadMedia(this, 'stempel')" />
+          </div>
+          <div class="field">
+            <label>3. Logo Sekolah / Instansi <span style="color:#16a34a;">(Hapus Background Otomatis)</span></label>
+            <input type="file" accept="image/*" onchange="handleUploadMedia(this, 'logo')" />
+          </div>
+
+          <div class="field" style="background:#f8fafc;padding:7px;border-radius:6px;border:1px solid #e2e8f0;">
+            <label>Sensitivitas Hapus Background Otomatis (<span id="bgThreshLabel">228</span>)</label>
+            <input type="range" id="bgThreshold" min="160" max="250" value="228" style="width:100%;" oninput="document.getElementById('bgThreshLabel').textContent=this.value">
+            <small style="color:#64748b;font-size:10.5px;">Semakin kecil angka, semakin agresif menghapus warna latar terang pada stempel/TTD/logo saat diupload.</small>
+          </div>
+
+          <div class="section-title">Gambar Terpasang di Piagam</div>
+          <div class="item-list" id="imageLayersList" style="margin-bottom:10px;"></div>
+
+          <!-- EDITOR GAMBAR TERPILIH -->
+          <div id="imageEditorBox" style="display:none;border:1px solid #93c5fd;background:#f8fafc;border-radius:8px;padding:10px;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong style="color:#1d4ed8;">🖼️ Edit Gambar Aktif</strong>
+              <button class="success sm" onclick="finishEditSelection()">✓ Selesai Edit</button>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Posisi X (px)</label>
+                <div class="stepper">
+                  <button data-hold="imgX:-2">−</button>
+                  <div class="step-val" id="valImgX">0</div>
+                  <button data-hold="imgX:2">+</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Posisi Y (px)</label>
+                <div class="stepper">
+                  <button data-hold="imgY:-2">−</button>
+                  <div class="step-val" id="valImgY">0</div>
+                  <button data-hold="imgY:2">+</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Ukuran / Lebar (px)</label>
+                <div class="stepper">
+                  <button data-hold="imgW:-5">−</button>
+                  <div class="step-val" id="valImgW">140</div>
+                  <button data-hold="imgW:5">+</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Kemiringan (°)</label>
+                <div class="stepper">
+                  <button data-hold="imgRot:-1">−</button>
+                  <div class="step-val" id="valImgRot">0°</div>
+                  <button data-hold="imgRot:1">+</button>
+                </div>
+              </div>
+            </div>
+            <div class="btn-group">
+              <button class="sm primary" onclick="reprocessSelectedImgBg()">✨ Hapus BG Ulang (Sensitivitas Saat Ini)</button>
+              <button class="sm danger" onclick="deleteSelectedImg()">Hapus dari Piagam</button>
+            </div>
+          </div>
+
+          <div class="section-title">Galeri Gambar Pernah Diupload (Siap Pakai)</div>
+          <div class="media-grid" id="imageLibrary"></div>
+        </div>
+
+        <!-- ==================== TAB 5: BARCODE ==================== -->
+        <div class="tab-pane" id="tab-barcode">
+          <div class="section-title">URL Sertifikat Online</div>
+          <div class="field">
+            <label>URL Dasar Aplikasi Web (untuk link di dalam QR/Barcode)</label>
+            <input type="text" id="baseOnlineUrl" onchange="updateBarcodeBaseUrl(this.value)" placeholder="https://domain-anda.com/index.html" />
+            <small style="color:#64748b;font-size:10.5px;">Otomatis terisi dari URL halaman saat ini. Pastikan halaman ini di-hosting online agar bisa dipindai dari ponsel.</small>
+          </div>
+
+          <div class="section-title">Pasang QR/Barcode di Piagam</div>
+          <label style="display:flex;align-items:center;gap:6px;margin-bottom:8px;font-weight:600;cursor:pointer;">
+            <input type="checkbox" id="chkShowQrOnCert" onchange="toggleQrOnCert(this.checked)"> Tampilkan QR/Barcode di dalam Piagam
+          </label>
+          <div id="qrCertControls" class="grid-3" style="margin-bottom:10px;display:none;">
+            <div class="field">
+              <label>Posisi X</label>
+              <div class="stepper">
+                <button data-hold="qrX:-4">−</button>
+                <div class="step-val" id="valQrX">40</div>
+                <button data-hold="qrX:4">+</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Posisi Y</label>
+              <div class="stepper">
+                <button data-hold="qrY:-4">−</button>
+                <div class="step-val" id="valQrY">40</div>
+                <button data-hold="qrY:4">+</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Ukuran</label>
+              <div class="stepper">
+                <button data-hold="qrSize:-4">−</button>
+                <div class="step-val" id="valQrSize">90</div>
+                <button data-hold="qrSize:4">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title">Cetak & Download Barcode Kolektif</div>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <button class="primary" onclick="printAllBarcodes()">🖨️ Cetak Semua Barcode</button>
+            <button class="success" onclick="downloadAllBarcodesPDF()">📄 PDF Kolektif</button>
+          </div>
+
+          <div class="section-title">Daftar Barcode Per Peserta</div>
+          <div class="barcode-grid" id="barcodeListGrid"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- OFFSCREEN EXPORT & PRINT CONTAINERS -->
+  <div id="exportStage"></div>
+  <div id="printArea"></div>
+
+  <script>
+    /* =========================================================================
+       KONFIGURASI URL DEPLOYMENT GOOGLE APPS SCRIPT (TANAM LANGSUNG DI SKRIP)
+       Ganti URL di bawah ini dengan URL Web App hasil Deploy Apps Script Anda!
+       ========================================================================= */
+    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycby9iXpCw2rBzbQESnbIUxPw7E_KtVEf_vlW3YkmN_0hlTaA_FRbUojIComEuZqscsF7/exec";
+
+    const SYNC_INTERVAL_MS = 4000; // Sinkron otomatis setiap 4 detik (tanpa localStorage)
+    const MM_TO_PX = 3.7795275591; // 96 DPI standar presisi cetak
+
+    const FONT_LIST = [
+      { name: 'Playfair Display', sample: 'Piagam Penghargaan' },
+      { name: 'Cinzel', sample: 'PIAGAM UJIAN NASIONAL' },
+      { name: 'Great Vibes', sample: 'Ahmad Fauzan' },
+      { name: 'Alex Brush', sample: 'Sertifikat Kelulusan' },
+      { name: 'Dancing Script', sample: 'Prestasi Terbaik' },
+      { name: 'Pacifico', sample: 'Juara Umum' },
+      { name: 'Cormorant Garamond', sample: 'Diberikan Kepada' },
+      { name: 'Libre Baskerville', sample: 'Nilai Sangat Baik' },
+      { name: 'Merriweather', sample: 'Kepala Sekolah' },
+      { name: 'Lora', sample: 'Tahun Ajaran 2026' },
+      { name: 'Montserrat', sample: 'UJIAN AKHIR SEMESTER' },
+      { name: 'Poppins', sample: 'Peserta Terbaik' },
+      { name: 'Roboto', sample: 'Nomor Piagam 001' },
+      { name: 'Open Sans', sample: 'Dinyatakan Lulus' },
+      { name: 'Oswald', sample: 'SERTIFIKAT RESMI' },
+      { name: 'Courier Prime', sample: 'ID: UJIAN-001' }
+    ];
+
+    /* =========================================================================
+       STATE APLIKASI (100% ONLINE IN-MEMORY, TANPA PENYIMPANAN LOKAL)
+       ========================================================================= */
+    const state = {
+      variables: ['nomor_piagam', 'nama', 'nis', 'kelas', 'mata_ujian', 'nilai', 'predikat', 'tanggal'],
+      rows: [
+        { id: 'UJIAN-001', nomor_piagam: '001/PGM/2026', nama: 'Ahmad Fauzan', nis: '2026001', kelas: 'XII IPA 1', mata_ujian: 'Ujian Akhir Semester', nilai: '96', predikat: 'Sangat Baik', tanggal: '19 Desember 2026' }
+      ],
+      currentRowIdx: 0,
+      config: createDefaultConfig(),
+      drafts: [],
+      formats: [],
+      mediaMeta: [],
+      mediaBlobs: {}, // Cache RAM sesi aktif saja (bukan localStorage)
+      qrCache: {},    // Cache DataURL QR per ID
+      selected: null, // { type: 'text'|'image', id: '...' }
+      isOnlineCertMode: false,
+      onlineCertPeserta: null
+    };
+
+    const syncFlags = {
+      isConfigured: !GAS_WEBAPP_URL.includes('GANTI_DENGAN_ID_DEPLOYMENT_ANDA'),
+      isPulling: false,
+      isPushing: false,
+      dirtyConfig: false,
+      dirtyPeserta: false,
+      pushConfigTimer: null,
+      pushPesertaTimer: null,
+      lastPesertaSig: '',
+      lastConfigSig: ''
+    };
+
+    function createDefaultConfig() {
+      return {
+        page: {
+          orientation: 'landscape',
+          paperSize: 'A4',
+          customW: 210,
+          customH: 297,
+          marginTop: 15,
+          marginBottom: 15,
+          marginLeft: 15,
+          marginRight: 15
+        },
+        blangkoId: '',
+        texts: [
+          {
+            id: 'txt-title',
+            text: 'PIAGAM PENGHARGAAN',
+            x: 160, y: 95, w: 800, h: 65,
+            fontSize: 44, lineHeight: 1.2, rotation: 0,
+            font: 'Cinzel', align: 'center', color: '#1e3a8a',
+            bold: true, italic: false, casing: 'upper'
+          },
+          {
+            id: 'txt-no',
+            text: 'Nomor: {{nomor_piagam}}',
+            x: 260, y: 160, w: 600, h: 35,
+            fontSize: 18, lineHeight: 1.2, rotation: 0,
+            font: 'Montserrat', align: 'center', color: '#475569',
+            bold: false, italic: false, casing: 'none'
+          },
+          {
+            id: 'txt-sub',
+            text: 'Diberikan kepada:',
+            x: 260, y: 220, w: 600, h: 36,
+            fontSize: 20, lineHeight: 1.3, rotation: 0,
+            font: 'Lora', align: 'center', color: '#334155',
+            bold: false, italic: true, casing: 'none'
+          },
+          {
+            id: 'txt-nama',
+            text: '{{nama}}',
+            x: 160, y: 270, w: 800, h: 85,
+            fontSize: 58, lineHeight: 1.15, rotation: 0,
+            font: 'Great Vibes', align: 'center', color: '#0f172a',
+            bold: false, italic: false, casing: 'title'
+          },
+          {
+            id: 'txt-desc',
+            text: 'NIS: {{nis}}  •  Kelas: {{kelas}}\nTelah menyelesaikan {{mata_ujian}} dengan nilai {{nilai}} ({{predikat}})',
+            x: 140, y: 380, w: 840, h: 90,
+            fontSize: 21, lineHeight: 1.5, rotation: 0,
+            font: 'Lora', align: 'center', color: '#1e293b',
+            bold: false, italic: false, casing: 'none'
+          },
+          {
+            id: 'txt-tgl',
+            text: '{{tanggal}}',
+            x: 680, y: 540, w: 320, h: 38,
+            fontSize: 18, lineHeight: 1.3, rotation: 0,
+            font: 'Montserrat', align: 'center', color: '#334155',
+            bold: false, italic: false, casing: 'none'
+          }
+        ],
+        images: [],
+        barcode: {
+          baseUrl: '',
+          showOnCert: true,
+          x: 75,
+          y: 615,
+          size: 95
+        }
+      };
+    }
+
+    function getPaperMm() {
+      const p = state.config.page;
+      let w = 210, h = 297;
+      if (p.paperSize === 'F4') { w = 215; h = 330; }
+      else if (p.paperSize === 'CUSTOM') { w = Number(p.customW) || 210; h = Number(p.customH) || 297; }
+      if (p.orientation === 'landscape') {
+        return { w: Math.max(w, h), h: Math.min(w, h) };
+      }
+      return { w: Math.min(w, h), h: Math.max(w, h) };
+    }
+
+    function getCanvasPx() {
+      const mm = getPaperMm();
+      return { w: Math.round(mm.w * MM_TO_PX), h: Math.round(mm.h * MM_TO_PX), mmW: mm.w, mmH: mm.h };
+    }
+
+    /* =========================================================================
+       INISIALISASI & ROUTING MODE ONLINE SERTIFIKAT (?cert=ID)
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', async () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const certId = urlParams.get('cert') || (window.location.hash.startsWith('#cert=') ? decodeURIComponent(window.location.hash.slice(6)) : '');
+
+      if (!syncFlags.isConfigured) {
+        document.getElementById('setupWarning').style.display = 'block';
+        setSyncStatus('error', 'URL GAS Belum Diisi');
+      }
+
+      if (certId) {
+        state.isOnlineCertMode = true;
+        document.getElementById('editorWorkspace').style.display = 'none';
+        document.getElementById('onlineCertView').style.display = 'block';
+        await loadOnlineCertificate(certId);
+        return;
+      }
+
+      // Mode Editor Utama
+      state.config.barcode.baseUrl = window.location.href.split('?')[0].split('#')[0];
+      buildFontPicker();
+      setupPushButtons();
+      setupResizeObservers();
+      renderAllUI();
+
+      if (syncFlags.isConfigured) {
+        await pullFromSheets(true);
+        setInterval(() => pullFromSheets(false), SYNC_INTERVAL_MS);
+      }
+    });
+
+    /* =========================================================================
+       SINKRONISASI OTOMATIS 2 ARAH KE GOOGLE SPREADSHEETS (SETIAP 4 DETIK)
+       ========================================================================= */
+    function setSyncStatus(mode, text) {
+      const dot = document.getElementById('syncDot');
+      const lbl = document.getElementById('syncText');
+      if (!dot || !lbl) return;
+      dot.className = 'sync-dot' + (mode === 'syncing' ? ' syncing' : mode === 'error' ? ' error' : '');
+      lbl.textContent = text;
+    }
+
+    async function gasPost(payload) {
+      if (!syncFlags.isConfigured) return { ok: false, localOnly: true };
+      const res = await fetch(GAS_WEBAPP_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    async function pullFromSheets(isInitial) {
+      if (!syncFlags.isConfigured || syncFlags.isPulling || syncFlags.isPushing) return;
+      syncFlags.isPulling = true;
+      if (isInitial) setSyncStatus('syncing', 'Memuat data Sheets...');
+
+      try {
+        const haveIds = Object.keys(state.mediaBlobs).join(',');
+        const url = `${GAS_WEBAPP_URL}?action=pull&haveMedia=${encodeURIComponent(haveIds)}&_t=${Date.now()}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Gagal menarik data');
+
+        // Merge Media Blobs baru ke RAM
+        if (data.mediaBlobs) {
+          Object.keys(data.mediaBlobs).forEach(id => {
+            state.mediaBlobs[id] = data.mediaBlobs[id];
+          });
+        }
+        // Bersihkan blob RAM jika sudah dihapus di Sheets
+        const activeMediaIds = new Set((data.mediaMeta || []).map(m => m.id));
+        Object.keys(state.mediaBlobs).forEach(id => {
+          if (!activeMediaIds.has(id)) delete state.mediaBlobs[id];
+        });
+        state.mediaMeta = data.mediaMeta || [];
+
+        let needRenderPreview = false;
+
+        // Update Peserta jika user tidak sedang mengetik di tabel & tidak dirty
+        const isEditingTable = document.activeElement && document.activeElement.closest('#pesertaTableContainer');
+        if (!syncFlags.dirtyPeserta && !isEditingTable) {
+          const newPesertaSig = JSON.stringify({ v: data.variables, r: data.rows });
+          if (newPesertaSig !== syncFlags.lastPesertaSig) {
+            state.variables = data.variables && data.variables.length ? data.variables : state.variables;
+            state.rows = Array.isArray(data.rows) && data.rows.length ? data.rows : [];
+            if (state.currentRowIdx >= state.rows.length) state.currentRowIdx = Math.max(0, state.rows.length - 1);
+            syncFlags.lastPesertaSig = newPesertaSig;
+            renderPesertaTable();
+            renderVariableManager();
+            renderBarcodeTab();
+            needRenderPreview = true;
+          }
+        }
+
+        // Update Config jika tidak dirty
+        const isEditingText = document.activeElement && document.activeElement.closest('#textEditorBox');
+        if (!syncFlags.dirtyConfig && !isEditingText) {
+          if (data.config && data.config.page) {
+            const newCfgSig = JSON.stringify(data.config);
+            if (newCfgSig !== syncFlags.lastConfigSig) {
+              const fallbackBase = state.config.barcode.baseUrl;
+              state.config = data.config;
+              if (!state.config.barcode) state.config.barcode = { baseUrl: fallbackBase, showOnCert: true, x: 75, y: 615, size: 95 };
+              if (!state.config.barcode.baseUrl) state.config.barcode.baseUrl = fallbackBase;
+              syncFlags.lastConfigSig = newCfgSig;
+              syncControlsFromConfig();
+              needRenderPreview = true;
+            }
+          } else if (isInitial) {
+            // Inisialisasi config default ke Sheets pertama kali
+            schedulePushConfig(true);
+          }
+        }
+
+        state.drafts = data.drafts || [];
+        state.formats = data.formats || [];
+        renderDraftsList();
+        renderFormatsList();
+        renderMediaLibraries();
+
+        if (needRenderPreview || isInitial) {
+          renderPreview();
+          renderTextLayersList();
+          renderImageLayersList();
+          renderBarcodeTab();
+        }
+
+        const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        setSyncStatus('online', `Online • Sinkron ${nowStr}`);
+      } catch (err) {
+        console.error('Pull error:', err);
+        setSyncStatus('error', 'Koneksi terganggu, mencoba ulang...');
+      } finally {
+        syncFlags.isPulling = false;
+      }
+    }
+
+    function schedulePushConfig(immediate = false) {
+      syncFlags.dirtyConfig = true;
+      syncFlags.lastConfigSig = JSON.stringify(state.config);
+      if (syncFlags.pushConfigTimer) clearTimeout(syncFlags.pushConfigTimer);
+      if (!syncFlags.isConfigured) { syncFlags.dirtyConfig = false; return; }
+
+      setSyncStatus('syncing', 'Menyimpan desain...');
+      syncFlags.pushConfigTimer = setTimeout(async () => {
+        syncFlags.isPushing = true;
+        try {
+          await gasPost({ action: 'saveConfig', config: state.config });
+          syncFlags.dirtyConfig = false;
+          setSyncStatus('online', 'Desain tersinkron');
+        } catch (e) {
+          setSyncStatus('error', 'Gagal simpan desain');
+        } finally {
+          syncFlags.isPushing = false;
+        }
+      }, immediate ? 50 : 650);
+    }
+
+    function schedulePushPeserta() {
+      syncFlags.dirtyPeserta = true;
+      syncFlags.lastPesertaSig = JSON.stringify({ v: state.variables, r: state.rows });
+      if (syncFlags.pushPesertaTimer) clearTimeout(syncFlags.pushPesertaTimer);
+      if (!syncFlags.isConfigured) { syncFlags.dirtyPeserta = false; return; }
+
+      setSyncStatus('syncing', 'Menyimpan data tabel...');
+      syncFlags.pushPesertaTimer = setTimeout(async () => {
+        syncFlags.isPushing = true;
+        try {
+          await gasPost({ action: 'savePeserta', variables: state.variables, rows: state.rows });
+          syncFlags.dirtyPeserta = false;
+          setSyncStatus('online', 'Data tabel tersinkron');
+        } catch (e) {
+          setSyncStatus('error', 'Gagal simpan tabel');
+        } finally {
+          syncFlags.isPushing = false;
+        }
+      }, 650);
+    }
+
+    /* =========================================================================
+       TABS & RENDER ALL
+       ========================================================================= */
+    function switchTab(name, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + name).classList.add('active');
+      if (name === 'barcode') renderBarcodeTab();
+    }
+
+    function renderAllUI() {
+      syncControlsFromConfig();
+      renderPesertaTable();
+      renderVariableManager();
+      renderTextLayersList();
+      renderImageLayersList();
+      renderMediaLibraries();
+      renderDraftsList();
+      renderFormatsList();
+      renderPreview();
+      renderBarcodeTab();
+    }
+
+    function syncControlsFromConfig() {
+      const p = state.config.page;
+      document.getElementById('pageOrientation').value = p.orientation;
+      document.getElementById('paperSize').value = p.paperSize;
+      document.getElementById('customW').value = p.customW;
+      document.getElementById('customH').value = p.customH;
+      document.getElementById('customPaperBox').style.display = p.paperSize === 'CUSTOM' ? 'grid' : 'none';
+
+      document.getElementById('valMarginTop').textContent = p.marginTop + ' mm';
+      document.getElementById('valMarginBottom').textContent = p.marginBottom + ' mm';
+      document.getElementById('valMarginLeft').textContent = p.marginLeft + ' mm';
+      document.getElementById('valMarginRight').textContent = p.marginRight + ' mm';
+
+      const b = state.config.barcode || { baseUrl: '', showOnCert: false, x: 75, y: 615, size: 95 };
+      document.getElementById('baseOnlineUrl').value = b.baseUrl || window.location.href.split('?')[0].split('#')[0];
+      document.getElementById('chkShowQrOnCert').checked = !!b.showOnCert;
+      document.getElementById('qrCertControls').style.display = b.showOnCert ? 'grid' : 'none';
+      document.getElementById('valQrX').textContent = b.x;
+      document.getElementById('valQrY').textContent = b.y;
+      document.getElementById('valQrSize').textContent = b.size;
+    }
+
+    /* =========================================================================
+       MESIN RENDER PIAGAM (DIGUNAKAN UNTUK PREVIEW, CETAK, EKSPOR, ONLINE)
+       ========================================================================= */
+    function resolveText(template, row, casing) {
+      let out = String(template || '');
+      if (row) {
+        out = out.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_, key) => {
+          return row[key] !== undefined ? row[key] : '';
+        });
+      }
+      if (casing === 'upper') return out.toUpperCase();
+      if (casing === 'lower') return out.toLowerCase();
+      if (casing === 'title') {
+        return out.replace(/\w\S*/g, w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+      }
+      return out;
+    }
+
+    function getQrDataUrl(certId) {
+      const base = (state.config.barcode && state.config.barcode.baseUrl)
+        ? state.config.barcode.baseUrl.trim()
+        : window.location.href.split('?')[0].split('#')[0];
+      const fullUrl = `${base}${base.includes('?') ? '&' : '?'}cert=${encodeURIComponent(certId)}`;
+      const cacheKey = fullUrl;
+      if (state.qrCache[cacheKey]) return { url: fullUrl, dataUrl: state.qrCache[cacheKey] };
+
+      const tmp = document.createElement('div');
+      tmp.style.display = 'none';
+      document.body.appendChild(tmp);
+      new QRCode(tmp, {
+        text: fullUrl,
+        width: 240,
+        height: 240,
+        colorDark: '#000000',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+      const cv = tmp.querySelector('canvas');
+      const dataUrl = cv ? cv.toDataURL('image/png') : '';
+      document.body.removeChild(tmp);
+      if (dataUrl) state.qrCache[cacheKey] = dataUrl;
+      return { url: fullUrl, dataUrl };
+    }
+
+    function buildCertificateElement(row, options = {}) {
+      const interactive = !!options.interactive;
+      const showGuides = !!options.showGuides;
+      const size = getCanvasPx();
+      const p = state.config.page;
+
+      const root = document.createElement('div');
+      root.className = 'cert-canvas';
+      root.style.width = size.w + 'px';
+      root.style.height = size.h + 'px';
+
+      // 1. Blangko
+      if (state.config.blangkoId && state.mediaBlobs[state.config.blangkoId]) {
+        const bg = document.createElement('img');
+        bg.className = 'cert-blangko';
+        bg.src = state.mediaBlobs[state.config.blangkoId];
+        root.appendChild(bg);
+      }
+
+      // 2. Garis bantu margin (hanya saat preview edit)
+      if (showGuides) {
+        const guide = document.createElement('div');
+        guide.className = 'cert-margin-guide';
+        guide.style.top = (p.marginTop * MM_TO_PX) + 'px';
+        guide.style.bottom = (p.marginBottom * MM_TO_PX) + 'px';
+        guide.style.left = (p.marginLeft * MM_TO_PX) + 'px';
+        guide.style.right = (p.marginRight * MM_TO_PX) + 'px';
+        root.appendChild(guide);
+      }
+
+      // 3. Layer Gambar (Biasa, Stempel/TTD, Logo)
+      (state.config.images || []).forEach(imgLayer => {
+        const src = state.mediaBlobs[imgLayer.mediaId];
+        if (!src) return;
+        const el = document.createElement('div');
+        el.className = 'cert-layer cert-img-layer';
+        if (interactive && state.selected && state.selected.type === 'image' && state.selected.id === imgLayer.id) {
+          el.classList.add('selected');
+        }
+        el.style.left = imgLayer.x + 'px';
+        el.style.top = imgLayer.y + 'px';
+        el.style.width = imgLayer.w + 'px';
+        el.style.height = 'auto';
+        el.style.transform = `rotate(${imgLayer.rotation || 0}deg)`;
+
+        const img = document.createElement('img');
+        img.src = src;
+        el.appendChild(img);
+
+        if (interactive) attachDragHandler(el, 'image', imgLayer);
+        root.appendChild(el);
+      });
+
+      // 4. Layer Teks
+      (state.config.texts || []).forEach(tLayer => {
+        const el = document.createElement('div');
+        el.className = 'cert-layer';
+        if (interactive && state.selected && state.selected.type === 'text' && state.selected.id === tLayer.id) {
+          el.classList.add('selected');
+        }
+        el.style.left = tLayer.x + 'px';
+        el.style.top = tLayer.y + 'px';
+        el.style.width = tLayer.w + 'px';
+        el.style.minHeight = tLayer.h + 'px';
+        el.style.transform = `rotate(${tLayer.rotation || 0}deg)`;
+
+        const inner = document.createElement('div');
+        inner.className = 'cert-text-inner';
+        inner.style.fontFamily = `'${tLayer.font}', serif`;
+        inner.style.fontSize = tLayer.fontSize + 'px';
+        inner.style.lineHeight = tLayer.lineHeight;
+        inner.style.textAlign = tLayer.align || 'center';
+        inner.style.color = tLayer.color || '#0f172a';
+        inner.style.fontWeight = tLayer.bold ? '700' : '400';
+        inner.style.fontStyle = tLayer.italic ? 'italic' : 'normal';
+        inner.textContent = resolveText(tLayer.text, row, tLayer.casing);
+
+        el.appendChild(inner);
+        if (interactive) attachDragHandler(el, 'text', tLayer);
+        root.appendChild(el);
+      });
+
+      // 5. QR / Barcode di Piagam (opsional aktif)
+      if (state.config.barcode && state.config.barcode.showOnCert && row && row.id) {
+        const qrInfo = getQrDataUrl(row.id);
+        if (qrInfo.dataUrl) {
+          const qrBox = document.createElement('div');
+          qrBox.style.position = 'absolute';
+          qrBox.style.left = state.config.barcode.x + 'px';
+          qrBox.style.top = state.config.barcode.y + 'px';
+          qrBox.style.width = state.config.barcode.size + 'px';
+          qrBox.style.padding = '4px';
+          qrBox.style.background = '#ffffff';
+          qrBox.style.border = '1px solid #e2e8f0';
+          qrBox.style.borderRadius = '4px';
+          qrBox.style.zIndex = '15';
+          qrBox.style.textAlign = 'center';
+
+          const qImg = document.createElement('img');
+          qImg.src = qrInfo.dataUrl;
+          qImg.style.width = '100%';
+          qImg.style.display = 'block';
+          qrBox.appendChild(qImg);
+
+          const qLbl = document.createElement('div');
+          qLbl.style.fontSize = '8px';
+          qLbl.style.fontFamily = 'monospace';
+          qLbl.style.color = '#334155';
+          qLbl.style.marginTop = '2px';
+          qLbl.textContent = row.id;
+          qrBox.appendChild(qLbl);
+
+          root.appendChild(qrBox);
+        }
+      }
+
+      if (interactive) {
+        root.addEventListener('pointerdown', (e) => {
+          if (e.target === root) finishEditSelection();
+        });
+      }
+
+      return root;
+    }
+
+    function renderPreview() {
+      const wrap = document.getElementById('previewStageWrap');
+      const scaler = document.getElementById('previewStageScaler');
+      if (!wrap || !scaler) return;
+
+      const size = getCanvasPx();
+      const row = state.rows[state.currentRowIdx] || { id: 'SAMPLE' };
+      const showGuides = document.getElementById('toggleMarginGuide').checked;
+
+      scaler.innerHTML = '';
+      scaler.appendChild(buildCertificateElement(row, { interactive: true, showGuides }));
+
+      scaleStageToContainer(wrap, scaler, size);
+
+      // Update info & pagination
+      document.getElementById('paperInfoLabel').textContent =
+        `${state.config.page.paperSize} ${state.config.page.orientation === 'landscape' ? 'Landscape' : 'Portrait'} (${size.mmW} × ${size.mmH} mm)`;
+      document.getElementById('rowCounter').textContent =
+        state.rows.length ? `${state.currentRowIdx + 1} / ${state.rows.length}` : '0 / 0';
+
+      const sel = document.getElementById('rowQuickSelect');
+      sel.innerHTML = state.rows.map((r, i) =>
+        `<option value="${i}" ${i === state.currentRowIdx ? 'selected' : ''}>${i + 1}. ${escapeHtml(r.nama || r.id)}</option>`
+      ).join('');
+    }
+
+    function scaleStageToContainer(wrap, scaler, size) {
+      const availW = Math.max(240, wrap.clientWidth - 24);
+      const scale = Math.min(1, availW / size.w);
+      scaler.style.width = size.w + 'px';
+      scaler.style.height = size.h + 'px';
+      scaler.style.transform = `scale(${scale})`;
+      // Sesuaikan tinggi wrapper agar pas tanpa ruang kosong berlebih
+      scaler.style.marginRight = `${-(size.w * (1 - scale))}px`;
+      scaler.style.marginBottom = `${-(size.h * (1 - scale))}px`;
+    }
+
+    function setupResizeObservers() {
+      const ro = new ResizeObserver(() => {
+        if (state.isOnlineCertMode) {
+          const w = document.getElementById('onlineStageWrap');
+          const s = document.getElementById('onlineStageScaler');
+          if (w && s && s.firstChild) scaleStageToContainer(w, s, getCanvasPx());
+        } else {
+          renderPreview();
+        }
+      });
+      ro.observe(document.getElementById('previewStageWrap'));
+      ro.observe(document.getElementById('onlineStageWrap'));
+    }
+
+    /* DRAG LANGSUNG DI CANVAS (SELAIN PUSH BUTTON) */
+    function attachDragHandler(el, type, layerObj) {
+      el.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        selectLayer(type, layerObj.id);
+        const wrap = document.getElementById('previewStageWrap');
+        const size = getCanvasPx();
+        const scale = Math.min(1, Math.max(240, wrap.clientWidth - 24) / size.w);
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const origX = layerObj.x;
+        const origY = layerObj.y;
+
+        const onMove = (ev) => {
+          layerObj.x = Math.round(origX + (ev.clientX - startX) / scale);
+          layerObj.y = Math.round(origY + (ev.clientY - startY) / scale);
+          el.style.left = layerObj.x + 'px';
+          el.style.top = layerObj.y + 'px';
+          updateSelectedEditorUI();
+        };
+        const onUp = () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          schedulePushConfig();
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      });
+    }
+
+    /* =========================================================================
+       NAVIGASI PREVIEW & TABEL DATA PESERTA
+       ========================================================================= */
+    function prevRow() {
+      if (!state.rows.length) return;
+      state.currentRowIdx = (state.currentRowIdx - 1 + state.rows.length) % state.rows.length;
+      renderPreview();
+      highlightActiveTableRow();
+    }
+    function nextRow() {
+      if (!state.rows.length) return;
+      state.currentRowIdx = (state.currentRowIdx + 1) % state.rows.length;
+      renderPreview();
+      highlightActiveTableRow();
+    }
+    function selectRowIndex(idx) {
+      state.currentRowIdx = Math.max(0, Math.min(idx, state.rows.length - 1));
+      renderPreview();
+      highlightActiveTableRow();
+    }
+
+    function renderPesertaTable() {
+      const tbl = document.getElementById('pesertaTable');
+      const vars = state.variables;
+      let html = '<thead><tr><th>#</th><th>ID Barcode</th>';
+      vars.forEach(v => { html += `<th>${escapeHtml(v)}</th>`; });
+      html += '<th>Aksi</th></tr></thead><tbody>';
+
+      state.rows.forEach((row, rIdx) => {
+        html += `<tr class="${rIdx === state.currentRowIdx ? 'active-row' : ''}" data-ridx="${rIdx}">`;
+        html += `<td><button class="sm" onclick="selectRowIndex(${rIdx})">${rIdx + 1}</button></td>`;
+        html += `<td style="font-family:monospace;font-size:11px;color:#475569;">${escapeHtml(row.id)}</td>`;
+        vars.forEach(v => {
+          html += `<td><input type="text" value="${escapeAttr(row[v] || '')}" onfocus="selectRowIndex(${rIdx})" oninput="editTableCell(${rIdx}, '${escapeAttr(v)}', this.value)" /></td>`;
+        });
+        html += `<td><button class="sm danger" onclick="deletePesertaRow(${rIdx})">Hapus</button></td>`;
+        html += '</tr>';
+      });
+
+      html += '</tbody>';
+      tbl.innerHTML = html;
+    }
+
+    function highlightActiveTableRow() {
+      document.querySelectorAll('#pesertaTable tbody tr').forEach(tr => {
+        tr.classList.toggle('active-row', Number(tr.dataset.ridx) === state.currentRowIdx);
+      });
+    }
+
+    function editTableCell(rIdx, varName, val) {
+      if (!state.rows[rIdx]) return;
+      state.rows[rIdx][varName] = val;
+      if (rIdx === state.currentRowIdx) renderPreview();
+      schedulePushPeserta();
+    }
+
+    function addPesertaRow() {
+      const newId = 'UJIAN-' + Math.random().toString(36).substring(2, 7).toUpperCase();
+      const row = { id: newId };
+      state.variables.forEach(v => { row[v] = ''; });
+      row.nama = 'Peserta Baru';
+      state.rows.push(row);
+      state.currentRowIdx = state.rows.length - 1;
+      renderPesertaTable();
+      renderPreview();
+      renderBarcodeTab();
+      schedulePushPeserta();
+    }
+
+    function deletePesertaRow(rIdx) {
+      if (state.rows.length <= 1) return alert('Minimal harus ada 1 baris data peserta.');
+      state.rows.splice(rIdx, 1);
+      if (state.currentRowIdx >= state.rows.length) state.currentRowIdx = state.rows.length - 1;
+      renderPesertaTable();
+      renderPreview();
+      renderBarcodeTab();
+      schedulePushPeserta();
+    }
+
+    /* =========================================================================
+       MODUL 1: SIMPAN & TAMPILKAN FORMAT TERSIMPAN
+       ========================================================================= */
+    async function saveCurrentFormat() {
+      const name = document.getElementById('formatNameInput').value.trim();
+      if (!name) return alert('Masukkan nama format terlebih dahulu.');
+      const item = {
+        id: 'FMT-' + Date.now(),
+        name,
+        updatedAt: new Date().toISOString(),
+        data: JSON.parse(JSON.stringify(state.config))
+      };
+      state.formats.unshift(item);
+      document.getElementById('formatNameInput').value = '';
+      renderFormatsList();
+
+      if (syncFlags.isConfigured) {
+        setSyncStatus('syncing', 'Menyimpan format...');
+        await gasPost({ action: 'saveFormat', item });
+        setSyncStatus('online', 'Format tersimpan');
+      }
+    }
+
+    function applyFormat(id) {
+      const fmt = state.formats.find(f => f.id === id);
+      if (!fmt || !fmt.data) return;
+      const baseUrl = state.config.barcode ? state.config.barcode.baseUrl : '';
+      state.config = JSON.parse(JSON.stringify(fmt.data));
+      if (!state.config.barcode) state.config.barcode = { baseUrl, showOnCert: true, x: 75, y: 615, size: 95 };
+      if (!state.config.barcode.baseUrl) state.config.barcode.baseUrl = baseUrl;
+      state.selected = null;
+      syncControlsFromConfig();
+      renderTextLayersList();
+      renderImageLayersList();
+      renderPreview();
+      schedulePushConfig();
+    }
+
+    async function deleteFormat(id) {
+      if (!confirm('Hapus format tersimpan ini?')) return;
+      state.formats = state.formats.filter(f => f.id !== id);
+      renderFormatsList();
+      if (syncFlags.isConfigured) {
+        await gasPost({ action: 'deleteFormat', id });
+      }
+    }
+
+    function renderFormatsList() {
+      const box = document.getElementById('savedFormatsList');
+      if (!state.formats.length) {
+        box.innerHTML = '<div style="color:#64748b;font-size:11.5px;">Belum ada format tersimpan.</div>';
+        return;
+      }
+      box.innerHTML = state.formats.map(f => `
+        <div class="list-row">
+          <div class="meta">
+            <strong>${escapeHtml(f.name)}</strong>
+            <small>${f.data && f.data.page ? `${f.data.page.paperSize} ${f.data.page.orientation}` : ''}</small>
+          </div>
+          <div class="btn-group">
+            <button class="sm primary" onclick="applyFormat('${f.id}')">Pakai</button>
+            <button class="sm danger" onclick="deleteFormat('${f.id}')">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* =========================================================================
+       MODUL 2: BLANGKO & PENGATURAN KERTAS
+       ========================================================================= */
+    function updatePageConfig() {
+      const p = state.config.page;
+      p.orientation = document.getElementById('pageOrientation').value;
+      p.paperSize = document.getElementById('paperSize').value;
+      p.customW = Number(document.getElementById('customW').value) || 210;
+      p.customH = Number(document.getElementById('customH').value) || 297;
+      document.getElementById('customPaperBox').style.display = p.paperSize === 'CUSTOM' ? 'grid' : 'none';
+      renderPreview();
+      schedulePushConfig();
+    }
+
+    function clearBlangko() {
+      state.config.blangkoId = '';
+      renderPreview();
+      schedulePushConfig();
+    }
+
+    /* =========================================================================
+       MODUL 3: INPUT TEXT, VARIABEL, FONT PICKER & DRAFT
+       ========================================================================= */
+    function renderVariableManager() {
+      const list = document.getElementById('variableManagerList');
+      list.innerHTML = state.variables.map(v => `
+        <div class="list-row" style="padding:4px 8px;">
+          <div class="meta"><strong>{{${escapeHtml(v)}}}</strong></div>
+          <div class="btn-group">
+            <button class="sm" onclick="renameVariable('${escapeAttr(v)}')">Edit</button>
+            <button class="sm danger" onclick="deleteVariable('${escapeAttr(v)}')">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+
+      const chips = document.getElementById('varInsertChips');
+      chips.innerHTML = state.variables.map(v =>
+        `<span class="chip" onclick="insertVarToText('${escapeAttr(v)}')">+ {{${escapeHtml(v)}}}</span>`
+      ).join('');
+    }
+
+    function addVariable() {
+      const raw = document.getElementById('newVarName').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '_');
+      if (!raw || raw === 'id') return alert('Nama variabel tidak valid.');
+      if (state.variables.includes(raw)) return alert('Variabel sudah ada.');
+      state.variables.push(raw);
+      state.rows.forEach(r => { if (r[raw] === undefined) r[raw] = ''; });
+      document.getElementById('newVarName').value = '';
+      renderVariableManager();
+      renderPesertaTable();
+      schedulePushPeserta();
+    }
+
+    function renameVariable(oldName) {
+      const baru = prompt(`Ubah nama variabel "${oldName}" menjadi:`, oldName);
+      if (!baru) return;
+      const clean = baru.trim().toLowerCase().replace(/[^a-z0-9_]/g, '_');
+      if (!clean || clean === 'id' || clean === oldName) return;
+      if (state.variables.includes(clean)) return alert('Nama variabel sudah digunakan.');
+
+      const idx = state.variables.indexOf(oldName);
+      state.variables[idx] = clean;
+      state.rows.forEach(r => {
+        r[clean] = r[oldName] || '';
+        delete r[oldName];
+      });
+      // Perbarui placeholder di teks piagam
+      const re = new RegExp(`\\{\\{\\s*${oldName}\\s*\\}\\}`, 'g');
+      state.config.texts.forEach(t => { t.text = t.text.replace(re, `{{${clean}}}`); });
+
+      renderVariableManager();
+      renderPesertaTable();
+      renderPreview();
+      schedulePushPeserta();
+      schedulePushConfig();
+    }
+
+    function deleteVariable(name) {
+      if (state.variables.length <= 1) return alert('Minimal harus tersisa 1 variabel.');
+      if (!confirm(`Hapus variabel {{${name}}} beserta kolom datanya?`)) return;
+      state.variables = state.variables.filter(v => v !== name);
+      state.rows.forEach(r => delete r[name]);
+      renderVariableManager();
+      renderPesertaTable();
+      renderPreview();
+      schedulePushPeserta();
+    }
+
+    function insertVarToText(v) {
+      const ta = document.getElementById('txtContent');
+      const pos = ta.selectionStart || ta.value.length;
+      const token = `{{${v}}}`;
+      ta.value = ta.value.slice(0, pos) + token + ta.value.slice(pos);
+      updateSelectedTextField('text', ta.value);
+      ta.focus();
+    }
+
+    function addTextLayer() {
+      const size = getCanvasPx();
+      const t = {
+        id: 'txt-' + Date.now(),
+        text: 'Tulisan Baru',
+        x: Math.round((size.w - 420) / 2),
+        y: Math.round(size.h / 2 - 30),
+        w: 420,
+        h: 45,
+        fontSize: 28,
+        lineHeight: 1.3,
+        rotation: 0,
+        font: 'Lora',
+        align: 'center',
+        color: '#0f172a',
+        bold: false,
+        italic: false,
+        casing: 'none'
+      };
+      state.config.texts.push(t);
+      selectLayer('text', t.id);
+      renderTextLayersList();
+      renderPreview();
+      schedulePushConfig();
+    }
+
+    function deleteTextLayer(id) {
+      state.config.texts = state.config.texts.filter(t => t.id !== id);
+      if (state.selected && state.selected.id === id) state.selected = null;
+      renderTextLayersList();
+      updateSelectedEditorUI();
+      renderPreview();
+      schedulePushConfig();
+    }
+
+    function renderTextLayersList() {
+      const box = document.getElementById('textLayersList');
+      if (!state.config.texts.length) {
+        box.innerHTML = '<div style="color:#64748b;font-size:11.5px;">Belum ada tulisan. Klik + Tambah Tulisan.</div>';
+        return;
+      }
+      box.innerHTML = state.config.texts.map(t => {
+        const active = state.selected && state.selected.type === 'text' && state.selected.id === t.id;
+        return `
+          <div class="list-row ${active ? 'active' : ''}" onclick="selectLayer('text','${t.id}')" style="cursor:pointer;">
+            <div class="meta">
+              <strong>${escapeHtml(t.text.replace(/\n/g, ' '))}</strong>
+              <small>${t.font} • ${t.fontSize}px</small>
+            </div>
+            <button class="sm danger" onclick="event.stopPropagation();deleteTextLayer('${t.id}')">Hapus</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectLayer(type, id) {
+      state.selected = { type, id };
+      renderTextLayersList();
+      renderImageLayersList();
+      updateSelectedEditorUI();
+      renderPreview();
+    }
+
+    function finishEditSelection() {
+      state.selected = null;
+      document.getElementById('textEditorBox').style.display = 'none';
+      document.getElementById('imageEditorBox').style.display = 'none';
+      renderTextLayersList();
+      renderImageLayersList();
+      renderPreview();
+    }
+
+    function getSelectedText() {
+      if (!state.selected || state.selected.type !== 'text') return null;
+      return state.config.texts.find(t => t.id === state.selected.id) || null;
+    }
+
+    function getSelectedImage() {
+      if (!state.selected || state.selected.type !== 'image') return null;
+      return state.config.images.find(i => i.id === state.selected.id) || null;
+    }
+
+    function updateSelectedEditorUI() {
+      const t = getSelectedText();
+      const tBox = document.getElementById('textEditorBox');
+      if (t) {
+        tBox.style.display = 'block';
+        if (document.activeElement !== document.getElementById('txtContent')) {
+          document.getElementById('txtContent').value = t.text;
+        }
+        document.getElementById('valTxtX').textContent = t.x;
+        document.getElementById('valTxtY').textContent = t.y;
+        document.getElementById('valTxtW').textContent = t.w;
+        document.getElementById('valTxtH').textContent = t.h;
+        document.getElementById('valTxtLH').textContent = Number(t.lineHeight).toFixed(2);
+        document.getElementById('valTxtRot').textContent = (t.rotation || 0) + '°';
+        document.getElementById('valTxtSize').textContent = t.fontSize;
+        document.getElementById('txtColor').value = t.color || '#0f172a';
+
+        ['left', 'center', 'right', 'justify'].forEach(a => {
+          document.getElementById('align' + a[0].toUpperCase() + a.slice(1)).classList.toggle('active', t.align === a);
+        });
+        document.getElementById('btnBold').classList.toggle('active', !!t.bold);
+        document.getElementById('btnItalic').classList.toggle('active', !!t.italic);
+
+        ['none', 'upper', 'lower', 'title'].forEach(c => {
+          document.getElementById('cap' + c[0].toUpperCase() + c.slice(1)).classList.toggle('active', (t.casing || 'none') === c);
+        });
+
+        document.querySelectorAll('.font-item').forEach(fi => {
+          fi.classList.toggle('active', fi.dataset.font === t.font);
+        });
+      } else {
+        tBox.style.display = 'none';
+      }
+
+      const img = getSelectedImage();
+      const iBox = document.getElementById('imageEditorBox');
+      if (img) {
+        iBox.style.display = 'block';
+        document.getElementById('valImgX').textContent = img.x;
+        document.getElementById('valImgY').textContent = img.y;
+        document.getElementById('valImgW').textContent = img.w;
+        document.getElementById('valImgRot').textContent = (img.rotation || 0) + '°';
+      } else {
+        iBox.style.display = 'none';
+      }
+    }
+
+    function updateSelectedTextField(field, value) {
+      const t = getSelectedText();
+      if (!t) return;
+      t[field] = value;
+      updateSelectedEditorUI();
+      renderTextLayersList();
+      renderPreview();
+      schedulePushConfig();
+    }
+
+    function toggleTextStyle(prop) {
+      const t = getSelectedText();
+      if (!t) return;
+      t[prop] = !t[prop];
+      updateSelectedEditorUI();
+      renderPreview();
+      schedulePushConfig();
+    }
+
+    function centerSelectedTextHorizontally() {
+      const t = getSelectedText();
+      if (!t) return;
+      const size = getCanvasPx();
+      t.x = Math.round((size.w - t.w) / 2);
+      updateSelectedEditorUI();
+      renderPreview();
+      schedulePushConfig();
+    }
+
+    function buildFontPicker() {
+      const grid = document.getElementById('fontPickerGrid');
+      grid.innerHTML = FONT_LIST.map(f => `
+        <div class="font-item" data-font="${f.name}" onclick="updateSelectedTextField('font', '${f.name}')">
+          <span class="sample" style="font-family:'${f.name}', serif;">${f.sample}</span>
+          <span class="fname">${f.name}</span>
+        </div>
+      `).join('');
+    }
+
+    /* DRAFT TULISAN (BERI NAMA, SIMPAN, EDIT, HAPUS) */
+    async function saveTextDraft() {
+      const name = document.getElementById('draftNameInput').value.trim();
+      if (!name) return alert('Beri nama draft terlebih dahulu.');
+      const editId = document.getElementById('editingDraftId').value;
+      const item = {
+        id: editId || ('DRF-' + Date.now()),
+        name,
+        updatedAt: new Date().toISOString(),
+        data: { texts: JSON.parse(JSON.stringify(state.config.texts)) }
+      };
+
+      const existingIdx = state.drafts.findIndex(d => d.id === item.id);
+      if (existingIdx >= 0) state.drafts[existingIdx] = item;
+      else state.drafts.unshift(item);
+
+      document.getElementById('editingDraftId').value = '';
+      document.getElementById('draftNameInput').value = '';
+      document.getElementById('btnSaveDraft').textContent = 'Simpan Draft';
+      renderDraftsList();
+
+      if (syncFlags.isConfigured) {
+        setSyncStatus('syncing', 'Menyimpan draft...');
+        await gasPost({ action: 'saveDraft', item });
+        setSyncStatus('online', 'Draft tersimpan');
+      }
+    }
+
+    function loadDraft(id, forEdit = false) {
+      const d = state.drafts.find(x => x.id === id);
+      if (!d || !d.data || !Array.isArray(d.data.texts)) return;
+      state.config.texts = JSON.parse(JSON.stringify(d.data.texts));
+      state.selected = null;
+      if (forEdit) {
+        document.getElementById('editingDraftId').value = d.id;
+        document.getElementById('draftNameInput').value = d.name;
+        document.getElementById('btnSaveDraft').textContent = 'Update Draft';
+      }
+      renderTextLayersList();
+      updateSelectedEditorUI();
+      renderPreview();
+      schedulePushConfig();
+    }
+
+    async function deleteDraft(id) {
+      if (!confirm('Hapus draft ini?')) return;
+      state.drafts = state.drafts.filter(d => d.id !== id);
+      renderDraftsList();
+      if (syncFlags.isConfigured) {
+        await gasPost({ action: 'deleteDraft', id });
+      }
+    }
+
+    function renderDraftsList() {
+      const box = document.getElementById('savedDraftsList');
+      if (!state.drafts.length) {
+        box.innerHTML = '<div style="color:#64748b;font-size:11.5px;">Belum ada draft tersimpan.</div>';
+        return;
+      }
+      box.innerHTML = state.drafts.map(d => `
+        <div class="list-row">
+          <div class="meta">
+            <strong>${escapeHtml(d.name)}</strong>
+            <small>${d.data && d.data.texts ? d.data.texts.length : 0} teks</small>
+          </div>
+          <div class="btn-group">
+            <button class="sm primary" onclick="loadDraft('${d.id}', false)">Pakai</button>
+            <button class="sm" onclick="loadDraft('${d.id}', true)">Edit</button>
+            <button class="sm danger" onclick="deleteDraft('${d.id}')">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* =========================================================================
+       MODUL 4: IMPORT GAMBAR, HAPUS BACKGROUND OTOMATIS & GALERI CLOUD
+       ========================================================================= */
+    async function handleUploadMedia(inputEl, category) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      inputEl.value = '';
+
+      setSyncStatus('syncing', 'Memproses gambar...');
+      try {
+        const rawDataUrl = await readFileAsDataUrl(file);
+        const needRemoveBg = (category === 'stempel' || category === 'logo');
+        const thresh = Number(document.getElementById('bgThreshold').value) || 228;
+        const processedDataUrl = await processImageCanvas(rawDataUrl, {
+          maxDim: category === 'blangko' ? 1400 : 650,
+          removeBg: needRemoveBg,
+          threshold: thresh,
+          asJpeg: category === 'blangko'
+        });
+
+        const mediaId = 'MED-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5);
+        const name = file.name.replace(/\.[^.]+$/, '');
+
+        // Simpan ke RAM & langsung pasang
+        state.mediaBlobs[mediaId] = processedDataUrl;
+        state.mediaMeta.unshift({ id: mediaId, category, name, updatedAt: new Date().toISOString() });
+
+        if (category === 'blangko') {
+          state.config.blangkoId = mediaId;
+        } else {
+          placeImageOnCertificate(mediaId, category, name);
+        }
+
+        renderMediaLibraries();
+        renderImageLayersList();
+        renderPreview();
+        schedulePushConfig();
+
+        if (syncFlags.isConfigured) {
+          setSyncStatus('syncing', 'Mengunggah ke Sheets...');
+          await gasPost({ action: 'uploadMedia', id: mediaId, category, name, dataUrl: processedDataUrl });
+          setSyncStatus('online', 'Gambar tersinkron');
+        }
+      } catch (err) {
+        alert('Gagal memproses gambar: ' + err.message);
+        setSyncStatus('error', 'Gagal upload gambar');
+      }
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(fr.result);
+        fr.onerror = reject;
+        fr.readAsDataURL(file);
+      });
+    }
+
+    function processImageCanvas(dataUrl, opts) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (Math.max(w, h) > opts.maxDim) {
+            const ratio = opts.maxDim / Math.max(w, h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+          const cv = document.createElement('canvas');
+          cv.width = w;
+          cv.height = h;
+          const ctx = cv.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+
+          if (opts.removeBg) {
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const d = imgData.data;
+            const thr = opts.threshold || 228;
+            const feather = 28;
+
+            // Deteksi warna latar rata-rata dari 4 sudut gambar
+            const corners = [
+              0,
+              (w - 1) * 4,
+              ((h - 1) * w) * 4,
+              ((h - 1) * w + (w - 1)) * 4
+            ];
+            let bgR = 255, bgG = 255, bgB = 255, cCount = 0;
+            let sumR = 0, sumG = 0, sumB = 0;
+            corners.forEach(idx => {
+              if (d[idx + 3] > 200) {
+                sumR += d[idx]; sumG += d[idx + 1]; sumB += d[idx + 2]; cCount++;
+              }
+            });
+            if (cCount > 0) {
+              const avgR = sumR / cCount, avgG = sumG / cCount, avgB = sumB / cCount;
+              // Gunakan warna sudut jika memang terang (kertas putih/abu terang)
+              if ((avgR + avgG + avgB) / 3 > 165) {
+                bgR = avgR; bgG = avgG; bgB = avgB;
+              }
+            }
+
+            const maxDist = Math.max(20, (255 - thr) * 1.9 + 22);
+            for (let i = 0; i < d.length; i += 4) {
+              const r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3];
+              if (a === 0) continue;
+              const dist = Math.sqrt((r - bgR) ** 2 + (g - bgG) ** 2 + (b - bgB) ** 2);
+              const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+              const sat = Math.max(r, g, b) - Math.min(r, g, b);
+
+              // Piksel mendekati latar belakang atau sangat putih & tidak berwarna -> transparan halus
+              if (dist < maxDist || (lum > thr && sat < 28)) {
+                d[i + 3] = 0;
+              } else if (dist < maxDist + feather) {
+                const factor = (dist - maxDist) / feather;
+                d[i + 3] = Math.round(a * factor);
+              }
+            }
+            ctx.putImageData(imgData, 0, 0);
+            resolve(cv.toDataURL('image/png'));
+          } else {
+            resolve(opts.asJpeg ? cv.toDataURL('image/jpeg', 0.8) : cv.toDataURL('image/png'));
+          }
+        };
+        img.onerror = reject;
+        img.src = dataUrl;
+      });
+    }
+
+    function placeImageOnCertificate(mediaId, category, name) {
+      const size = getCanvasPx();
+      const layer = {
+        id: 'img-' + Date.now(),
+        mediaId,
+        category,
+        name,
+        x: Math.round(size.w / 2 - 75),
+        y: Math.round(size.h / 2 - 75),
+        w: category === 'logo' ? 120 : 160,
+        rotation: 0
+      };
+      state.config.images.push(layer);
+      selectLayer('image', layer.id);
+      renderImageLayersList();
+      renderPreview();
+      schedulePushConfig();
+    }
+
+    async function reprocessSelectedImgBg() {
+      const layer = getSelectedImage();
+      if (!layer) return;
+      const src = state.mediaBlobs[layer.mediaId];
+      if (!src) return;
+      const thresh = Number(document.getElementById('bgThreshold').value) || 228;
+      const cleaned = await processImageCanvas(src, { maxDim: 650, removeBg: true, threshold: thresh, asJpeg: false });
+      state.mediaBlobs[layer.mediaId] = cleaned;
+      renderPreview();
+      renderMediaLibraries();
+      if (syncFlags.isConfigured) {
+        const meta = state.mediaMeta.find(m => m.id === layer.mediaId) || { category: layer.category, name: layer.name };
+        await gasPost({ action: 'uploadMedia', id: layer.mediaId, category: meta.category, name: meta.name, dataUrl: cleaned });
+      }
+    }
+
+    function deleteSelectedImg() {
+      const img = getSelectedImage();
+      if (!img) return;
+      state.config.images = state.config.images.filter(i => i.id !== img.id);
+      finishEditSelection();
+      schedulePushConfig();
+    }
+
+    async function deleteMediaFromLibrary(mediaId) {
+      if (!confirm('Hapus gambar ini dari galeri cloud?')) return;
+      state.mediaMeta = state.mediaMeta.filter(m => m.id !== mediaId);
+      delete state.mediaBlobs[mediaId];
+      if (state.config.blangkoId === mediaId) state.config.blangkoId = '';
+      state.config.images = state.config.images.filter(i => i.mediaId !== mediaId);
+      renderMediaLibraries();
+      renderImageLayersList();
+      renderPreview();
+      schedulePushConfig();
+      if (syncFlags.isConfigured) {
+        await gasPost({ action: 'deleteMedia', id: mediaId });
+      }
+    }
+
+    function renderImageLayersList() {
+      const box = document.getElementById('imageLayersList');
+      if (!state.config.images.length) {
+        box.innerHTML = '<div style="color:#64748b;font-size:11.5px;">Belum ada gambar terpasang di piagam.</div>';
+        return;
+      }
+      box.innerHTML = state.config.images.map(img => {
+        const active = state.selected && state.selected.type === 'image' && state.selected.id === img.id;
+        return `
+          <div class="list-row ${active ? 'active' : ''}" onclick="selectLayer('image','${img.id}')" style="cursor:pointer;">
+            <div class="meta">
+              <strong>${escapeHtml(img.name || 'Gambar')}</strong>
+              <small>${img.category} • ${img.w}px • ${img.rotation || 0}°</small>
+            </div>
+            <button class="sm danger" onclick="event.stopPropagation();state.config.images=state.config.images.filter(x=>x.id!=='${img.id}');finishEditSelection();schedulePushConfig();">Hapus</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMediaLibraries() {
+      const blangkoBox = document.getElementById('blangkoLibrary');
+      const blangkos = state.mediaMeta.filter(m => m.category === 'blangko');
+      blangkoBox.innerHTML = blangkos.length ? blangkos.map(m => `
+        <div class="media-card">
+          <img src="${state.mediaBlobs[m.id] || ''}" onclick="state.config.blangkoId='${m.id}';renderPreview();schedulePushConfig();" title="Klik untuk pakai blangko">
+          <div class="mname">${escapeHtml(m.name)}</div>
+          <div class="btn-group" style="justify-content:center;">
+            <button class="sm primary" onclick="state.config.blangkoId='${m.id}';renderPreview();schedulePushConfig();">Pakai</button>
+            <button class="sm danger" onclick="deleteMediaFromLibrary('${m.id}')">×</button>
+          </div>
+        </div>
+      `).join('') : '<div style="color:#64748b;font-size:11.5px;grid-column:1/-1;">Belum ada blangko tersimpan.</div>';
+
+      const imgBox = document.getElementById('imageLibrary');
+      const imgs = state.mediaMeta.filter(m => m.category !== 'blangko');
+      imgBox.innerHTML = imgs.length ? imgs.map(m => `
+        <div class="media-card">
+          <img src="${state.mediaBlobs[m.id] || ''}" onclick="placeImageOnCertificate('${m.id}','${m.category}','${escapeAttr(m.name)}')" title="Klik untuk pasang ke piagam">
+          <div class="mname">[${m.category}] ${escapeHtml(m.name)}</div>
+          <div class="btn-group" style="justify-content:center;">
+            <button class="sm primary" onclick="placeImageOnCertificate('${m.id}','${m.category}','${escapeAttr(m.name)}')">Pasang</button>
+            <button class="sm danger" onclick="deleteMediaFromLibrary('${m.id}')">×</button>
+          </div>
+        </div>
+      `).join('') : '<div style="color:#64748b;font-size:11.5px;grid-column:1/-1;">Belum ada gambar tersimpan.</div>';
+    }
+
+    /* =========================================================================
+       PUSH BUTTONS (KLIK & TAHAN / PRESS-AND-HOLD UNTUK PONSEL & DESKTOP)
+       ========================================================================= */
+    function setupPushButtons() {
+      document.querySelectorAll('button[data-hold]').forEach(btn => {
+        const [prop, stepStr] = btn.dataset.hold.split(':');
+        const step = Number(stepStr);
+        let holdTimer = null;
+        let repeatTimer = null;
+
+        const stop = () => {
+          if (holdTimer) clearTimeout(holdTimer);
+          if (repeatTimer) clearInterval(repeatTimer);
+          holdTimer = null;
+          repeatTimer = null;
+        };
+
+        const start = (e) => {
+          e.preventDefault();
+          applyPushAction(prop, step);
+          holdTimer = setTimeout(() => {
+            repeatTimer = setInterval(() => applyPushAction(prop, step), 55);
+          }, 300);
+        };
+
+        btn.addEventListener('pointerdown', start);
+        btn.addEventListener('pointerup', stop);
+        btn.addEventListener('pointerleave', stop);
+        btn.addEventListener('pointercancel', stop);
+      });
+    }
+
+    function applyPushAction(prop, delta) {
+      const p = state.config.page;
+      if (['marginTop', 'marginBottom', 'marginLeft', 'marginRight'].includes(prop)) {
+        p[prop] = Math.max(0, Math.min(100, (Number(p[prop]) || 0) + delta));
+        syncControlsFromConfig();
+        renderPreview();
+        schedulePushConfig();
+        return;
+      }
+
+      if (['qrX', 'qrY', 'qrSize'].includes(prop)) {
+        const b = state.config.barcode;
+        if (prop === 'qrX') b.x += delta;
+        if (prop === 'qrY') b.y += delta;
+        if (prop === 'qrSize') b.size = Math.max(40, Math.min(350, b.size + delta));
+        syncControlsFromConfig();
+        renderPreview();
+        schedulePushConfig();
+        return;
+      }
+
+      const t = getSelectedText();
+      if (t && prop.startsWith('text')) {
+        if (prop === 'textX') t.x += delta;
+        if (prop === 'textY') t.y += delta;
+        if (prop === 'textW') t.w = Math.max(40, t.w + delta);
+        if (prop === 'textH') t.h = Math.max(16, t.h + delta);
+        if (prop === 'textLH') t.lineHeight = Math.max(0.7, Math.min(3.5, Number((t.lineHeight + delta).toFixed(2))));
+        if (prop === 'textRot') t.rotation = ((t.rotation || 0) + delta);
+        if (prop === 'textSize') t.fontSize = Math.max(8, Math.min(180, t.fontSize + delta));
+        updateSelectedEditorUI();
+        renderPreview();
+        schedulePushConfig();
+        return;
+      }
+
+      const img = getSelectedImage();
+      if (img && prop.startsWith('img')) {
+        if (prop === 'imgX') img.x += delta;
+        if (prop === 'imgY') img.y += delta;
+        if (prop === 'imgW') img.w = Math.max(20, img.w + delta);
+        if (prop === 'imgRot') img.rotation = ((img.rotation || 0) + delta);
+        updateSelectedEditorUI();
+        renderPreview();
+        schedulePushConfig();
+      }
+    }
+
+    /* =========================================================================
+       CETAK (SATU PERSATU & MASAL) + DOWNLOAD (PDF, JPG, PNG)
+       ========================================================================= */
+    function injectDynamicPagePrintCSS() {
+      const mm = getPaperMm();
+      document.getElementById('dynamicPrintStyle').textContent =
+        `@page { size: ${mm.w}mm ${mm.h}mm; margin: 0; }`;
+    }
+
+    function printCertificates(rowsToPrint) {
+      if (!rowsToPrint.length) return alert('Tidak ada data peserta untuk dicetak.');
+      injectDynamicPagePrintCSS();
+      const area = document.getElementById('printArea');
+      area.innerHTML = '';
+      rowsToPrint.forEach(r => {
+        const page = document.createElement('div');
+        page.className = 'print-page';
+        page.appendChild(buildCertificateElement(r, { interactive: false, showGuides: false }));
+        area.appendChild(page);
+      });
+      setTimeout(() => window.print(), 250);
+    }
+
+    function printSingle() {
+      const row = state.rows[state.currentRowIdx];
+      if (row) printCertificates([row]);
+    }
+    function printBulk() {
+      printCertificates(state.rows);
+    }
+
+    async function renderRowToCanvasImage(row) {
+      await document.fonts.ready;
+      const stage = document.getElementById('exportStage');
+      stage.innerHTML = '';
+      const el = buildCertificateElement(row, { interactive: false, showGuides: false });
+      stage.appendChild(el);
+      await new Promise(r => setTimeout(r, 120));
+      const canvas = await html2canvas(el, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        logging: false
+      });
+      stage.innerHTML = '';
+      return canvas;
+    }
+
+    async function exportCertificateRow(row, format) {
+      const safeName = (row.nama || row.id || 'piagam').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const canvas = await renderRowToCanvasImage(row);
+
+      if (format === 'png' || format === 'jpg') {
+        const mime = format === 'png' ? 'image/png' : 'image/jpeg';
+        const link = document.createElement('a');
+        link.download = `Piagam_${safeName}.${format}`;
+        link.href = canvas.toDataURL(mime, 0.95);
+        link.click();
+        return;
+      }
+
+      if (format === 'pdf') {
+        const mm = getPaperMm();
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          orientation: mm.w > mm.h ? 'landscape' : 'portrait',
+          unit: 'mm',
+          format: [mm.w, mm.h]
+        });
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, mm.w, mm.h);
+        pdf.save(`Piagam_${safeName}.pdf`);
+      }
+    }
+
+    async function downloadCurrent(format) {
+      const row = state.rows[state.currentRowIdx];
+      if (!row) return;
+      setSyncStatus('syncing', `Membuat ${format.toUpperCase()}...`);
+      try {
+        await exportCertificateRow(row, format);
+      } finally {
+        setSyncStatus('online', 'Siap');
+      }
+    }
+
+    async function downloadBulkPDF() {
+      if (!state.rows.length) return;
+      setSyncStatus('syncing', 'Membuat PDF Masal...');
+      try {
+        const mm = getPaperMm();
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          orientation: mm.w > mm.h ? 'landscape' : 'portrait',
+          unit: 'mm',
+          format: [mm.w, mm.h]
+        });
+
+        for (let i = 0; i < state.rows.length; i++) {
+          setSyncStatus('syncing', `PDF Masal ${i + 1}/${state.rows.length}...`);
+          const canvas = await renderRowToCanvasImage(state.rows[i]);
+          if (i > 0) pdf.addPage([mm.w, mm.h], mm.w > mm.h ? 'landscape' : 'portrait');
+          pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, mm.w, mm.h);
+        }
+        pdf.save('Piagam_Ujian_Masal.pdf');
+      } finally {
+        setSyncStatus('online', 'PDF Masal selesai');
+      }
+    }
+
+    /* =========================================================================
+       MODUL 5: BARCODE (INDIVIDU, KOLEKTIF PDF, CETAK & MODE SERTIFIKAT ONLINE)
+       ========================================================================= */
+    function updateBarcodeBaseUrl(val) {
+      state.config.barcode.baseUrl = val.trim();
+      state.qrCache = {};
+      renderPreview();
+      renderBarcodeTab();
+      schedulePushConfig();
+    }
+
+    function toggleQrOnCert(checked) {
+      state.config.barcode.showOnCert = checked;
+      document.getElementById('qrCertControls').style.display = checked ? 'grid' : 'none';
+      renderPreview();
+      schedulePushConfig();
+    }
+
+    function renderBarcodeTab() {
+      const grid = document.getElementById('barcodeListGrid');
+      if (!grid) return;
+      if (!state.rows.length) {
+        grid.innerHTML = '<div style="color:#64748b;">Belum ada data peserta.</div>';
+        return;
+      }
+      grid.innerHTML = state.rows.map((r, idx) => {
+        const qr = getQrDataUrl(r.id);
+        return `
+          <div class="barcode-card">
+            <div class="bname">${escapeHtml(r.nama || 'Peserta ' + (idx + 1))}</div>
+            <div class="bid">${escapeHtml(r.id)}</div>
+            <img src="${qr.dataUrl}" alt="QR ${escapeAttr(r.id)}">
+            <div class="btn-group" style="justify-content:center;margin-top:6px;">
+              <button class="sm" onclick="window.open('${escapeAttr(qr.url)}','_blank')" title="Buka sertifikat online">🔗 Buka</button>
+              <button class="sm primary" onclick="printBarcodes([state.rows[${idx}]])">🖨️</button>
+              <button class="sm success" onclick="downloadBarcodesPDF([state.rows[${idx}]], 'Barcode_${escapeAttr((r.nama || r.id).replace(/[^a-zA-Z0-9_-]/g,'_'))}.pdf')">PDF</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function printBarcodes(rowsList) {
+      if (!rowsList.length) return;
+      document.getElementById('dynamicPrintStyle').textContent = `@page { size: A4 portrait; margin: 10mm; }`;
+      const area = document.getElementById('printArea');
+      const sheet = document.createElement('div');
+      sheet.className = 'print-barcode-sheet';
+      rowsList.forEach(r => {
+        const qr = getQrDataUrl(r.id);
+        const item = document.createElement('div');
+        item.className = 'print-barcode-item';
+        item.innerHTML = `
+          <div style="font-weight:700;font-size:12px;">${escapeHtml(r.nama || r.id)}</div>
+          <div style="font-size:10px;color:#475569;">${escapeHtml(r.kelas || '')} ${r.nis ? '• ' + escapeHtml(r.nis) : ''}</div>
+          <img src="${qr.dataUrl}">
+          <div style="font-family:monospace;font-size:10px;">${escapeHtml(r.id)}</div>
+          <div style="font-size:9px;color:#64748b;">Scan untuk Piagam Online</div>
+        `;
+        sheet.appendChild(item);
+      });
+      area.innerHTML = '';
+      area.appendChild(sheet);
+      setTimeout(() => window.print(), 200);
+    }
+
+    function printAllBarcodes() { printBarcodes(state.rows); }
+
+    function downloadBarcodesPDF(rowsList, filename) {
+      if (!rowsList.length) return;
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const cols = 3, cellW = 60, cellH = 68, startX = 15, startY = 15, gapX = 5, gapY = 6;
+      const perPage = 12;
+
+      rowsList.forEach((r, i) => {
+        if (i > 0 && i % perPage === 0) pdf.addPage();
+        const posInPage = i % perPage;
+        const col = posInPage % cols;
+        const row = Math.floor(posInPage / cols);
+        const x = startX + col * (cellW + gapX);
+        const y = startY + row * (cellH + gapY);
+
+        const qr = getQrDataUrl(r.id);
+        pdf.setDrawColor(180);
+        pdf.roundedRect(x, y, cellW, cellH, 3, 3);
+        pdf.setFontSize(9.5);
+        pdf.setFont('helvetica', 'bold');
+        pdf.text(String(r.nama || r.id).slice(0, 26), x + cellW / 2, y + 7, { align: 'center' });
+        pdf.setFontSize(7.5);
+        pdf.setFont('helvetica', 'normal');
+        pdf.text(String(r.id), x + cellW / 2, y + 11.5, { align: 'center' });
+        if (qr.dataUrl) {
+          pdf.addImage(qr.dataUrl, 'PNG', x + 10, y + 14, 40, 40);
+        }
+        pdf.setFontSize(7);
+        pdf.text('Scan untuk melihat/unduh piagam', x + cellW / 2, y + 60, { align: 'center' });
+      });
+
+      pdf.save(filename || 'Barcode_Piagam_Kolektif.pdf');
+    }
+
+    function downloadAllBarcodesPDF() {
+      downloadBarcodesPDF(state.rows, 'Barcode_Piagam_Kolektif.pdf');
+    }
+
+    /* =========================================================================
+       MODE SERTIFIKAT ONLINE (HALAMAN KHUSUS HASIL SCAN BARCODE)
+       ========================================================================= */
+    async function loadOnlineCertificate(certId) {
+      setSyncStatus('syncing', 'Memverifikasi piagam...');
+      try {
+        if (!syncFlags.isConfigured) {
+          throw new Error('URL Google Apps Script belum dipasang di skrip.');
+        }
+        const res = await fetch(`${GAS_WEBAPP_URL}?action=cert&id=${encodeURIComponent(certId)}&_t=${Date.now()}`);
+        const data = await res.json();
+        if (!data.ok || !data.found) {
+          document.getElementById('onlineCertTitle').textContent = 'Piagam Tidak Ditemukan';
+          document.getElementById('onlineCertMeta').textContent = `Kode "${certId}" tidak terdaftar pada data ujian.`;
+          setSyncStatus('error', 'Data tidak ditemukan');
+          return;
+        }
+
+        state.onlineCertPeserta = data.peserta;
+        if (data.config && data.config.page) state.config = data.config;
+        state.mediaBlobs = data.mediaBlobs || {};
+
+        document.getElementById('onlineCertTitle').textContent = data.peserta.nama || data.peserta.id;
+        document.getElementById('onlineCertMeta').textContent =
+          `ID: ${data.peserta.id}` +
+          (data.peserta.mata_ujian ? ` • ${data.peserta.mata_ujian}` : '') +
+          (data.peserta.nilai ? ` • Nilai: ${data.peserta.nilai}` : '');
+
+        const wrap = document.getElementById('onlineStageWrap');
+        const scaler = document.getElementById('onlineStageScaler');
+        const size = getCanvasPx();
+        scaler.innerHTML = '';
+        scaler.appendChild(buildCertificateElement(data.peserta, { interactive: false, showGuides: false }));
+        scaleStageToContainer(wrap, scaler, size);
+        setSyncStatus('online', 'Terverifikasi Online');
+      } catch (err) {
+        document.getElementById('onlineCertTitle').textContent = 'Gagal Memuat Sertifikat';
+        document.getElementById('onlineCertMeta').textContent = err.message;
+        setSyncStatus('error', 'Gagal memuat');
+      }
+    }
+
+    function printOnlineCert() {
+      if (state.onlineCertPeserta) printCertificates([state.onlineCertPeserta]);
+    }
+    async function exportOnlineCert(fmt) {
+      if (!state.onlineCertPeserta) return;
+      setSyncStatus('syncing', `Menyiapkan ${fmt.toUpperCase()}...`);
+      try {
+        await exportCertificateRow(state.onlineCertPeserta, fmt);
+      } finally {
+        setSyncStatus('online', 'Terverifikasi Online');
+      }
+    }
+
+    /* UTILITAS */
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    function escapeAttr(s) {
+      return String(s || '').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>
