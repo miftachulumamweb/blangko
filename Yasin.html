@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pembuat Buku Yasin & Tahlil Online</title>
+  <title>Pembuat Buku Yasin Live Sync</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f1f5f4;
+      --bg: #f1f5f2;
       --surface: #ffffff;
-      --primary: #14533c;
-      --primary-soft: #e6f2ed;
-      --accent: #b8892d;
-      --text: #18221e;
-      --muted: #5d6f68;
-      --border: #d5dfdb;
+      --primary: #14532d;
+      --primary-light: #166534;
+      --accent: #b45309;
+      --border: #d7e2da;
+      --text: #1c2420;
+      --muted: #5a6b60;
       --danger: #b91c1c;
     }
 
@@ -27,12 +27,12 @@
       background: var(--bg);
       color: var(--text);
       height: 100dvh;
-      overflow: hidden;
       display: flex;
       flex-direction: column;
+      overflow: hidden;
     }
 
-    /* TOP BAR */
+    /* Header */
     .topbar {
       background: var(--primary);
       color: #fff;
@@ -44,42 +44,42 @@
       flex-shrink: 0;
       z-index: 20;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
+    .topbar h1 {
+      margin: 0;
       font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
     }
     .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-size: 11px;
       background: rgba(255,255,255,0.14);
       padding: 4px 10px;
       border-radius: 999px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
       white-space: nowrap;
     }
-    .dot {
+    .sync-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
       background: #4ade80;
     }
-    .dot.saving { background: #facc15; }
-    .dot.error { background: #f87171; }
+    .sync-dot.busy { background: #facc15; animation: pulse 0.8s infinite; }
+    .sync-dot.err { background: #f87171; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
 
-    /* MAIN RESPONSIVE WORKSPACE (Preview selalu tampil di desktop & ponsel) */
+    /* Main Responsive Split Layout (Preview SELALU ditampilkan) */
     .workspace {
-      flex: 1;
       display: grid;
-      grid-template-columns: 400px 1fr;
+      grid-template-columns: 430px 1fr;
+      flex: 1;
       min-height: 0;
       overflow: hidden;
     }
 
-    /* PANEL EDITOR */
+    /* Panel Editor (Kiri di Desktop, Bawah di Ponsel) */
     .editor-pane {
       background: var(--surface);
       border-right: 1px solid var(--border);
@@ -88,11 +88,11 @@
       min-height: 0;
       overflow: hidden;
     }
-    .tab-nav {
+    .tabs {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       border-bottom: 1px solid var(--border);
-      background: #f8faf9;
+      background: #f8faf8;
       flex-shrink: 0;
     }
     .tab-btn {
@@ -113,134 +113,23 @@
     .tab-body {
       flex: 1;
       overflow-y: auto;
-      padding: 14px;
-    }
-    .tab-section { display: none; }
-    .tab-section.active { display: block; }
-
-    /* FORM ELEMENTS */
-    .card {
-      border: 1px solid var(--border);
-      border-radius: 10px;
       padding: 12px;
-      margin-bottom: 12px;
-      background: #fff;
+      display: none;
     }
-    .card-title {
-      font-size: 13px;
-      font-weight: 700;
-      margin: 0 0 10px 0;
-      color: var(--primary);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .field { margin-bottom: 8px; }
-    .field label {
-      display: block;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-    .field input[type="text"],
-    .field input[type="number"],
-    .field input[type="color"],
-    .field select,
-    .field textarea {
-      width: 100%;
-      padding: 7px 9px;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      font-family: inherit;
-      font-size: 12.5px;
-      background: #fff;
-    }
-    .field input[type="color"] { height: 34px; padding: 2px 4px; }
-    .field textarea { resize: vertical; min-height: 58px; }
-    .arabic-input {
-      font-family: 'Amiri', serif !important;
-      direction: rtl;
-      font-size: 16px !important;
-    }
+    .tab-body.active { display: block; }
 
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 6px 0;
-      font-size: 12.5px;
-      font-weight: 600;
-    }
-
-    .btn {
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      padding: 6px 10px;
-      border-radius: 7px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-    }
-    .btn:hover { background: #f3f6f5; }
-    .btn-primary {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-    .btn-primary:hover { background: #0f3f2d; }
-    .btn-danger {
-      background: #fef2f2;
-      border-color: #fecaca;
-      color: var(--danger);
-    }
-    .btn-sm { padding: 4px 8px; font-size: 11px; }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
-
-    .list-item {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      margin-bottom: 8px;
-      background: #fafcfb;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .list-item-info { min-width: 0; flex: 1; }
-    .list-item-title {
-      font-size: 12.5px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .list-item-sub {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    /* PANEL PREVIEW (SELALU DITAMPILKAN) */
+    /* Panel Preview (Kanan di Desktop, Atas di Ponsel - SELALU TAMPIL) */
     .preview-pane {
       display: flex;
       flex-direction: column;
       min-height: 0;
       overflow: hidden;
-      background: #dde4e1;
+      background: #dce3de;
     }
     .preview-toolbar {
       background: #ffffff;
       border-bottom: 1px solid var(--border);
-      padding: 8px 12px;
+      padding: 7px 12px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -248,235 +137,27 @@
       gap: 8px;
       flex-shrink: 0;
     }
-    .print-group {
+    .preview-toolbar-group {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
     }
-    .print-group select {
-      padding: 5px 8px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 11.5px;
-      max-width: 155px;
-    }
-    .preview-scroll {
+    .preview-canvas {
       flex: 1;
       overflow: auto;
-      padding: 18px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 18px;
     }
 
-    /* KERTAS & BINGKAI */
-    .sheet-wrapper {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-    .sheet-label {
-      font-size: 11px;
-      font-weight: 700;
-      color: #33463f;
-      background: rgba(255,255,255,0.85);
-      padding: 2px 10px;
-      border-radius: 999px;
-    }
-    .paper-sheet {
-      background: #ffffff;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
-      position: relative;
-      overflow: hidden;
-      transform-origin: top center;
-    }
-    .paper-grid {
-      width: 100%;
-      height: 100%;
-      display: grid;
-    }
-    .book-frame {
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      background: #fff;
-      min-height: 0;
-      min-width: 0;
-    }
-    .frame-classic {
-      border-style: double;
-    }
-    .frame-minimal {
-      border-style: solid;
-    }
-    .frame-islamic {
-      border-style: solid;
-      outline-offset: -7px;
-      box-shadow: inset 0 0 0 4px #ffffff, inset 0 0 0 6px currentColor;
-    }
-    .frame-image-bg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: fill;
-      pointer-events: none;
-      z-index: 1;
-    }
-    .frame-inner {
-      position: relative;
-      z-index: 2;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      padding: 10px 12px;
-      overflow: hidden;
-    }
-
-    /* KONTEN BUKU YASIN */
-    .cover-box {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 14px;
-      position: relative;
-      overflow: hidden;
-    }
-    .cover-img-full {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .cover-ornament {
-      border: 2px double currentColor;
-      padding: 16px 12px;
-      width: 92%;
-      height: 92%;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .cover-title {
-      font-family: 'Amiri', serif;
-      font-size: 22px;
-      font-weight: 700;
-      line-height: 1.25;
-      margin: 0;
-    }
-    .cover-sub {
-      font-size: 12px;
-      line-height: 1.45;
-      margin: 8px 0;
-    }
-    .cover-foot {
-      font-size: 11px;
-      opacity: 0.9;
-      font-weight: 600;
-    }
-
-    .toc-title {
-      text-align: center;
-      font-weight: 700;
-      font-size: 15px;
-      border-bottom: 1.5px solid #14533c;
-      padding-bottom: 6px;
-      margin-bottom: 10px;
-      color: #14533c;
-    }
-    .toc-row {
-      display: flex;
-      justify-content: space-between;
-      border-bottom: 1px dotted #9aa9a2;
-      padding: 5px 0;
-      font-size: 11.5px;
-    }
-
-    .frame-header {
-      text-align: center;
-      font-size: 11px;
-      font-weight: 700;
-      color: #14533c;
-      border-bottom: 1px solid #d5dfdb;
-      padding-bottom: 4px;
-      margin-bottom: 6px;
-      flex-shrink: 0;
-    }
-    .verse-list {
-      flex: 1;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .verse-block {
-      border-bottom: 1px dashed #e2e8e5;
-      padding-bottom: 5px;
-    }
-    .verse-arabic {
-      font-family: 'Amiri', serif;
-      direction: rtl;
-      text-align: right;
-      line-height: 1.9;
-      color: #111;
-    }
-    .verse-num {
-      display: inline-block;
-      border: 1px solid #14533c;
-      border-radius: 50%;
-      padding: 0 5px;
-      font-size: 0.7em;
-      margin-right: 4px;
-      color: #14533c;
-    }
-    .verse-latin {
-      font-size: 9.5px;
-      font-style: italic;
-      color: #3a5248;
-      margin-top: 2px;
-    }
-    .verse-tr {
-      font-size: 9.5px;
-      color: #333;
-      line-height: 1.35;
-      margin-top: 2px;
-    }
-    .doa-heading {
-      font-size: 11px;
-      font-weight: 700;
-      color: #14533c;
-      margin-bottom: 2px;
-    }
-    .frame-footer {
-      text-align: center;
-      font-size: 9.5px;
-      color: #5d6f68;
-      padding-top: 4px;
-      border-top: 1px solid #ecefed;
-      margin-top: auto;
-      flex-shrink: 0;
-    }
-
-    /* MODAL / MOBILE ADJUSTMENTS */
-    .mobile-preview-toggle { display: none; }
-    #singleAyatPrintArea { display: none; }
-
+    /* Mobile Layout: Preview tetap tampil di atas, editor di bawah */
     @media (max-width: 960px) {
       .workspace {
         grid-template-columns: 1fr;
-        grid-template-rows: 42dvh 1fr;
-      }
-      .workspace.preview-tall {
-        grid-template-rows: 58dvh 1fr;
+        grid-template-rows: 44dvh 1fr;
       }
       .preview-pane {
         order: 1;
@@ -486,50 +167,357 @@
         order: 2;
         border-right: none;
       }
-      .mobile-preview-toggle { display: inline-flex; }
-      .brand span { font-size: 13px; }
+      .preview-canvas {
+        padding: 10px;
+        gap: 12px;
+      }
     }
 
-    /* MODE CETAK */
+    /* Form Controls */
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .field { margin-bottom: 8px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #cbd5ce;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 12.5px;
+      background: #fff;
+    }
+    textarea { resize: vertical; min-height: 54px; }
+    input[type="color"] {
+      width: 100%;
+      height: 32px;
+      border: 1px solid #cbd5ce;
+      border-radius: 6px;
+      padding: 2px;
+      cursor: pointer;
+    }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: #eef3ef;
+      color: var(--text);
+    }
+    .btn:hover { filter: brightness(0.96); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-danger { background: #fee2e2; color: var(--danger); border-color: #fecaca; }
+    .btn-sm { padding: 4px 7px; font-size: 11px; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 0;
+    }
+    .switch {
+      position: relative;
+      width: 42px;
+      height: 22px;
+      display: inline-block;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #cbd5e1;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .switch input:checked + .slider { background: var(--primary); }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    /* List Items (Draft, Doa, Urutan) */
+    .list-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      margin-bottom: 6px;
+      background: #fafcfa;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .list-item.swap-selected {
+      border-color: var(--accent);
+      background: #fffbeb;
+    }
+    .item-meta { flex: 1; min-width: 0; }
+    .item-title { font-size: 12.5px; font-weight: 700; word-break: break-word; }
+    .item-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .item-actions { display: flex; gap: 4px; flex-wrap: wrap; flex-shrink: 0; }
+
+    /* Lembar Kertas Preview */
+    .sheet-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .sheet-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: #29382f;
+      gap: 8px;
+    }
+    .sheet-scale-box {
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.16);
+      background: #fff;
+    }
+    .print-sheet {
+      background: #fff;
+      transform-origin: top left;
+      position: relative;
+      overflow: hidden;
+      display: grid;
+    }
+
+    /* Bingkai Halaman Buku Yasin */
+    .book-frame {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      min-width: 0;
+      min-height: 0;
+    }
+    .frame-inner {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+    }
+    .frame-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .frame-svg-ornament {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Kontrol Tukar Cepat di Sudut Bingkai (Disembunyikan saat cetak) */
+    .frame-quick-controls {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      z-index: 5;
+      display: flex;
+      gap: 2px;
+      background: rgba(255,255,255,0.88);
+      padding: 2px;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+    }
+    .frame-quick-controls button {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 9px;
+      padding: 2px 4px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .frame-quick-controls button.swap-btn { background: var(--accent); }
+    .frame-quick-controls button.active-swap { background: #dc2626; }
+
+    /* Tipografi Konten Buku */
+    .arabic-text {
+      font-family: 'Amiri', serif;
+      direction: rtl;
+      text-align: right;
+      line-height: 1.85;
+      color: #111;
+    }
+    .ayat-block {
+      margin-bottom: 5px;
+      border-bottom: 1px dashed rgba(0,0,0,0.08);
+      padding-bottom: 4px;
+    }
+    .ayat-num-badge {
+      display: inline-block;
+      border: 1px solid #14532d;
+      border-radius: 50%;
+      min-width: 18px;
+      height: 18px;
+      line-height: 16px;
+      text-align: center;
+      font-size: 10px;
+      margin-right: 4px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      vertical-align: middle;
+    }
+    .terjemahan-text {
+      font-size: 9px;
+      line-height: 1.35;
+      color: #374151;
+      text-align: left;
+      margin-top: 2px;
+    }
+    .page-section-title {
+      text-align: center;
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--primary);
+      border-bottom: 1px solid var(--primary);
+      padding-bottom: 3px;
+      margin-bottom: 6px;
+    }
+    .page-footer-num {
+      margin-top: auto;
+      text-align: center;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #334155;
+      padding-top: 4px;
+    }
+
+    /* Cover & Daftar Isi */
+    .cover-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 14px;
+      position: relative;
+      background-size: cover;
+      background-position: center;
+      gap: 8px;
+    }
+    .cover-overlay {
+      position: relative;
+      z-index: 2;
+      background: rgba(0,0,0,0.22);
+      padding: 12px;
+      border-radius: 8px;
+      width: 100%;
+    }
+    .toc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 10.5px;
+      padding: 4px 0;
+      border-bottom: 1px dotted #94a3b8;
+      gap: 8px;
+    }
+
+    /* Cetak Presisi */
     @media print {
       body {
+        background: #fff !important;
         height: auto !important;
         overflow: visible !important;
-        background: #fff !important;
+        display: block !important;
       }
-      .topbar, .editor-pane, .preview-toolbar, .sheet-label {
+      .topbar, .editor-pane, .preview-toolbar, .sheet-header, .frame-quick-controls {
         display: none !important;
       }
-      .workspace, .preview-pane, .preview-scroll {
+      .workspace, .preview-pane, .preview-canvas {
         display: block !important;
         overflow: visible !important;
         padding: 0 !important;
         margin: 0 !important;
         background: #fff !important;
+        height: auto !important;
       }
       .sheet-wrapper {
         display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
         page-break-after: always;
         break-after: page;
-        margin: 0 !important;
       }
       .sheet-wrapper:last-child {
         page-break-after: auto;
         break-after: auto;
       }
-      .paper-sheet {
-        box-shadow: none !important;
-        transform: none !important;
-        margin: 0 !important;
+      body.print-single-mode .sheet-wrapper {
+        display: none !important;
       }
-      /* Cetak per halaman */
-      body.print-page-mode .sheet-wrapper { display: none !important; }
-      body.print-page-mode .sheet-wrapper.print-target { display: block !important; }
-
-      /* Cetak per ayat */
-      body.print-ayat-mode .preview-pane { display: none !important; }
-      body.print-ayat-mode #singleAyatPrintArea {
+      body.print-single-mode .sheet-wrapper.print-target {
         display: block !important;
+        page-break-after: auto !important;
+      }
+      .sheet-scale-box {
+        width: auto !important;
+        height: auto !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+      }
+      .print-sheet {
+        transform: none !important;
       }
     }
   </style>
@@ -537,1300 +525,1321 @@
 </head>
 <body>
 
-  <!-- HEADER -->
   <header class="topbar">
-    <div class="brand">
-      <span>Buku Yasin &amp; Tahlil Online</span>
-    </div>
+    <h1>Buku Yasin Designer • Live Spreadsheet</h1>
     <div class="sync-badge" id="syncBadge">
-      <span class="dot" id="syncDot"></span>
-      <span id="syncText">Menghubungkan ke Sheets...</span>
+      <span class="sync-dot" id="syncDot"></span>
+      <span id="syncText">Menghubungkan...</span>
     </div>
   </header>
 
-  <!-- WORKSPACE -->
-  <main class="workspace" id="workspace">
-
+  <main class="workspace">
     <!-- PANEL EDITOR -->
-    <aside class="editor-pane">
-      <nav class="tab-nav">
-        <button class="tab-btn active" data-tab="tabHalaman">Halaman</button>
-        <button class="tab-btn" data-tab="tabUrutan">Cover &amp; Urutan</button>
-        <button class="tab-btn" data-tab="tabAyat">Ayat &amp; Doa</button>
-        <button class="tab-btn" data-tab="tabDraft">Draft</button>
+    <section class="editor-pane">
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="tab-halaman">Halaman</button>
+        <button class="tab-btn" data-tab="tab-urutan">Cover & Urutan</button>
+        <button class="tab-btn" data-tab="tab-ayat">Ayat & Doa</button>
+        <button class="tab-btn" data-tab="tab-draft">Draft</button>
       </nav>
 
-      <div class="tab-body">
-
-        <!-- TAB 1: HALAMAN -->
-        <section class="tab-section active" id="tabHalaman">
-          <div class="card">
-            <h3 class="card-title">Ukuran Kertas &amp; Orientasi</h3>
-            <div class="grid-2">
-              <div class="field">
-                <label>Ukuran Kertas</label>
-                <select id="paperSize">
-                  <option value="A4">A4 (210 x 297 mm)</option>
-                  <option value="F4">F4 (215 x 330 mm)</option>
-                  <option value="custom">Custom</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>Orientasi</label>
-                <select id="orientation">
-                  <option value="portrait">Portrait</option>
-                  <option value="landscape">Landscape</option>
-                </select>
-              </div>
-            </div>
-            <div class="grid-2" id="customPaperBox" style="display:none;">
-              <div class="field">
-                <label>Lebar Kertas (mm)</label>
-                <input type="number" id="customW" min="80" max="600" />
-              </div>
-              <div class="field">
-                <label>Tinggi Kertas (mm)</label>
-                <input type="number" id="customH" min="80" max="600" />
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3 class="card-title">Jumlah Bingkai per Halaman</h3>
-            <div class="grid-2">
-              <div class="field">
-                <label>Jumlah Baris</label>
-                <input type="number" id="rows" min="1" max="4" />
-              </div>
-              <div class="field">
-                <label>Jumlah Kolom</label>
-                <input type="number" id="cols" min="1" max="4" />
-              </div>
-            </div>
-            <div class="grid-2">
-              <div class="field">
-                <label>Jarak Antar Bingkai (mm)</label>
-                <input type="number" id="gap" min="0" max="40" />
-              </div>
-              <div class="field">
-                <label>Ayat per Bingkai</label>
-                <input type="number" id="versesPerFrame" min="1" max="20" />
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3 class="card-title">Jarak Bingkai dengan Tepi Kertas (mm)</h3>
-            <div class="grid-4">
-              <div class="field">
-                <label>Atas</label>
-                <input type="number" id="marginTop" min="0" max="60" />
-              </div>
-              <div class="field">
-                <label>Bawah</label>
-                <input type="number" id="marginBottom" min="0" max="60" />
-              </div>
-              <div class="field">
-                <label>Kiri</label>
-                <input type="number" id="marginLeft" min="0" max="60" />
-              </div>
-              <div class="field">
-                <label>Kanan</label>
-                <input type="number" id="marginRight" min="0" max="60" />
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3 class="card-title">Buat / Import Bingkai</h3>
+      <!-- TAB 1: HALAMAN & BINGKAI -->
+      <div class="tab-body active" id="tab-halaman">
+        <div class="card">
+          <div class="card-title">Ukuran Kertas & Orientasi</div>
+          <div class="grid-2">
             <div class="field">
-              <label>Mode Bingkai</label>
-              <select id="frameType">
-                <option value="islamic">Buat Bingkai Ornamen Ganda</option>
-                <option value="classic">Buat Bingkai Klasik</option>
-                <option value="minimal">Buat Bingkai Minimalis</option>
-                <option value="image">Import Gambar Bingkai</option>
+              <label>Ukuran Kertas</label>
+              <select id="cfgPaperSize">
+                <option value="A4">A4 (210 × 297 mm)</option>
+                <option value="F4">F4 (215 × 330 mm)</option>
+                <option value="CUSTOM">Custom (mm)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Orientasi</label>
+              <select id="cfgOrientation">
+                <option value="portrait">Portrait (Tegak)</option>
+                <option value="landscape">Landscape (Mendatar)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2" id="customPaperRow" style="display:none; margin-top:6px;">
+            <div class="field">
+              <label>Lebar Kertas (mm)</label>
+              <input type="number" id="cfgCustomW" min="80" max="600" />
+            </div>
+            <div class="field">
+              <label>Tinggi Kertas (mm)</label>
+              <input type="number" id="cfgCustomH" min="80" max="600" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Jumlah Bingkai Dalam 1 Halaman</div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Jumlah Baris</label>
+              <input type="number" id="cfgRows" min="1" max="4" />
+            </div>
+            <div class="field">
+              <label>Jumlah Kolom</label>
+              <input type="number" id="cfgCols" min="1" max="4" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Jarak Antar Bingkai (mm)</label>
+            <input type="number" id="cfgFrameGap" min="0" max="40" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Jarak Bingkai Dengan Tepi Kertas (mm)</div>
+          <div class="grid-4">
+            <div class="field">
+              <label>Atas</label>
+              <input type="number" id="cfgMarginTop" min="0" max="60" />
+            </div>
+            <div class="field">
+              <label>Bawah</label>
+              <input type="number" id="cfgMarginBottom" min="0" max="60" />
+            </div>
+            <div class="field">
+              <label>Kiri</label>
+              <input type="number" id="cfgMarginLeft" min="0" max="60" />
+            </div>
+            <div class="field">
+              <label>Kanan</label>
+              <input type="number" id="cfgMarginRight" min="0" max="60" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Buat Bingkai / Import Gambar Bingkai</div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Gaya Bingkai</label>
+              <select id="cfgFrameStyle">
+                <option value="islamic-double">Ornamen Sudut Islami</option>
+                <option value="classic-double">Garis Ganda Klasik</option>
+                <option value="simple">Garis Tunggal</option>
+                <option value="image">Gambar Bingkai (Upload)</option>
                 <option value="none">Tanpa Bingkai</option>
               </select>
             </div>
-            <div class="grid-2" id="frameStyleOpts">
-              <div class="field">
-                <label>Warna Bingkai</label>
-                <input type="color" id="frameColor" />
-              </div>
-              <div class="field">
-                <label>Ketebalan (px)</label>
-                <input type="number" id="frameWidth" min="1" max="14" />
-              </div>
-            </div>
-            <div id="frameImageOpts" style="display:none;">
-              <div class="field">
-                <label>Upload Gambar Bingkai (PNG/JPG)</label>
-                <input type="file" id="frameImageFile" accept="image/*" />
-              </div>
-              <div class="field">
-                <label>Atau Tempel URL Gambar Bingkai</label>
-                <input type="text" id="frameImageUrl" placeholder="https://..." />
-              </div>
-              <button class="btn btn-sm btn-danger" id="clearFrameImageBtn" type="button">Hapus Gambar Bingkai</button>
-            </div>
-          </div>
-        </section>
-
-        <!-- TAB 2: COVER, DAFTAR ISI & URUTAN BINGKAI -->
-        <section class="tab-section" id="tabUrutan">
-          <div class="card">
-            <h3 class="card-title">Cover Depan</h3>
-            <div class="toggle-row">
-              <span>Tampilkan Cover Depan</span>
-              <input type="checkbox" id="cfEnabled" />
-            </div>
             <div class="field">
-              <label>Sumber Cover Depan</label>
-              <select id="cfMode">
-                <option value="create">Buat Desain Sendiri</option>
-                <option value="upload">Upload Gambar Cover</option>
-              </select>
-            </div>
-            <div id="cfCreateBox">
-              <div class="field"><label>Judul Cover</label><input type="text" id="cfTitle" /></div>
-              <div class="field"><label>Nama Almarhum / Subjudul</label><textarea id="cfSubtitle"></textarea></div>
-              <div class="field"><label>Keterangan Bawah / Tanggal</label><input type="text" id="cfFooter" /></div>
-              <div class="grid-2">
-                <div class="field"><label>Warna Latar</label><input type="color" id="cfBgColor" /></div>
-                <div class="field"><label>Warna Teks</label><input type="color" id="cfTextColor" /></div>
-              </div>
-            </div>
-            <div id="cfUploadBox" style="display:none;">
-              <div class="field"><label>Upload Gambar Cover Depan</label><input type="file" id="cfImageFile" accept="image/*" /></div>
-              <button class="btn btn-sm btn-danger" id="clearCfImageBtn" type="button">Hapus Gambar</button>
+              <label>Warna Bingkai</label>
+              <input type="color" id="cfgFrameColor" />
             </div>
           </div>
-
-          <div class="card">
-            <h3 class="card-title">Daftar Isi</h3>
-            <div class="toggle-row">
-              <span>Tampilkan Halaman Daftar Isi Otomatis</span>
-              <input type="checkbox" id="tocEnabled" />
-            </div>
+          <div class="grid-2">
             <div class="field">
-              <label>Judul Daftar Isi</label>
-              <input type="text" id="tocTitle" />
-            </div>
-          </div>
-
-          <div class="card">
-            <h3 class="card-title">Cover Belakang</h3>
-            <div class="toggle-row">
-              <span>Tampilkan Cover Belakang</span>
-              <input type="checkbox" id="cbEnabled" />
-            </div>
-            <div class="field">
-              <label>Sumber Cover Belakang</label>
-              <select id="cbMode">
-                <option value="create">Buat Desain Sendiri</option>
-                <option value="upload">Upload Gambar Cover</option>
-              </select>
-            </div>
-            <div id="cbCreateBox">
-              <div class="field"><label>Judul / Ucapan</label><input type="text" id="cbTitle" /></div>
-              <div class="field"><label>Teks Penutup / Keluarga</label><textarea id="cbSubtitle"></textarea></div>
-              <div class="grid-2">
-                <div class="field"><label>Warna Latar</label><input type="color" id="cbBgColor" /></div>
-                <div class="field"><label>Warna Teks</label><input type="color" id="cbTextColor" /></div>
-              </div>
-            </div>
-            <div id="cbUploadBox" style="display:none;">
-              <div class="field"><label>Upload Gambar Cover Belakang</label><input type="file" id="cbImageFile" accept="image/*" /></div>
-              <button class="btn btn-sm btn-danger" id="clearCbImageBtn" type="button">Hapus Gambar</button>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3 class="card-title">
-              <span>Urutan Bingkai di Kertas</span>
-              <button class="btn btn-sm" id="resetOrderBtn" type="button">Reset Urutan</button>
-            </h3>
-            <p class="list-item-sub" style="margin-top:0;">Gunakan tombol panah untuk menukar posisi bingkai halaman pada lembar cetak.</p>
-            <div id="frameOrderList"></div>
-          </div>
-        </section>
-
-        <!-- TAB 3: AYAT & DOA TAMBAHAN -->
-        <section class="tab-section" id="tabAyat">
-          <div class="card">
-            <h3 class="card-title">Pengaturan Tampilan Ayat</h3>
-            <div class="toggle-row">
-              <span>Tampilkan Terjemahan</span>
-              <input type="checkbox" id="showTranslation" />
-            </div>
-            <div class="toggle-row">
-              <span>Tampilkan Teks Latin</span>
-              <input type="checkbox" id="showLatin" />
+              <label>Jarak Isi ke Bingkai (mm)</label>
+              <input type="number" id="cfgFramePadding" min="2" max="25" />
             </div>
             <div class="field">
               <label>Ukuran Huruf Arab (px)</label>
-              <input type="number" id="arabicSize" min="11" max="32" />
-            </div>
-            <div class="list-item" style="margin-top:8px;">
-              <div class="list-item-info">
-                <div class="list-item-title" id="ayatStats">Memuat data Spreadsheet...</div>
-                <div class="list-item-sub">1 ayat = 1 baris di sheet Ayat</div>
-              </div>
-              <button class="btn btn-sm" id="reseedAyatBtn" type="button">Isi Ulang Yasin</button>
+              <input type="number" id="cfgArabicSize" min="11" max="26" />
             </div>
           </div>
-
-          <div class="card">
-            <h3 class="card-title">Doa Tambahan (Ceklist)</h3>
-            <div id="doaList"></div>
-          </div>
-
-          <div class="card">
-            <h3 class="card-title" id="doaFormTitle">Tambah Doa Baru</h3>
-            <input type="hidden" id="editDoaId" />
-            <div class="field">
-              <label>Judul Doa</label>
-              <input type="text" id="doaJudul" placeholder="Contoh: Doa Khusus Almarhum" />
-            </div>
-            <div class="field">
-              <label>Teks Arab</label>
-              <textarea id="doaArab" class="arabic-input" placeholder="أدخل نص الدعاء..."></textarea>
-            </div>
-            <div class="field">
-              <label>Terjemahan / Keterangan</label>
-              <textarea id="doaTerjemahan" placeholder="Arti doa..."></textarea>
-            </div>
-            <div class="btn-row">
-              <button class="btn btn-primary" id="saveDoaBtn" type="button">Simpan Doa</button>
-              <button class="btn" id="cancelDoaBtn" type="button" style="display:none;">Batal Edit</button>
+          <div class="field">
+            <label>Upload Gambar Bingkai (PNG/JPG - otomatis dikompresi)</label>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="file" id="uploadBingkai" accept="image/*" style="font-size:11px;" />
+              <button class="btn btn-danger btn-sm" id="btnClearBingkai">Hapus</button>
             </div>
           </div>
-        </section>
-
-        <!-- TAB 4: SIMPAN & DAFTAR DRAFT -->
-        <section class="tab-section" id="tabDraft">
-          <div class="card">
-            <h3 class="card-title" id="draftFormTitle">Simpan Draft Halaman</h3>
-            <input type="hidden" id="editDraftId" />
-            <div class="field">
-              <label>Nama Draft</label>
-              <input type="text" id="draftName" placeholder="Contoh: Yasin 40 Hari F4 2 Kolom" />
-            </div>
-            <div class="btn-row">
-              <button class="btn btn-primary" id="saveDraftBtn" type="button">Simpan Draft ke Sheets</button>
-              <button class="btn" id="cancelDraftBtn" type="button" style="display:none;">Batal Edit</button>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3 class="card-title">Daftar Draft Tersimpan</h3>
-            <div id="draftList"></div>
-          </div>
-        </section>
-
+        </div>
       </div>
-    </aside>
+
+      <!-- TAB 2: COVER DEPAN, COVER BELAKANG & URUTAN BINGKAI -->
+      <div class="tab-body" id="tab-urutan">
+        <div class="card">
+          <div class="card-title">Cover Depan (Buat / Upload)</div>
+          <div class="field">
+            <label>Judul Cover</label>
+            <input type="text" id="covFrontTitle" />
+          </div>
+          <div class="field">
+            <label>Subjudul</label>
+            <input type="text" id="covFrontSub" />
+          </div>
+          <div class="field">
+            <label>Nama Almarhum / Almarhumah</label>
+            <input type="text" id="covFrontName" />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Tanggal</label>
+              <input type="text" id="covFrontDate" />
+            </div>
+            <div class="field">
+              <label>Catatan Keluarga</label>
+              <input type="text" id="covFrontNote" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Warna Latar</label>
+              <input type="color" id="covFrontBg" />
+            </div>
+            <div class="field">
+              <label>Warna Teks</label>
+              <input type="color" id="covFrontColor" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Upload Gambar Latar Cover Depan</label>
+            <div style="display:flex; gap:6px;">
+              <input type="file" id="uploadCoverFront" accept="image/*" style="font-size:11px;" />
+              <button class="btn btn-danger btn-sm" id="btnClearCoverFront">Hapus</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Cover Belakang (Buat / Upload)</div>
+          <div class="field">
+            <label>Judul Cover Belakang</label>
+            <input type="text" id="covBackTitle" />
+          </div>
+          <div class="field">
+            <label>Isi / Doa Ringkas</label>
+            <textarea id="covBackBody"></textarea>
+          </div>
+          <div class="field">
+            <label>Catatan Bawah</label>
+            <input type="text" id="covBackNote" />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Warna Latar</label>
+              <input type="color" id="covBackBg" />
+            </div>
+            <div class="field">
+              <label>Warna Teks</label>
+              <input type="color" id="covBackColor" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Upload Gambar Latar Cover Belakang</label>
+            <div style="display:flex; gap:6px;">
+              <input type="file" id="uploadCoverBack" accept="image/*" style="font-size:11px;" />
+              <button class="btn btn-danger btn-sm" id="btnClearCoverBack">Hapus</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Urutan Halaman Bingkai</span>
+            <button class="btn btn-sm" id="btnResetOrder">Reset Urutan</button>
+          </div>
+          <p class="item-sub" style="margin:0 0 8px 0;">
+            Gunakan tombol <b>↑ / ↓</b> untuk memindahkan atau <b>Tukar</b> pada 2 bingkai untuk saling menukar posisi. Daftar Isi otomatis mengikuti urutan terbaru.
+          </p>
+          <div id="frameOrderList"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: AYAT & DOA TAMBAHAN -->
+      <div class="tab-body" id="tab-ayat">
+        <div class="card">
+          <div class="card-title">Surat Yasin & Tahlil (Sheet "Ayat")</div>
+          <div class="toggle-row">
+            <div>
+              <div class="item-title">Tampilkan Terjemahan</div>
+              <div class="item-sub">Otomatis mengubah buku Yasin & sinkron ke Spreadsheet</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="cfgShowTerjemahan" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="item-sub" id="ayatStats" style="margin-top:6px;">Memuat data dari sheet Ayat...</div>
+          <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-sm" id="btnReseedAyat">Muat Ulang 83 Ayat Yasin & Tahlil ke Sheet</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Tambah / Edit Doa Tambahan</div>
+          <input type="hidden" id="doaEditId" />
+          <div class="field">
+            <label>Judul Doa</label>
+            <input type="text" id="doaJudul" placeholder="Misal: Doa Ziarah Kubur" />
+          </div>
+          <div class="field">
+            <label>Teks Arab</label>
+            <textarea id="doaArab" dir="rtl" placeholder="اَلسَّلَامُ عَلَيْكُمْ ..."></textarea>
+          </div>
+          <div class="field">
+            <label>Terjemahan / Keterangan</label>
+            <textarea id="doaTerjemahan" placeholder="Arti doa..."></textarea>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-primary" id="btnSaveDoa">Simpan Doa</button>
+            <button class="btn" id="btnCancelDoa" style="display:none;">Batal Edit</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Daftar Doa Tambahan (Ceklist)</div>
+          <div id="doaList"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: DRAFT TERSIMPAN -->
+      <div class="tab-body" id="tab-draft">
+        <div class="card">
+          <div class="card-title">Simpan Draft Desain Saat Ini</div>
+          <input type="hidden" id="draftEditId" />
+          <div class="field">
+            <label>Nama Draft</label>
+            <input type="text" id="draftNama" placeholder="Contoh: Yasin A4 2 Kolom - Keluarga Bpk. Ahmad" />
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-primary" id="btnSaveDraft">Simpan Draft</button>
+            <button class="btn" id="btnCancelDraft" style="display:none;">Batal Edit</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Daftar Draft Tersimpan</div>
+          <div id="draftList"></div>
+        </div>
+      </div>
+    </section>
 
     <!-- PANEL PREVIEW (SELALU DITAMPILKAN) -->
     <section class="preview-pane">
       <div class="preview-toolbar">
-        <div class="print-group">
-          <button class="btn btn-primary btn-sm" id="printAllBtn" type="button">Cetak Semua</button>
-          <select id="printPageSelect" title="Pilih halaman cetak"></select>
-          <button class="btn btn-sm" id="printPageBtn" type="button">Cetak Per Halaman</button>
-          <select id="printAyatSelect" title="Pilih ayat cetak"></select>
-          <button class="btn btn-sm" id="printAyatBtn" type="button">Cetak Per Ayat</button>
+        <div class="preview-toolbar-group">
+          <button class="btn btn-primary btn-sm" id="btnPrintAll">Cetak Semua</button>
+          <select id="selectPrintSheet" style="width:auto; padding:4px 6px; font-size:11.5px;"></select>
+          <button class="btn btn-accent btn-sm" id="btnPrintOne">Cetak Halaman Ini</button>
         </div>
-        <div class="print-group">
-          <label style="font-size:11px;font-weight:600;color:#4a5e56;">Zoom</label>
-          <input type="range" id="zoomRange" min="30" max="115" value="65" style="width:75px;" />
-          <button class="btn btn-sm mobile-preview-toggle" id="togglePreviewHeightBtn" type="button">Perbesar</button>
+        <div class="preview-toolbar-group">
+          <label style="font-size:11px; color:var(--muted);">Zoom</label>
+          <input type="range" id="zoomSlider" min="25" max="100" value="55" style="width:85px;" />
+          <span id="zoomLabel" style="font-size:11px; font-weight:700; min-width:34px;">55%</span>
         </div>
       </div>
-
-      <div class="preview-scroll" id="previewContainer">
-        <div class="sheet-label">Menarik data dari Google Spreadsheets...</div>
+      <div class="preview-canvas" id="previewCanvas">
+        <div style="padding:30px; color:#475569; font-size:13px;">Menarik data dari Google Spreadsheets...</div>
       </div>
     </section>
-
   </main>
 
-  <!-- AREA KHUSUS CETAK PER AYAT -->
-  <div id="singleAyatPrintArea"></div>
-
   <script>
-    // =================================================================
-    // TEMPEL URL WEB APP GOOGLE APPS SCRIPT ANDA DI BAWAH INI
-    // =================================================================
-    const GAS_URL = 'https://script.google.com/macros/s/AKfycbwhQzQuzulVbXReA2PbsxMegiHb50qDR51fQYYZMU6f-CceHdkC7t_7nFL74mi6yokw/exec';
+    /**
+     * ================================================================
+     * TANAMKAN URL WEB APP GOOGLE APPS SCRIPT (DEPLOYMENT URL) DI SINI
+     * ================================================================
+     */
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwbmNDtpK7iE-k6aPIF5v4EK79IqLDrooes2q9cICVBc4ykdj83V7cfpA3kOMNvmYqY/exec";
 
-    const POLL_INTERVAL_MS = 4000; // Sinkronisasi otomatis setiap 4 detik tanpa localStorage
-
-    const DEFAULT_CONFIG = {
-      paperSize: 'A4',
-      customW: 210,
-      customH: 297,
-      orientation: 'portrait',
-      marginTop: 10,
-      marginBottom: 10,
-      marginLeft: 10,
-      marginRight: 10,
-      rows: 1,
-      cols: 2,
-      gap: 6,
-      versesPerFrame: 7,
-      frameType: 'islamic',
-      frameColor: '#14533c',
-      frameWidth: 3,
-      frameImage: '',
-      showTranslation: true,
-      showLatin: false,
-      arabicSize: 16,
-      coverFront: {
-        enabled: true,
-        mode: 'create',
-        title: 'SURAT YASIN & TAHLIL',
-        subtitle: 'Mengenang Wafatnya Almarhum / Almarhumah',
-        footer: 'Keluarga Besar',
-        bgColor: '#14533c',
-        textColor: '#f5d98e',
-        image: ''
+    // State murni di memori (TANPA localStorage / sessionStorage)
+    const appState = {
+      settings: {
+        pageConfig: {
+          paperSize: 'A4',
+          customWidth: 210,
+          customHeight: 297,
+          orientation: 'landscape',
+          marginTop: 10,
+          marginRight: 10,
+          marginBottom: 10,
+          marginLeft: 10,
+          frameGap: 6,
+          rows: 1,
+          cols: 2,
+          frameStyle: 'islamic-double',
+          frameColor: '#1b4332',
+          frameBorderWidth: 2,
+          frameInnerPadding: 8,
+          showTerjemahan: true,
+          arabicFontSize: 15
+        },
+        coverDepan: {
+          judul: 'SURAT YASIN & TAHLIL',
+          subjudul: 'Mengenang Wafatnya',
+          namaAlmarhum: 'Alm. H. Ahmad Fulani',
+          tanggal: 'Wafat: 2026',
+          catatan: 'Keluarga Besar',
+          bgColor: '#0f2e22',
+          textColor: '#f3d98b'
+        },
+        coverBelakang: {
+          judul: 'DOA PENUTUP',
+          isi: 'Semoga amal ibadah almarhum diterima di sisi Allah SWT.',
+          catatan: 'Terima kasih atas doa Bapak/Ibu.',
+          bgColor: '#0f2e22',
+          textColor: '#f3d98b'
+        },
+        bingkaiImage: '',
+        coverDepanImage: '',
+        coverBelakangImage: '',
+        frameOrder: [],
+        activeDraftId: ''
       },
-      toc: {
-        enabled: true,
-        title: 'DAFTAR ISI'
-      },
-      coverBack: {
-        enabled: true,
-        mode: 'create',
-        title: 'TERIMA KASIH',
-        subtitle: 'Semoga amal ibadah beliau diterima di sisi Allah SWT.',
-        bgColor: '#14533c',
-        textColor: '#f5d98e',
-        image: ''
-      },
-      pageOrder: []
-    };
-
-    // State murni di memori (tanpa localStorage / sessionStorage)
-    let state = {
-      config: structuredClone(DEFAULT_CONFIG),
       ayat: [],
-      doa: [],
+      doaTambahan: [],
       drafts: [],
-      fingerprint: ''
+      zoom: 0.55,
+      swapSourceIndex: null,
+      lastSnapshotHash: ''
     };
 
-    let pushDebounceTimer = null;
-    let isPushing = false;
+    let pendingSaves = 0;
+    let saveTimer = null;
     let isPulling = false;
-    let hasPendingLocalEdit = false;
+    let activeEditLockUntil = 0;
 
+    // Utilitas dasar
     const $ = (id) => document.getElementById(id);
-
-    function setSyncStatus(mode, text) {
-      const dot = $('syncDot');
-      dot.className = 'dot' + (mode === 'saving' ? ' saving' : mode === 'error' ? ' error' : '');
-      $('syncText').textContent = text;
-    }
-
-    function mergeConfig(remoteCfg) {
-      if (!remoteCfg || typeof remoteCfg !== 'object') return structuredClone(DEFAULT_CONFIG);
-      return {
-        ...structuredClone(DEFAULT_CONFIG),
-        ...remoteCfg,
-        coverFront: { ...DEFAULT_CONFIG.coverFront, ...(remoteCfg.coverFront || {}) },
-        toc: { ...DEFAULT_CONFIG.toc, ...(remoteCfg.toc || {}) },
-        coverBack: { ...DEFAULT_CONFIG.coverBack, ...(remoteCfg.coverBack || {}) },
-        pageOrder: Array.isArray(remoteCfg.pageOrder) ? remoteCfg.pageOrder : []
-      };
-    }
-
-    // =================================================================
-    // SINKRONISASI ONLINE OTOMATIS (PULL TIAP 4 DETIK & AUTO-PUSH)
-    // =================================================================
-    async function pullFromSheets(forceApply) {
-      if (isPulling || isPushing || hasPendingLocalEdit) return;
-      if (!GAS_URL || GAS_URL.includes('GANTI_DENGAN_DEPLOYMENT_ID')) {
-        setSyncStatus('error', 'URL Apps Script belum diisi');
-        return;
-      }
-      isPulling = true;
-      try {
-        const res = await fetch(GAS_URL + '?t=' + Date.now(), { cache: 'no-store' });
-        const data = await res.json();
-        if (data.status !== 'ok') throw new Error(data.message || 'Gagal tarik data');
-
-        if (forceApply || data.fingerprint !== state.fingerprint) {
-          state.fingerprint = data.fingerprint;
-          state.ayat = Array.isArray(data.ayat) ? data.ayat : [];
-          state.doa = Array.isArray(data.doa) ? data.doa : [];
-          state.drafts = Array.isArray(data.drafts) ? data.drafts : [];
-          if (data.config) {
-            state.config = mergeConfig(data.config);
-          }
-          syncFormFromConfig();
-          renderDoaList();
-          renderDraftList();
-          renderAyatDropdown();
-          renderPreview();
-        }
-        const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        setSyncStatus('ok', 'Online tersinkron (' + jam + ')');
-      } catch (err) {
-        setSyncStatus('error', 'Gagal sinkron: cek URL/akses');
-      } finally {
-        isPulling = false;
-      }
-    }
-
-    async function pushToSheets(payload) {
-      if (!GAS_URL || GAS_URL.includes('GANTI_DENGAN_DEPLOYMENT_ID')) {
-        setSyncStatus('error', 'URL Apps Script belum diisi');
-        return;
-      }
-      isPushing = true;
-      setSyncStatus('saving', 'Mengirim ke Sheets...');
-      try {
-        const res = await fetch(GAS_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (data.status !== 'ok') throw new Error(data.message || 'Gagal simpan');
-
-        state.fingerprint = data.fingerprint;
-        state.ayat = Array.isArray(data.ayat) ? data.ayat : state.ayat;
-        state.doa = Array.isArray(data.doa) ? data.doa : state.doa;
-        state.drafts = Array.isArray(data.drafts) ? data.drafts : state.drafts;
-        if (data.config) state.config = mergeConfig(data.config);
-
-        renderDoaList();
-        renderDraftList();
-        renderAyatDropdown();
-        renderPreview();
-        setSyncStatus('ok', 'Tersimpan otomatis ke Sheets');
-      } catch (err) {
-        setSyncStatus('error', 'Gagal mengirim perubahan');
-      } finally {
-        isPushing = false;
-        hasPendingLocalEdit = false;
-      }
-    }
-
-    function scheduleConfigSave() {
-      hasPendingLocalEdit = true;
-      setSyncStatus('saving', 'Menyinkronkan perubahan...');
-      clearTimeout(pushDebounceTimer);
-      pushDebounceTimer = setTimeout(() => {
-        pushToSheets({ action: 'save_config', config: state.config });
-      }, 550);
-    }
-
-    // =================================================================
-    // KOMPRESI GAMBAR OTOMATIS AGAR AMAN DI SEL GOOGLE SPREADSHEETS
-    // =================================================================
-    function compressImageFile(file, maxWidth, quality, callback) {
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const scale = Math.min(1, maxWidth / img.width);
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          let dataUrl = canvas.toDataURL('image/webp', quality);
-          if (dataUrl.length > 42000) {
-            dataUrl = canvas.toDataURL('image/jpeg', 0.45);
-          }
-          callback(dataUrl);
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    // =================================================================
-    // SINKRONISASI FORM INPUT <-> CONFIG
-    // =================================================================
-    function syncFormFromConfig() {
-      const c = state.config;
-      $('paperSize').value = c.paperSize;
-      $('orientation').value = c.orientation;
-      $('customW').value = c.customW;
-      $('customH').value = c.customH;
-      $('customPaperBox').style.display = c.paperSize === 'custom' ? 'grid' : 'none';
-
-      $('rows').value = c.rows;
-      $('cols').value = c.cols;
-      $('gap').value = c.gap;
-      $('versesPerFrame').value = c.versesPerFrame;
-
-      $('marginTop').value = c.marginTop;
-      $('marginBottom').value = c.marginBottom;
-      $('marginLeft').value = c.marginLeft;
-      $('marginRight').value = c.marginRight;
-
-      $('frameType').value = c.frameType;
-      $('frameColor').value = c.frameColor;
-      $('frameWidth').value = c.frameWidth;
-      $('frameImageUrl').value = (c.frameImage && c.frameImage.startsWith('http')) ? c.frameImage : '';
-      $('frameStyleOpts').style.display = (c.frameType === 'image' || c.frameType === 'none') ? 'none' : 'grid';
-      $('frameImageOpts').style.display = c.frameType === 'image' ? 'block' : 'none';
-
-      $('cfEnabled').checked = c.coverFront.enabled;
-      $('cfMode').value = c.coverFront.mode;
-      $('cfTitle').value = c.coverFront.title;
-      $('cfSubtitle').value = c.coverFront.subtitle;
-      $('cfFooter').value = c.coverFront.footer;
-      $('cfBgColor').value = c.coverFront.bgColor;
-      $('cfTextColor').value = c.coverFront.textColor;
-      $('cfCreateBox').style.display = c.coverFront.mode === 'create' ? 'block' : 'none';
-      $('cfUploadBox').style.display = c.coverFront.mode === 'upload' ? 'block' : 'none';
-
-      $('tocEnabled').checked = c.toc.enabled;
-      $('tocTitle').value = c.toc.title;
-
-      $('cbEnabled').checked = c.coverBack.enabled;
-      $('cbMode').value = c.coverBack.mode;
-      $('cbTitle').value = c.coverBack.title;
-      $('cbSubtitle').value = c.coverBack.subtitle;
-      $('cbBgColor').value = c.coverBack.bgColor;
-      $('cbTextColor').value = c.coverBack.textColor;
-      $('cbCreateBox').style.display = c.coverBack.mode === 'create' ? 'block' : 'none';
-      $('cbUploadBox').style.display = c.coverBack.mode === 'upload' ? 'block' : 'none';
-
-      $('showTranslation').checked = c.showTranslation;
-      $('showLatin').checked = c.showLatin;
-      $('arabicSize').value = c.arabicSize;
-
-      const yasinCount = state.ayat.filter(a => a.kategori === 'Yasin').length;
-      const tahlilCount = state.ayat.filter(a => a.kategori !== 'Yasin').length;
-      $('ayatStats').textContent = 'Surat Yasin: ' + yasinCount + ' ayat | Tahlil: ' + tahlilCount + ' bacaan';
-    }
-
-    function readConfigFromForm() {
-      const c = state.config;
-      c.paperSize = $('paperSize').value;
-      c.orientation = $('orientation').value;
-      c.customW = Math.max(80, Number($('customW').value) || 210);
-      c.customH = Math.max(80, Number($('customH').value) || 297);
-      $('customPaperBox').style.display = c.paperSize === 'custom' ? 'grid' : 'none';
-
-      c.rows = Math.min(4, Math.max(1, Number($('rows').value) || 1));
-      c.cols = Math.min(4, Math.max(1, Number($('cols').value) || 1));
-      c.gap = Math.max(0, Number($('gap').value) || 0);
-      c.versesPerFrame = Math.min(20, Math.max(1, Number($('versesPerFrame').value) || 6));
-
-      c.marginTop = Math.max(0, Number($('marginTop').value) || 0);
-      c.marginBottom = Math.max(0, Number($('marginBottom').value) || 0);
-      c.marginLeft = Math.max(0, Number($('marginLeft').value) || 0);
-      c.marginRight = Math.max(0, Number($('marginRight').value) || 0);
-
-      c.frameType = $('frameType').value;
-      c.frameColor = $('frameColor').value;
-      c.frameWidth = Math.max(1, Number($('frameWidth').value) || 2);
-      if ($('frameImageUrl').value.trim()) {
-        c.frameImage = $('frameImageUrl').value.trim();
-      }
-      $('frameStyleOpts').style.display = (c.frameType === 'image' || c.frameType === 'none') ? 'none' : 'grid';
-      $('frameImageOpts').style.display = c.frameType === 'image' ? 'block' : 'none';
-
-      c.coverFront.enabled = $('cfEnabled').checked;
-      c.coverFront.mode = $('cfMode').value;
-      c.coverFront.title = $('cfTitle').value;
-      c.coverFront.subtitle = $('cfSubtitle').value;
-      c.coverFront.footer = $('cfFooter').value;
-      c.coverFront.bgColor = $('cfBgColor').value;
-      c.coverFront.textColor = $('cfTextColor').value;
-      $('cfCreateBox').style.display = c.coverFront.mode === 'create' ? 'block' : 'none';
-      $('cfUploadBox').style.display = c.coverFront.mode === 'upload' ? 'block' : 'none';
-
-      c.toc.enabled = $('tocEnabled').checked;
-      c.toc.title = $('tocTitle').value;
-
-      c.coverBack.enabled = $('cbEnabled').checked;
-      c.coverBack.mode = $('cbMode').value;
-      c.coverBack.title = $('cbTitle').value;
-      c.coverBack.subtitle = $('cbSubtitle').value;
-      c.coverBack.bgColor = $('cbBgColor').value;
-      c.coverBack.textColor = $('cbTextColor').value;
-      $('cbCreateBox').style.display = c.coverBack.mode === 'create' ? 'block' : 'none';
-      $('cbUploadBox').style.display = c.coverBack.mode === 'upload' ? 'block' : 'none';
-
-      c.showTranslation = $('showTranslation').checked;
-      c.showLatin = $('showLatin').checked;
-      c.arabicSize = Math.min(32, Math.max(11, Number($('arabicSize').value) || 16));
-
-      renderPreview();
-      scheduleConfigSave();
-    }
-
-    // =================================================================
-    // PEMBANGUNAN BINGKAI HALAMAN & TUKAR POSISI
-    // =================================================================
-    function getPaperDimensions() {
-      const c = state.config;
-      let w = 210, h = 297;
-      if (c.paperSize === 'F4') { w = 215; h = 330; }
-      else if (c.paperSize === 'custom') { w = c.customW; h = c.customH; }
-      return c.orientation === 'landscape' ? { w: h, h: w } : { w: w, h: h };
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
+    function esc(str) {
+      return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
     }
 
-    function buildLogicalFrames() {
-      const c = state.config;
-      const frames = [];
-      const perFrame = Math.max(1, c.versesPerFrame);
+    function setSyncStatus(mode, text) {
+      const dot = $('syncDot');
+      dot.className = 'sync-dot' + (mode === 'busy' ? ' busy' : mode === 'err' ? ' err' : '');
+      $('syncText').textContent = text;
+    }
+
+    // ==================== SINKRONISASI ONLINE 4 DETIK ====================
+    async function pullFromSpreadsheet(force = false) {
+      if (isPulling) return;
+      if (!force && (pendingSaves > 0 || Date.now() < activeEditLockUntil)) return;
+      if (GAS_WEB_APP_URL.includes('GANTI_DENGAN_DEPLOYMENT_ID')) {
+        setSyncStatus('err', 'URL Apps Script belum diisi');
+        renderAll();
+        return;
+      }
+
+      isPulling = true;
+      try {
+        const res = await fetch(GAS_WEB_APP_URL + '?action=pull&t=' + Date.now(), { cache: 'no-store' });
+        const json = await res.json();
+        if (json.status === 'ok') {
+          applyServerData(json);
+          const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          setSyncStatus('ok', 'Online • ' + jam);
+        } else {
+          setSyncStatus('err', 'Error: ' + (json.message || 'Gagal tarik'));
+        }
+      } catch (err) {
+        setSyncStatus('err', 'Koneksi terputus (coba lagi 4 dtk)');
+      } finally {
+        isPulling = false;
+      }
+    }
+
+    async function postToSpreadsheet(action, payload) {
+      if (GAS_WEB_APP_URL.includes('GANTI_DENGAN_DEPLOYMENT_ID')) {
+        setSyncStatus('err', 'Isi GAS_WEB_APP_URL dulu');
+        return;
+      }
+      pendingSaves++;
+      setSyncStatus('busy', 'Menyinkronkan...');
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action, payload })
+        });
+        const json = await res.json();
+        if (json.status === 'ok') {
+          applyServerData(json);
+          const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          setSyncStatus('ok', 'Tersimpan • ' + jam);
+        } else {
+          setSyncStatus('err', 'Gagal simpan: ' + (json.message || ''));
+        }
+      } catch (err) {
+        setSyncStatus('err', 'Gagal kirim ke Spreadsheet');
+      } finally {
+        pendingSaves = Math.max(0, pendingSaves - 1);
+      }
+    }
+
+    function scheduleSettingsSync(keysToSync) {
+      activeEditLockUntil = Date.now() + 1800;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        const payload = {};
+        (keysToSync || ['pageConfig', 'coverDepan', 'coverBelakang', 'frameOrder']).forEach(k => {
+          payload[k] = appState.settings[k];
+        });
+        postToSpreadsheet('saveSettings', payload);
+      }, 650);
+    }
+
+    function applyServerData(json) {
+      const hash = JSON.stringify({ s: json.settings, a: json.ayat, d: json.doaTambahan, dr: json.drafts });
+      if (hash === appState.lastSnapshotHash) return;
+      appState.lastSnapshotHash = hash;
+
+      if (json.settings) appState.settings = json.settings;
+      if (Array.isArray(json.ayat)) appState.ayat = json.ayat;
+      if (Array.isArray(json.doaTambahan)) appState.doaTambahan = json.doaTambahan;
+      if (Array.isArray(json.drafts)) appState.drafts = json.drafts;
+
+      syncInputsFromState();
+      renderAll();
+    }
+
+    // ==================== SINKRONISASI FORM INPUT ====================
+    function setInputSafe(id, val) {
+      const el = $(id);
+      if (!el || document.activeElement === el) return;
+      if (el.type === 'checkbox') el.checked = Boolean(val);
+      else el.value = val ?? '';
+    }
+
+    function syncInputsFromState() {
+      const c = appState.settings.pageConfig;
+      const cf = appState.settings.coverDepan;
+      const cb = appState.settings.coverBelakang;
+
+      setInputSafe('cfgPaperSize', c.paperSize);
+      setInputSafe('cfgOrientation', c.orientation);
+      setInputSafe('cfgCustomW', c.customWidth);
+      setInputSafe('cfgCustomH', c.customHeight);
+      $('customPaperRow').style.display = c.paperSize === 'CUSTOM' ? 'grid' : 'none';
+
+      setInputSafe('cfgRows', c.rows);
+      setInputSafe('cfgCols', c.cols);
+      setInputSafe('cfgFrameGap', c.frameGap);
+      setInputSafe('cfgMarginTop', c.marginTop);
+      setInputSafe('cfgMarginBottom', c.marginBottom);
+      setInputSafe('cfgMarginLeft', c.marginLeft);
+      setInputSafe('cfgMarginRight', c.marginRight);
+      setInputSafe('cfgFrameStyle', c.frameStyle);
+      setInputSafe('cfgFrameColor', c.frameColor);
+      setInputSafe('cfgFramePadding', c.frameInnerPadding);
+      setInputSafe('cfgArabicSize', c.arabicFontSize || 15);
+      setInputSafe('cfgShowTerjemahan', c.showTerjemahan);
+
+      setInputSafe('covFrontTitle', cf.judul);
+      setInputSafe('covFrontSub', cf.subjudul);
+      setInputSafe('covFrontName', cf.namaAlmarhum);
+      setInputSafe('covFrontDate', cf.tanggal);
+      setInputSafe('covFrontNote', cf.catatan);
+      setInputSafe('covFrontBg', cf.bgColor);
+      setInputSafe('covFrontColor', cf.textColor);
+
+      setInputSafe('covBackTitle', cb.judul);
+      setInputSafe('covBackBody', cb.isi);
+      setInputSafe('covBackNote', cb.catatan);
+      setInputSafe('covBackBg', cb.bgColor);
+      setInputSafe('covBackColor', cb.textColor);
+    }
+
+    function getPaperDimensionsMm() {
+      const c = appState.settings.pageConfig;
+      let w = 210, h = 297;
+      if (c.paperSize === 'F4') { w = 215; h = 330; }
+      else if (c.paperSize === 'CUSTOM') {
+        w = Math.max(80, Number(c.customWidth) || 210);
+        h = Math.max(80, Number(c.customHeight) || 297);
+      }
+      if (c.orientation === 'landscape') return { width: Math.max(w, h), height: Math.min(w, h) };
+      return { width: Math.min(w, h), height: Math.max(w, h) };
+    }
+
+    // ==================== KOMPRESI GAMBAR AGAR AMAN DI SPREADSHEET ====================
+    function compressImageToDataUrl(file, maxDim = 560, quality = 0.62) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > h && w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else if (h >= w && h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            let dataUrl = canvas.toDataURL('image/webp', quality);
+            if (dataUrl.length > 42000) dataUrl = canvas.toDataURL('image/jpeg', 0.45);
+            if (dataUrl.length > 46000) {
+              alert('Gambar terlalu besar untuk sel Spreadsheet. Gunakan gambar yang lebih sederhana.');
+              reject(new Error('Terlalu besar'));
+              return;
+            }
+            resolve(dataUrl);
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ==================== MESIN PAGINASI & URUTAN BINGKAI ====================
+    function buildOrderedPages() {
+      const c = appState.settings.pageConfig;
+      const paper = getPaperDimensionsMm();
+      const rows = Math.max(1, Math.min(4, Number(c.rows) || 1));
+      const cols = Math.max(1, Math.min(4, Number(c.cols) || 1));
+      const frameH = (paper.height - Number(c.marginTop) - Number(c.marginBottom) - (rows - 1) * Number(c.frameGap)) / rows;
+      const frameW = (paper.width - Number(c.marginLeft) - Number(c.marginRight) - (cols - 1) * Number(c.frameGap)) / cols;
+      const usableArea = Math.max(3000, (frameW - 16) * (frameH - 26));
+      const fontScale = (Number(c.arabicFontSize) || 15) / 15;
+      const baseCapacity = Math.max(160, Math.floor((usableArea / 22) / fontScale));
+
+      const rawPages = [];
 
       // 1. Cover Depan
-      if (c.coverFront.enabled) {
-        frames.push({ key: 'cover_front', label: 'Cover Depan', type: 'cover_front' });
-      }
+      rawPages.push({
+        key: 'cover_depan',
+        label: 'Cover Depan',
+        section: 'Cover Depan',
+        type: 'cover_depan'
+      });
 
-      // 2. Placeholder Daftar Isi (nomor halaman diisi setelah seluruh konten terbentuk)
-      if (c.toc.enabled) {
-        frames.push({ key: 'toc', label: 'Daftar Isi', type: 'toc' });
-      }
+      // 2. Daftar Isi (konten diisi setelah urutan final diketahui)
+      rawPages.push({
+        key: 'daftar_isi',
+        label: 'Daftar Isi',
+        section: 'Daftar Isi',
+        type: 'daftar_isi'
+      });
 
-      // 3. Surat Yasin
-      const yasin = state.ayat.filter(a => a.kategori === 'Yasin');
-      for (let i = 0; i < yasin.length; i += perFrame) {
-        const chunk = yasin.slice(i, i + perFrame);
-        const startNo = chunk[0].nomor_ayat;
-        const endNo = chunk[chunk.length - 1].nomor_ayat;
-        frames.push({
-          key: 'yasin_' + Math.floor(i / perFrame),
-          label: 'Surat Yasin (Ayat ' + startNo + '-' + endNo + ')',
-          type: 'ayat',
-          section: 'Surat Yasin',
-          items: chunk
-        });
-      }
+      // 3. Paginasi Surat Yasin
+      const yasinList = appState.ayat.filter(a => a.aktif && a.kategori.toLowerCase() === 'yasin');
+      paginateAyatSection(yasinList, 'yasin', 'Surat Yasin', baseCapacity, c.showTerjemahan, rawPages);
 
-      // 4. Bacaan Tahlil
-      const tahlil = state.ayat.filter(a => a.kategori !== 'Yasin');
-      for (let i = 0; i < tahlil.length; i += perFrame) {
-        const chunk = tahlil.slice(i, i + perFrame);
-        frames.push({
-          key: 'tahlil_' + Math.floor(i / perFrame),
-          label: 'Bacaan Tahlil (Bagian ' + (Math.floor(i / perFrame) + 1) + ')',
-          type: 'ayat',
-          section: 'Bacaan Tahlil',
-          items: chunk
-        });
-      }
+      // 4. Paginasi Tahlil
+      const tahlilList = appState.ayat.filter(a => a.aktif && a.kategori.toLowerCase() !== 'yasin');
+      paginateAyatSection(tahlilList, 'tahlil', 'Bacaan Tahlil', baseCapacity, c.showTerjemahan, rawPages);
 
       // 5. Doa Tambahan (hanya yang dicentang)
-      const activeDoa = state.doa.filter(d => d.dipilih);
-      const doaPerFrame = Math.max(1, Math.floor(perFrame / 2));
-      for (let i = 0; i < activeDoa.length; i += doaPerFrame) {
-        const chunk = activeDoa.slice(i, i + doaPerFrame);
-        frames.push({
-          key: 'doa_' + Math.floor(i / doaPerFrame),
-          label: 'Doa Tambahan (Bagian ' + (Math.floor(i / doaPerFrame) + 1) + ')',
-          type: 'doa',
-          section: 'Doa Tambahan',
-          items: chunk
+      const activeDoa = appState.doaTambahan.filter(d => d.dipilih);
+      if (activeDoa.length > 0) {
+        let chunk = [];
+        let weight = 0;
+        let pIdx = 1;
+        activeDoa.forEach((doa, idx) => {
+          const w = (doa.teksArab.length * 1.4) + (c.showTerjemahan ? doa.terjemahan.length * 0.9 : 0) + 90;
+          if (chunk.length > 0 && weight + w > baseCapacity) {
+            rawPages.push({
+              key: 'doa_' + pIdx,
+              label: 'Doa Tambahan (Hal ' + pIdx + ')',
+              section: chunk[0].judul,
+              doaTitles: chunk.map(x => x.judul),
+              type: 'doa',
+              items: chunk
+            });
+            chunk = [];
+            weight = 0;
+            pIdx++;
+          }
+          chunk.push(doa);
+          weight += w;
+          if (idx === activeDoa.length - 1 && chunk.length > 0) {
+            rawPages.push({
+              key: 'doa_' + pIdx,
+              label: 'Doa Tambahan (Hal ' + pIdx + ')',
+              section: chunk[0].judul,
+              doaTitles: chunk.map(x => x.judul),
+              type: 'doa',
+              items: chunk
+            });
+          }
         });
       }
 
       // 6. Cover Belakang
-      if (c.coverBack.enabled) {
-        frames.push({ key: 'cover_back', label: 'Cover Belakang', type: 'cover_back' });
-      }
+      rawPages.push({
+        key: 'cover_belakang',
+        label: 'Cover Belakang',
+        section: 'Cover Belakang',
+        type: 'cover_belakang'
+      });
 
-      // Terapkan urutan custom jika user menukar posisi bingkai
-      const mapByKey = new Map(frames.map(f => [f.key, f]));
-      let orderedKeys = [];
-      if (Array.isArray(c.pageOrder) && c.pageOrder.length > 0) {
-        c.pageOrder.forEach(k => { if (mapByKey.has(k)) orderedKeys.push(k); });
-        frames.forEach(f => {
-          if (!orderedKeys.includes(f.key)) {
-            const cbIdx = orderedKeys.indexOf('cover_back');
-            if (cbIdx >= 0 && f.key !== 'cover_back') orderedKeys.splice(cbIdx, 0, f.key);
-            else orderedKeys.push(f.key);
-          }
-        });
-      } else {
-        orderedKeys = frames.map(f => f.key);
-      }
-
-      return orderedKeys.map(k => mapByKey.get(k));
-    }
-
-    function swapFramePosition(idx, delta) {
-      const ordered = buildLogicalFrames();
-      const target = idx + delta;
-      if (target < 0 || target >= ordered.length) return;
-      const keys = ordered.map(f => f.key);
-      const temp = keys[idx];
-      keys[idx] = keys[target];
-      keys[target] = temp;
-      state.config.pageOrder = keys;
-      renderPreview();
-      scheduleConfigSave();
-    }
-
-    function renderFrameOrderManager(orderedFrames) {
-      const container = $('frameOrderList');
-      const perSheet = state.config.rows * state.config.cols;
-      container.innerHTML = orderedFrames.map((f, idx) => {
-        const sheetNo = Math.floor(idx / perSheet) + 1;
-        const slotNo = (idx % perSheet) + 1;
-        return `
-          <div class="list-item">
-            <div class="list-item-info">
-              <div class="list-item-title">${idx + 1}. ${escapeHtml(f.label)}</div>
-              <div class="list-item-sub">Kertas Hal. ${sheetNo} - Bingkai ${slotNo}</div>
-            </div>
-            <div class="btn-row">
-              <button class="btn btn-sm" type="button" onclick="swapFramePosition(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>Naik</button>
-              <button class="btn btn-sm" type="button" onclick="swapFramePosition(${idx}, 1)" ${idx === orderedFrames.length - 1 ? 'disabled' : ''}>Turun</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderSingleFrameHtml(frame, frameNumber, tocEntries) {
-      const c = state.config;
-      let frameClass = 'book-frame';
-      let frameStyle = '';
-
-      if (c.frameType === 'classic') {
-        frameClass += ' frame-classic';
-        frameStyle = `border-color:${c.frameColor};border-width:${c.frameWidth}px;`;
-      } else if (c.frameType === 'minimal') {
-        frameClass += ' frame-minimal';
-        frameStyle = `border-color:${c.frameColor};border-width:${c.frameWidth}px;`;
-      } else if (c.frameType === 'islamic') {
-        frameClass += ' frame-islamic';
-        frameStyle = `border-color:${c.frameColor};color:${c.frameColor};border-width:${c.frameWidth}px;`;
-      }
-
-      const bgImgHtml = (c.frameType === 'image' && c.frameImage)
-        ? `<img class="frame-image-bg" src="${escapeHtml(c.frameImage)}" alt="Bingkai" />`
-        : '';
-
-      if (!frame) {
-        return `<div class="book-frame" style="border:1px dashed #e2e8e5;"></div>`;
-      }
-
-      if (frame.type === 'cover_front') {
-        const cf = c.coverFront;
-        if (cf.mode === 'upload' && cf.image) {
-          return `<div class="${frameClass}" style="${frameStyle}"><img class="cover-img-full" src="${escapeHtml(cf.image)}" alt="Cover Depan" /></div>`;
+      // Terapkan urutan bingkai tersimpan (frameOrder)
+      const savedOrder = Array.isArray(appState.settings.frameOrder) ? appState.settings.frameOrder : [];
+      const pageMap = new Map(rawPages.map(p => [p.key, p]));
+      const ordered = [];
+      savedOrder.forEach(k => {
+        if (pageMap.has(k)) {
+          ordered.push(pageMap.get(k));
+          pageMap.delete(k);
         }
-        return `
-          <div class="${frameClass}" style="${frameStyle}">
-            <div class="cover-box" style="background:${cf.bgColor};color:${cf.textColor};">
-              <div class="cover-ornament">
-                <div style="font-family:'Amiri',serif;font-size:18px;">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>
-                <div>
-                  <h2 class="cover-title">${escapeHtml(cf.title)}</h2>
-                  <p class="cover-sub">${escapeHtml(cf.subtitle).replace(/\n/g, '<br>')}</p>
-                </div>
-                <div class="cover-foot">${escapeHtml(cf.footer)}</div>
-              </div>
-            </div>
-          </div>
-        `;
-      }
+      });
+      pageMap.forEach(p => ordered.push(p));
 
-      if (frame.type === 'cover_back') {
-        const cb = c.coverBack;
-        if (cb.mode === 'upload' && cb.image) {
-          return `<div class="${frameClass}" style="${frameStyle}"><img class="cover-img-full" src="${escapeHtml(cb.image)}" alt="Cover Belakang" /></div>`;
+      // Hitung Daftar Isi dinamis mengikuti urutan bingkai terbaru
+      const tocEntries = [];
+      const seenSections = new Set();
+      ordered.forEach((p, idx) => {
+        const pageNum = idx + 1;
+        if (p.type === 'cover_depan' || p.type === 'daftar_isi') return;
+        if (p.type === 'doa') {
+          (p.doaTitles || []).forEach(title => {
+            tocEntries.push({ title: 'Doa: ' + title, pageNum });
+          });
+        } else if (!seenSections.has(p.section)) {
+          seenSections.add(p.section);
+          tocEntries.push({ title: p.section, pageNum });
         }
+      });
+
+      ordered.forEach(p => {
+        if (p.type === 'daftar_isi') p.tocEntries = tocEntries;
+      });
+
+      return ordered;
+    }
+
+    function paginateAyatSection(list, prefix, title, capacity, showTrans, out) {
+      if (!list.length) return;
+      let chunk = [];
+      let weight = 0;
+      let pageNo = 1;
+      list.forEach((item, idx) => {
+        const w = (item.teksArab.length * 1.45) + (showTrans ? item.terjemahan.length * 0.85 : 0) + 55;
+        if (chunk.length > 0 && weight + w > capacity) {
+          out.push({
+            key: prefix + '_' + pageNo,
+            label: `${title} (Bag. ${pageNo}: Ayat ${chunk[0].nomorAyat}-${chunk[chunk.length - 1].nomorAyat})`,
+            section: title,
+            type: 'ayat',
+            sectionTitle: pageNo === 1 ? title : title + ' (Lanjutan)',
+            items: chunk
+          });
+          chunk = [];
+          weight = 0;
+          pageNo++;
+        }
+        chunk.push(item);
+        weight += w;
+        if (idx === list.length - 1 && chunk.length > 0) {
+          out.push({
+            key: prefix + '_' + pageNo,
+            label: `${title} (Bag. ${pageNo}: Ayat ${chunk[0].nomorAyat}-${chunk[chunk.length - 1].nomorAyat})`,
+            section: title,
+            type: 'ayat',
+            sectionTitle: pageNo === 1 ? title : title + ' (Lanjutan)',
+            items: chunk
+          });
+        }
+      });
+    }
+
+    // ==================== RENDER FRAME & PREVIEW ====================
+    function getFrameOrnamentSvg(style, color) {
+      if (style === 'none' || style === 'image') return '';
+      if (style === 'simple') {
+        return `<svg class="frame-svg-ornament" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <rect x="1.5" y="1.5" width="97" height="97" fill="none" stroke="${esc(color)}" stroke-width="1.2"/>
+        </svg>`;
+      }
+      if (style === 'classic-double') {
+        return `<svg class="frame-svg-ornament" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <rect x="1.5" y="1.5" width="97" height="97" fill="none" stroke="${esc(color)}" stroke-width="1.4"/>
+          <rect x="3.5" y="3.5" width="93" height="93" fill="none" stroke="${esc(color)}" stroke-width="0.6"/>
+        </svg>`;
+      }
+      // islamic-double
+      return `<svg class="frame-svg-ornament" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <rect x="1.5" y="1.5" width="97" height="97" fill="none" stroke="${esc(color)}" stroke-width="1.3"/>
+        <rect x="3.8" y="3.8" width="92.4" height="92.4" fill="none" stroke="${esc(color)}" stroke-width="0.6" stroke-dasharray="2 1"/>
+        <path d="M1.5 10 L10 1.5 M90 1.5 L98.5 10 M1.5 90 L10 98.5 M90 98.5 L98.5 90" stroke="${esc(color)}" stroke-width="1.4" fill="none"/>
+        <circle cx="5.5" cy="5.5" r="1.3" fill="${esc(color)}"/>
+        <circle cx="94.5" cy="5.5" r="1.3" fill="${esc(color)}"/>
+        <circle cx="5.5" cy="94.5" r="1.3" fill="${esc(color)}"/>
+        <circle cx="94.5" cy="94.5" r="1.3" fill="${esc(color)}"/>
+      </svg>`;
+    }
+
+    function renderFrameContent(page, globalIdx) {
+      const c = appState.settings.pageConfig;
+      const cf = appState.settings.coverDepan;
+      const cb = appState.settings.coverBelakang;
+      const arabSize = Number(c.arabicFontSize) || 15;
+
+      if (page.type === 'cover_depan') {
+        const bgImg = appState.settings.coverDepanImage
+          ? `background-image:url('${appState.settings.coverDepanImage}');`
+          : '';
         return `
-          <div class="${frameClass}" style="${frameStyle}">
-            <div class="cover-box" style="background:${cb.bgColor};color:${cb.textColor};">
-              <div class="cover-ornament">
-                <div></div>
-                <div>
-                  <h2 class="cover-title">${escapeHtml(cb.title)}</h2>
-                  <p class="cover-sub">${escapeHtml(cb.subtitle).replace(/\n/g, '<br>')}</p>
-                </div>
-                <div class="cover-foot">Buku Yasin &amp; Tahlil</div>
+          <div class="cover-box" style="background-color:${esc(cf.bgColor)}; color:${esc(cf.textColor)}; ${bgImg}">
+            <div class="cover-overlay">
+              <div style="font-size:15px; font-weight:700; letter-spacing:1px;">${esc(cf.judul)}</div>
+              <div style="font-size:10px; margin-top:6px; opacity:0.9;">${esc(cf.subjudul)}</div>
+              <div style="font-size:14px; font-weight:700; margin:10px 0; border-top:1px solid currentColor; border-bottom:1px solid currentColor; padding:6px 0;">
+                ${esc(cf.namaAlmarhum)}
               </div>
+              <div style="font-size:10px;">${esc(cf.tanggal)}</div>
+              <div style="font-size:9.5px; margin-top:10px; opacity:0.9;">${esc(cf.catatan)}</div>
             </div>
-          </div>
-        `;
+          </div>`;
       }
 
-      if (frame.type === 'toc') {
-        const rowsHtml = tocEntries.map(t => `
+      if (page.type === 'cover_belakang') {
+        const bgImg = appState.settings.coverBelakangImage
+          ? `background-image:url('${appState.settings.coverBelakangImage}');`
+          : '';
+        return `
+          <div class="cover-box" style="background-color:${esc(cb.bgColor)}; color:${esc(cb.textColor)}; ${bgImg}">
+            <div class="cover-overlay">
+              <div style="font-size:13px; font-weight:700; margin-bottom:8px;">${esc(cb.judul)}</div>
+              <div style="font-size:10px; line-height:1.5;">${esc(cb.isi)}</div>
+              <div style="font-size:9.5px; margin-top:12px; opacity:0.9;">${esc(cb.catatan)}</div>
+            </div>
+          </div>`;
+      }
+
+      if (page.type === 'daftar_isi') {
+        const rowsHtml = (page.tocEntries || []).map(e => `
           <div class="toc-row">
-            <span>${escapeHtml(t.title)}</span>
-            <strong>Bingkai ${t.frameNo}</strong>
+            <span>${esc(e.title)}</span>
+            <b>Hal. ${e.pageNum}</b>
           </div>
         `).join('');
         return `
-          <div class="${frameClass}" style="${frameStyle}">
-            ${bgImgHtml}
-            <div class="frame-inner" style="color:#18221e;">
-              <div class="toc-title">${escapeHtml(c.toc.title)}</div>
-              <div>${rowsHtml}</div>
-              <div class="frame-footer">${frameNumber}</div>
-            </div>
-          </div>
-        `;
+          <div class="page-section-title">DAFTAR ISI</div>
+          <div style="flex:1;">${rowsHtml || '<div class="item-sub">Belum ada isi</div>'}</div>
+          <div class="page-footer-num">${globalIdx + 1}</div>`;
       }
 
-      if (frame.type === 'ayat') {
-        const versesHtml = frame.items.map(v => `
-          <div class="verse-block">
-            <div class="verse-arabic" style="font-size:${c.arabicSize}px;">
-              ${escapeHtml(v.arab)} <span class="verse-num">${escapeHtml(v.nomor_ayat)}</span>
+      if (page.type === 'ayat') {
+        const itemsHtml = page.items.map(it => `
+          <div class="ayat-block">
+            <div class="arabic-text" style="font-size:${arabSize}px;">
+              ${esc(it.teksArab)} <span class="ayat-num-badge">${it.nomorAyat}</span>
             </div>
-            ${c.showLatin && v.latin ? `<div class="verse-latin">${escapeHtml(v.latin)}</div>` : ''}
-            ${c.showTranslation && v.terjemahan ? `<div class="verse-tr">${escapeHtml(v.terjemahan)}</div>` : ''}
+            ${c.showTerjemahan ? `<div class="terjemahan-text">${it.nomorAyat}. ${esc(it.terjemahan)}</div>` : ''}
           </div>
         `).join('');
-
         return `
-          <div class="${frameClass}" style="${frameStyle}">
-            ${bgImgHtml}
-            <div class="frame-inner" style="color:#18221e;">
-              <div class="frame-header">${escapeHtml(frame.section)}</div>
-              <div class="verse-list">${versesHtml}</div>
-              <div class="frame-footer">${frameNumber}</div>
-            </div>
-          </div>
-        `;
+          <div class="page-section-title">${esc(page.sectionTitle)}</div>
+          <div style="flex:1; overflow:hidden;">${itemsHtml}</div>
+          <div class="page-footer-num">${globalIdx + 1}</div>`;
       }
 
-      if (frame.type === 'doa') {
-        const doaHtml = frame.items.map(d => `
-          <div class="verse-block">
-            <div class="doa-heading">${escapeHtml(d.judul)}</div>
-            <div class="verse-arabic" style="font-size:${c.arabicSize}px;">${escapeHtml(d.arab)}</div>
-            ${c.showTranslation && d.terjemahan ? `<div class="verse-tr">${escapeHtml(d.terjemahan)}</div>` : ''}
+      if (page.type === 'doa') {
+        const itemsHtml = page.items.map(d => `
+          <div class="ayat-block">
+            <div style="font-size:10.5px; font-weight:700; color:var(--primary); margin-bottom:2px;">${esc(d.judul)}</div>
+            <div class="arabic-text" style="font-size:${arabSize}px;">${esc(d.teksArab)}</div>
+            ${c.showTerjemahan ? `<div class="terjemahan-text">${esc(d.terjemahan)}</div>` : ''}
           </div>
         `).join('');
-
         return `
-          <div class="${frameClass}" style="${frameStyle}">
-            ${bgImgHtml}
-            <div class="frame-inner" style="color:#18221e;">
-              <div class="frame-header">Doa Tambahan</div>
-              <div class="verse-list">${doaHtml}</div>
-              <div class="frame-footer">${frameNumber}</div>
-            </div>
-          </div>
-        `;
+          <div class="page-section-title">DOA TAMBAHAN</div>
+          <div style="flex:1; overflow:hidden;">${itemsHtml}</div>
+          <div class="page-footer-num">${globalIdx + 1}</div>`;
       }
 
       return '';
     }
 
-    // =================================================================
-    // RENDER LIVE PREVIEW & PENGATURAN CETAK
-    // =================================================================
-    function renderPreview() {
-      const c = state.config;
-      const dim = getPaperDimensions();
-      const zoom = Number($('zoomRange').value) / 100;
-      const orderedFrames = buildLogicalFrames();
-      const perSheet = Math.max(1, c.rows * c.cols);
+    function renderAll() {
+      const orderedPages = buildOrderedPages();
+      renderPreviewSheets(orderedPages);
+      renderOrderList(orderedPages);
+      renderDoaList();
+      renderDraftList();
+      renderAyatStats();
+    }
 
-      // Hitung entri Daftar Isi otomatis sesuai posisi bingkai terkini
-      const tocEntries = [];
-      const seenSections = new Set();
-      orderedFrames.forEach((f, idx) => {
-        if (f.section && !seenSections.has(f.section)) {
-          seenSections.add(f.section);
-          tocEntries.push({ title: f.section, frameNo: idx + 1 });
-        }
-      });
+    function renderPreviewSheets(orderedPages) {
+      const c = appState.settings.pageConfig;
+      const paper = getPaperDimensionsMm();
+      const rows = Math.max(1, Math.min(4, Number(c.rows) || 1));
+      const cols = Math.max(1, Math.min(4, Number(c.cols) || 1));
+      const perSheet = rows * cols;
+      const totalSheets = Math.max(1, Math.ceil(orderedPages.length / perSheet));
 
-      // Update CSS @page dinamis sesuai ukuran kertas & orientasi
-      $('dynamicPrintStyle').textContent = `
-        @page {
-          size: ${dim.w}mm ${dim.h}mm;
-          margin: 0;
-        }
-      `;
+      // Update CSS @page dinamis untuk cetak presisi
+      $('dynamicPrintStyle').textContent = `@page { size: ${paper.width}mm ${paper.height}mm; margin: 0; }`;
 
-      const totalSheets = Math.max(1, Math.ceil(orderedFrames.length / perSheet));
-      let html = '';
-
+      // Update dropdown pilihan cetak per halaman
+      const prevSelect = $('selectPrintSheet');
+      const prevVal = prevSelect.value;
+      prevSelect.innerHTML = '';
       for (let s = 0; s < totalSheets; s++) {
-        let slotsHtml = '';
-        for (let k = 0; k < perSheet; k++) {
-          const fIdx = s * perSheet + k;
-          const frame = orderedFrames[fIdx] || null;
-          slotsHtml += renderSingleFrameHtml(frame, fIdx + 1, tocEntries);
-        }
+        const opt = document.createElement('option');
+        opt.value = String(s);
+        opt.textContent = `Lembar ${s + 1} / ${totalSheets}`;
+        prevSelect.appendChild(opt);
+      }
+      if (Number(prevVal) < totalSheets) prevSelect.value = prevVal;
 
-        // Konversi mm ke px layar (1mm ≈ 3.7795px)
-        const pxW = dim.w * 3.7795;
-        const pxH = dim.h * 3.7795;
+      const pxPerMm = 3.7795275591;
+      const scale = appState.zoom;
+      const scaledW = Math.round(paper.width * pxPerMm * scale);
+      const scaledH = Math.round(paper.height * pxPerMm * scale);
+
+      let html = '';
+      for (let s = 0; s < totalSheets; s++) {
+        let framesHtml = '';
+        for (let slot = 0; slot < perSheet; slot++) {
+          const gIdx = s * perSheet + slot;
+          const page = orderedPages[gIdx];
+          if (!page) {
+            framesHtml += `<div class="book-frame" style="border:1px dashed #cbd5e1; align-items:center; justify-content:center; color:#94a3b8; font-size:11px;">Bingkai Kosong</div>`;
+            continue;
+          }
+          const isCover = page.type === 'cover_depan' || page.type === 'cover_belakang';
+          const bgImgFrame = (!isCover && c.frameStyle === 'image' && appState.settings.bingkaiImage)
+            ? `<img class="frame-bg-img" src="${appState.settings.bingkaiImage}" alt="Bingkai" />`
+            : '';
+          const svgFrame = !isCover ? getFrameOrnamentSvg(c.frameStyle, c.frameColor) : '';
+          const padMm = isCover ? 0 : (Number(c.frameInnerPadding) || 8);
+          const swapActive = appState.swapSourceIndex === gIdx ? 'active-swap' : '';
+
+          framesHtml += `
+            <div class="book-frame">
+              ${bgImgFrame}
+              ${svgFrame}
+              <div class="frame-quick-controls">
+                <button title="Geser Mundur" onclick="moveFrame(${gIdx}, -1)">◀</button>
+                <button class="swap-btn ${swapActive}" title="Tukar Posisi Bingkai" onclick="handleSwapClick(${gIdx})">${swapActive ? 'Batal' : 'Tukar'}</button>
+                <button title="Geser Maju" onclick="moveFrame(${gIdx}, 1)">▶</button>
+              </div>
+              <div class="frame-inner" style="padding:${padMm}mm;">
+                ${renderFrameContent(page, gIdx)}
+              </div>
+            </div>`;
+        }
 
         html += `
-          <div class="sheet-wrapper" data-sheet="${s + 1}" style="height:${Math.round(pxH * zoom + 28)}px;">
-            <div class="sheet-label">Halaman Kertas ${s + 1} dari ${totalSheets} (${dim.w} x ${dim.h} mm)</div>
-            <div class="paper-sheet" style="
-              width:${dim.w}mm;
-              height:${dim.h}mm;
-              padding:${c.marginTop}mm ${c.marginRight}mm ${c.marginBottom}mm ${c.marginLeft}mm;
-              transform:scale(${zoom});
-            ">
-              <div class="paper-grid" style="
-                grid-template-rows:repeat(${c.rows}, 1fr);
-                grid-template-columns:repeat(${c.cols}, 1fr);
-                gap:${c.gap}mm;
+          <div class="sheet-wrapper" data-sheet-index="${s}">
+            <div class="sheet-header" style="max-width:${scaledW}px;">
+              <span>Lembar Cetak ${s + 1} (${paper.width}×${paper.height} mm • ${rows}×${cols} bingkai)</span>
+              <button class="btn btn-sm btn-accent" onclick="printSingleSheet(${s})">Cetak Lembar ${s + 1}</button>
+            </div>
+            <div class="sheet-scale-box" style="width:${scaledW}px; height:${scaledH}px;">
+              <div class="print-sheet" style="
+                width:${paper.width}mm;
+                height:${paper.height}mm;
+                padding:${c.marginTop}mm ${c.marginRight}mm ${c.marginBottom}mm ${c.marginLeft}mm;
+                gap:${c.frameGap}mm;
+                grid-template-rows:repeat(${rows}, 1fr);
+                grid-template-columns:repeat(${cols}, 1fr);
+                transform:scale(${scale});
               ">
-                ${slotsHtml}
+                ${framesHtml}
               </div>
             </div>
-          </div>
-        `;
+          </div>`;
       }
 
-      $('previewContainer').innerHTML = html;
+      $('previewCanvas').innerHTML = html;
+    }
 
-      // Update dropdown Cetak Per Halaman
-      const prevPage = $('printPageSelect').value;
-      let pageOpts = '';
-      for (let i = 1; i <= totalSheets; i++) {
-        pageOpts += `<option value="${i}">Hal. ${i}</option>`;
+    // ==================== URUTAN & TUKAR POSISI BINGKAI ====================
+    window.moveFrame = function(index, delta) {
+      const pages = buildOrderedPages();
+      const target = index + delta;
+      if (target < 0 || target >= pages.length) return;
+      const keys = pages.map(p => p.key);
+      [keys[index], keys[target]] = [keys[target], keys[index]];
+      appState.settings.frameOrder = keys;
+      appState.swapSourceIndex = null;
+      renderAll();
+      scheduleSettingsSync(['frameOrder']);
+    };
+
+    window.handleSwapClick = function(index) {
+      if (appState.swapSourceIndex === null) {
+        appState.swapSourceIndex = index;
+        renderAll();
+        return;
       }
-      $('printPageSelect').innerHTML = pageOpts;
-      if (prevPage && Number(prevPage) <= totalSheets) $('printPageSelect').value = prevPage;
+      if (appState.swapSourceIndex === index) {
+        appState.swapSourceIndex = null;
+        renderAll();
+        return;
+      }
+      const pages = buildOrderedPages();
+      const keys = pages.map(p => p.key);
+      const a = appState.swapSourceIndex;
+      const b = index;
+      [keys[a], keys[b]] = [keys[b], keys[a]];
+      appState.settings.frameOrder = keys;
+      appState.swapSourceIndex = null;
+      renderAll();
+      scheduleSettingsSync(['frameOrder']);
+    };
 
-      // Update daftar urutan bingkai di tab Urutan
-      renderFrameOrderManager(orderedFrames);
+    function renderOrderList(orderedPages) {
+      const container = $('frameOrderList');
+      container.innerHTML = orderedPages.map((p, idx) => {
+        const isSelected = appState.swapSourceIndex === idx;
+        return `
+          <div class="list-item ${isSelected ? 'swap-selected' : ''}">
+            <div class="item-meta">
+              <div class="item-title">#${idx + 1} • ${esc(p.label)}</div>
+            </div>
+            <div class="item-actions">
+              <button class="btn btn-sm" onclick="moveFrame(${idx}, -1)">↑</button>
+              <button class="btn btn-sm" onclick="moveFrame(${idx}, 1)">↓</button>
+              <button class="btn btn-sm ${isSelected ? 'btn-danger' : 'btn-accent'}" onclick="handleSwapClick(${idx})">
+                ${isSelected ? 'Pilih Tujuan...' : 'Tukar'}
+              </button>
+            </div>
+          </div>`;
+      }).join('');
     }
 
-    function renderAyatDropdown() {
-      const prev = $('printAyatSelect').value;
-      $('printAyatSelect').innerHTML = state.ayat.map(a =>
-        `<option value="${escapeHtml(a.id)}">${escapeHtml(a.kategori)} #${escapeHtml(a.nomor_ayat)}</option>`
-      ).join('');
-      if (prev) $('printAyatSelect').value = prev;
-    }
-
-    // =================================================================
-    // CRUD DOA TAMBAHAN (CEKLIST, TAMBAH, EDIT, HAPUS)
-    // =================================================================
+    // ==================== DOA TAMBAHAN (CEKLIST, EDIT, HAPUS) ====================
     function renderDoaList() {
-      const container = $('doaList');
-      if (!state.doa.length) {
-        container.innerHTML = '<div class="list-item-sub">Belum ada doa tambahan.</div>';
+      const box = $('doaList');
+      if (!appState.doaTambahan.length) {
+        box.innerHTML = '<div class="item-sub">Belum ada doa tambahan.</div>';
         return;
       }
-      container.innerHTML = state.doa.map(d => `
+      box.innerHTML = appState.doaTambahan.map(d => `
         <div class="list-item">
-          <input type="checkbox" ${d.dipilih ? 'checked' : ''} onchange="toggleDoaCheck('${escapeHtml(d.id)}', this.checked)" />
-          <div class="list-item-info">
-            <div class="list-item-title">${escapeHtml(d.judul)}</div>
-            <div class="list-item-sub">${escapeHtml(d.terjemahan).slice(0, 65)}</div>
+          <input type="checkbox" ${d.dipilih ? 'checked' : ''} onchange="toggleDoa('${esc(d.id)}', this.checked)" style="margin-top:3px; width:16px; height:16px; cursor:pointer;" />
+          <div class="item-meta">
+            <div class="item-title">${esc(d.judul)}</div>
+            <div class="arabic-text" style="font-size:13px; line-height:1.5;">${esc(d.teksArab)}</div>
+            <div class="item-sub">${esc(d.terjemahan)}</div>
           </div>
-          <div class="btn-row">
-            <button class="btn btn-sm" type="button" onclick="editDoa('${escapeHtml(d.id)}')">Edit</button>
-            <button class="btn btn-sm btn-danger" type="button" onclick="deleteDoa('${escapeHtml(d.id)}')">Hapus</button>
+          <div class="item-actions">
+            <button class="btn btn-sm" onclick="editDoa('${esc(d.id)}')">Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteDoa('${esc(d.id)}')">Hapus</button>
           </div>
         </div>
       `).join('');
     }
 
-    window.toggleDoaCheck = function (id, checked) {
-      const item = state.doa.find(d => d.id === id);
-      if (!item) return;
-      item.dipilih = checked;
-      renderPreview();
-      pushToSheets({
-        action: 'save_doa',
-        id: item.id,
-        judul: item.judul,
-        arab: item.arab,
-        terjemahan: item.terjemahan,
-        dipilih: checked
-      });
+    window.toggleDoa = function(id, checked) {
+      const item = appState.doaTambahan.find(x => x.id === id);
+      if (item) item.dipilih = checked;
+      renderAll();
+      postToSpreadsheet('toggleDoa', { id, dipilih: checked });
     };
 
-    window.editDoa = function (id) {
-      const item = state.doa.find(d => d.id === id);
+    window.editDoa = function(id) {
+      const item = appState.doaTambahan.find(x => x.id === id);
       if (!item) return;
-      $('editDoaId').value = item.id;
+      $('doaEditId').value = item.id;
       $('doaJudul').value = item.judul;
-      $('doaArab').value = item.arab;
+      $('doaArab').value = item.teksArab;
       $('doaTerjemahan').value = item.terjemahan;
-      $('doaFormTitle').textContent = 'Edit Doa Tambahan';
-      $('cancelDoaBtn').style.display = 'inline-flex';
+      $('btnSaveDoa').textContent = 'Update Doa';
+      $('btnCancelDoa').style.display = 'inline-flex';
     };
 
-    window.deleteDoa = function (id) {
-      if (!confirm('Hapus doa ini dari Google Sheets?')) return;
-      state.doa = state.doa.filter(d => d.id !== id);
-      renderDoaList();
-      renderPreview();
-      pushToSheets({ action: 'delete_doa', id: id });
+    window.deleteDoa = function(id) {
+      if (!confirm('Hapus doa tambahan ini dari Spreadsheet?')) return;
+      appState.doaTambahan = appState.doaTambahan.filter(x => x.id !== id);
+      renderAll();
+      postToSpreadsheet('deleteDoa', { id });
     };
 
-    function resetDoaForm() {
-      $('editDoaId').value = '';
-      $('doaJudul').value = '';
-      $('doaArab').value = '';
-      $('doaTerjemahan').value = '';
-      $('doaFormTitle').textContent = 'Tambah Doa Baru';
-      $('cancelDoaBtn').style.display = 'none';
+    function renderAyatStats() {
+      const yasinCount = appState.ayat.filter(a => a.kategori.toLowerCase() === 'yasin').length;
+      const tahlilCount = appState.ayat.filter(a => a.kategori.toLowerCase() !== 'yasin').length;
+      $('ayatStats').textContent = `Tersinkron: ${yasinCount} baris Surat Yasin & ${tahlilCount} baris Tahlil (1 ayat = 1 baris di Sheet "Ayat").`;
     }
 
-    // =================================================================
-    // CRUD DRAFT HALAMAN (GUNAKAN, EDIT, HAPUS)
-    // =================================================================
+    // ==================== DRAFT (SIMPAN, GUNAKAN, EDIT, HAPUS) ====================
     function renderDraftList() {
-      const container = $('draftList');
-      if (!state.drafts.length) {
-        container.innerHTML = '<div class="list-item-sub">Belum ada draft tersimpan di Spreadsheet.</div>';
+      const box = $('draftList');
+      if (!appState.drafts.length) {
+        box.innerHTML = '<div class="item-sub">Belum ada draft tersimpan di sheet Draft.</div>';
         return;
       }
-      container.innerHTML = state.drafts.map(dr => `
+      box.innerHTML = appState.drafts.map(dr => `
         <div class="list-item">
-          <div class="list-item-info">
-            <div class="list-item-title">${escapeHtml(dr.nama_draft)}</div>
-            <div class="list-item-sub">${dr.updated_at ? new Date(dr.updated_at).toLocaleString('id-ID') : ''}</div>
+          <div class="item-meta">
+            <div class="item-title">${esc(dr.nama)}</div>
+            <div class="item-sub">Diperbarui: ${dr.updatedAt ? new Date(dr.updatedAt).toLocaleString('id-ID') : '-'}</div>
           </div>
-          <div class="btn-row">
-            <button class="btn btn-sm btn-primary" type="button" onclick="useDraft('${escapeHtml(dr.id)}')">Gunakan</button>
-            <button class="btn btn-sm" type="button" onclick="editDraft('${escapeHtml(dr.id)}')">Edit</button>
-            <button class="btn btn-sm btn-danger" type="button" onclick="deleteDraft('${escapeHtml(dr.id)}')">Hapus</button>
+          <div class="item-actions">
+            <button class="btn btn-sm btn-primary" onclick="useDraft('${esc(dr.id)}')">Gunakan</button>
+            <button class="btn btn-sm" onclick="editDraft('${esc(dr.id)}')">Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteDraft('${esc(dr.id)}')">Hapus</button>
           </div>
         </div>
       `).join('');
     }
 
-    window.useDraft = function (id) {
-      const dr = state.drafts.find(d => d.id === id);
+    window.useDraft = function(id) {
+      const dr = appState.drafts.find(x => x.id === id);
       if (!dr || !dr.config) return;
-      state.config = mergeConfig(dr.config);
-      syncFormFromConfig();
-      renderPreview();
-      pushToSheets({ action: 'save_config', config: state.config });
+      if (dr.config.pageConfig) appState.settings.pageConfig = dr.config.pageConfig;
+      if (dr.config.coverDepan) appState.settings.coverDepan = dr.config.coverDepan;
+      if (dr.config.coverBelakang) appState.settings.coverBelakang = dr.config.coverBelakang;
+      if (Array.isArray(dr.config.frameOrder)) appState.settings.frameOrder = dr.config.frameOrder;
+      appState.settings.activeDraftId = id;
+      syncInputsFromState();
+      renderAll();
+      postToSpreadsheet('saveSettings', {
+        pageConfig: appState.settings.pageConfig,
+        coverDepan: appState.settings.coverDepan,
+        coverBelakang: appState.settings.coverBelakang,
+        frameOrder: appState.settings.frameOrder,
+        activeDraftId: id
+      });
     };
 
-    window.editDraft = function (id) {
-      const dr = state.drafts.find(d => d.id === id);
+    window.editDraft = function(id) {
+      const dr = appState.drafts.find(x => x.id === id);
       if (!dr) return;
-      $('editDraftId').value = dr.id;
-      $('draftName').value = dr.nama_draft;
-      $('draftFormTitle').textContent = 'Edit Draft (Menyimpan tata letak aktif ke draft ini)';
-      $('cancelDraftBtn').style.display = 'inline-flex';
+      $('draftEditId').value = dr.id;
+      $('draftNama').value = dr.nama;
+      $('btnSaveDraft').textContent = 'Perbarui Draft Dengan Desain Aktif';
+      $('btnCancelDraft').style.display = 'inline-flex';
     };
 
-    window.deleteDraft = function (id) {
+    window.deleteDraft = function(id) {
       if (!confirm('Hapus draft ini dari Spreadsheet?')) return;
-      state.drafts = state.drafts.filter(d => d.id !== id);
-      renderDraftList();
-      pushToSheets({ action: 'delete_draft', id: id });
+      appState.drafts = appState.drafts.filter(x => x.id !== id);
+      renderAll();
+      postToSpreadsheet('deleteDraft', { id });
     };
 
-    function resetDraftForm() {
-      $('editDraftId').value = '';
-      $('draftName').value = '';
-      $('draftFormTitle').textContent = 'Simpan Draft Halaman';
-      $('cancelDraftBtn').style.display = 'none';
+    // ==================== CETAK (SEMUA & PER HALAMAN) ====================
+    window.printSingleSheet = function(sheetIndex) {
+      document.body.classList.add('print-single-mode');
+      document.querySelectorAll('.sheet-wrapper').forEach(el => {
+        el.classList.toggle('print-target', Number(el.dataset.sheetIndex) === Number(sheetIndex));
+      });
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove('print-single-mode');
+        document.querySelectorAll('.sheet-wrapper').forEach(el => el.classList.remove('print-target'));
+      }, 300);
+    };
+
+    function printAllSheets() {
+      document.body.classList.remove('print-single-mode');
+      window.print();
     }
 
-    // =================================================================
-    // FITUR CETAK: SEMUA, PER HALAMAN, PER AYAT
-    // =================================================================
-    function cleanupPrintModes() {
-      document.body.classList.remove('print-page-mode', 'print-ayat-mode');
-      document.querySelectorAll('.sheet-wrapper.print-target').forEach(el => el.classList.remove('print-target'));
+    // ==================== BINDING EVENT LISTENER ====================
+    function bindEvents() {
+      // Tab navigation
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-body').forEach(t => t.classList.remove('active'));
+          btn.classList.add('active');
+          $(btn.dataset.tab).classList.add('active');
+        });
+      });
+
+      // Pengaturan Halaman
+      const bindPageField = (id, key, isNum = false) => {
+        const el = $(id);
+        const evt = el.tagName === 'SELECT' || el.type === 'checkbox' ? 'change' : 'input';
+        el.addEventListener(evt, () => {
+          const val = el.type === 'checkbox' ? el.checked : (isNum ? Number(el.value) : el.value);
+          appState.settings.pageConfig[key] = val;
+          if (key === 'paperSize') {
+            $('customPaperRow').style.display = val === 'CUSTOM' ? 'grid' : 'none';
+          }
+          renderAll();
+          scheduleSettingsSync(['pageConfig']);
+        });
+      };
+
+      bindPageField('cfgPaperSize', 'paperSize');
+      bindPageField('cfgOrientation', 'orientation');
+      bindPageField('cfgCustomW', 'customWidth', true);
+      bindPageField('cfgCustomH', 'customHeight', true);
+      bindPageField('cfgRows', 'rows', true);
+      bindPageField('cfgCols', 'cols', true);
+      bindPageField('cfgFrameGap', 'frameGap', true);
+      bindPageField('cfgMarginTop', 'marginTop', true);
+      bindPageField('cfgMarginBottom', 'marginBottom', true);
+      bindPageField('cfgMarginLeft', 'marginLeft', true);
+      bindPageField('cfgMarginRight', 'marginRight', true);
+      bindPageField('cfgFrameStyle', 'frameStyle');
+      bindPageField('cfgFrameColor', 'frameColor');
+      bindPageField('cfgFramePadding', 'frameInnerPadding', true);
+      bindPageField('cfgArabicSize', 'arabicFontSize', true);
+      bindPageField('cfgShowTerjemahan', 'showTerjemahan');
+
+      // Cover Depan & Belakang
+      const bindCover = (id, target, key) => {
+        $(id).addEventListener('input', () => {
+          appState.settings[target][key] = $(id).value;
+          renderAll();
+          scheduleSettingsSync([target]);
+        });
+      };
+      bindCover('covFrontTitle', 'coverDepan', 'judul');
+      bindCover('covFrontSub', 'coverDepan', 'subjudul');
+      bindCover('covFrontName', 'coverDepan', 'namaAlmarhum');
+      bindCover('covFrontDate', 'coverDepan', 'tanggal');
+      bindCover('covFrontNote', 'coverDepan', 'catatan');
+      bindCover('covFrontBg', 'coverDepan', 'bgColor');
+      bindCover('covFrontColor', 'coverDepan', 'textColor');
+
+      bindCover('covBackTitle', 'coverBelakang', 'judul');
+      bindCover('covBackBody', 'coverBelakang', 'isi');
+      bindCover('covBackNote', 'coverBelakang', 'catatan');
+      bindCover('covBackBg', 'coverBelakang', 'bgColor');
+      bindCover('covBackColor', 'coverBelakang', 'textColor');
+
+      // Upload Gambar Bingkai & Cover
+      const bindUpload = (inputId, settingKey, autoFrameMode = false) => {
+        $(inputId).addEventListener('change', async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          try {
+            const dataUrl = await compressImageToDataUrl(file);
+            appState.settings[settingKey] = dataUrl;
+            const payload = { [settingKey]: dataUrl };
+            if (autoFrameMode) {
+              appState.settings.pageConfig.frameStyle = 'image';
+              payload.pageConfig = appState.settings.pageConfig;
+              syncInputsFromState();
+            }
+            renderAll();
+            postToSpreadsheet('saveSettings', payload);
+          } catch (err) {}
+          e.target.value = '';
+        });
+      };
+      bindUpload('uploadBingkai', 'bingkaiImage', true);
+      bindUpload('uploadCoverFront', 'coverDepanImage');
+      bindUpload('uploadCoverBack', 'coverBelakangImage');
+
+      $('btnClearBingkai').addEventListener('click', () => {
+        appState.settings.bingkaiImage = '';
+        renderAll();
+        postToSpreadsheet('saveSettings', { bingkaiImage: '' });
+      });
+      $('btnClearCoverFront').addEventListener('click', () => {
+        appState.settings.coverDepanImage = '';
+        renderAll();
+        postToSpreadsheet('saveSettings', { coverDepanImage: '' });
+      });
+      $('btnClearCoverBack').addEventListener('click', () => {
+        appState.settings.coverBelakangImage = '';
+        renderAll();
+        postToSpreadsheet('saveSettings', { coverBelakangImage: '' });
+      });
+
+      // Reset Urutan Bingkai
+      $('btnResetOrder').addEventListener('click', () => {
+        appState.settings.frameOrder = [];
+        appState.swapSourceIndex = null;
+        renderAll();
+        postToSpreadsheet('saveSettings', { frameOrder: [] });
+      });
+
+      // Muat ulang 83 Ayat Yasin & Tahlil ke Spreadsheet
+      $('btnReseedAyat').addEventListener('click', () => {
+        if (!confirm('Isi ulang seluruh 83 ayat Surat Yasin dan Tahlil ke sheet Ayat?')) return;
+        postToSpreadsheet('reseedAyat', {});
+      });
+
+      // Simpan Doa Tambahan
+      $('btnSaveDoa').addEventListener('click', () => {
+        const judul = $('doaJudul').value.trim();
+        const teksArab = $('doaArab').value.trim();
+        const terjemahan = $('doaTerjemahan').value.trim();
+        if (!judul || !teksArab) {
+          alert('Judul doa dan teks Arab wajib diisi.');
+          return;
+        }
+        const editId = $('doaEditId').value;
+        const existing = appState.doaTambahan.find(x => x.id === editId);
+        const payload = {
+          id: editId || ('DOA-' + Date.now()),
+          judul,
+          teksArab,
+          terjemahan,
+          dipilih: existing ? existing.dipilih : true,
+          urutan: existing ? existing.urutan : appState.doaTambahan.length + 1
+        };
+        if (existing) Object.assign(existing, payload);
+        else appState.doaTambahan.push(payload);
+
+        $('doaEditId').value = '';
+        $('doaJudul').value = '';
+        $('doaArab').value = '';
+        $('doaTerjemahan').value = '';
+        $('btnSaveDoa').textContent = 'Simpan Doa';
+        $('btnCancelDoa').style.display = 'none';
+
+        renderAll();
+        postToSpreadsheet('saveDoa', payload);
+      });
+
+      $('btnCancelDoa').addEventListener('click', () => {
+        $('doaEditId').value = '';
+        $('doaJudul').value = '';
+        $('doaArab').value = '';
+        $('doaTerjemahan').value = '';
+        $('btnSaveDoa').textContent = 'Simpan Doa';
+        $('btnCancelDoa').style.display = 'none';
+      });
+
+      // Simpan / Edit Draft
+      $('btnSaveDraft').addEventListener('click', () => {
+        const nama = $('draftNama').value.trim();
+        if (!nama) {
+          alert('Masukkan nama draft terlebih dahulu.');
+          return;
+        }
+        const editId = $('draftEditId').value;
+        const payload = {
+          id: editId || ('DRAFT-' + Date.now()),
+          nama,
+          config: {
+            pageConfig: appState.settings.pageConfig,
+            coverDepan: appState.settings.coverDepan,
+            coverBelakang: appState.settings.coverBelakang,
+            frameOrder: appState.settings.frameOrder
+          }
+        };
+        $('draftEditId').value = '';
+        $('draftNama').value = '';
+        $('btnSaveDraft').textContent = 'Simpan Draft';
+        $('btnCancelDraft').style.display = 'none';
+        postToSpreadsheet('saveDraft', payload);
+      });
+
+      $('btnCancelDraft').addEventListener('click', () => {
+        $('draftEditId').value = '';
+        $('draftNama').value = '';
+        $('btnSaveDraft').textContent = 'Simpan Draft';
+        $('btnCancelDraft').style.display = 'none';
+      });
+
+      // Preview Controls (Cetak & Zoom)
+      $('btnPrintAll').addEventListener('click', printAllSheets);
+      $('btnPrintOne').addEventListener('click', () => {
+        printSingleSheet(Number($('selectPrintSheet').value) || 0);
+      });
+
+      $('zoomSlider').addEventListener('input', (e) => {
+        const pct = Number(e.target.value);
+        appState.zoom = pct / 100;
+        $('zoomLabel').textContent = pct + '%';
+        renderPreviewSheets(buildOrderedPages());
+      });
     }
-    window.addEventListener('afterprint', cleanupPrintModes);
 
-    $('printAllBtn').addEventListener('click', () => {
-      cleanupPrintModes();
-      window.print();
-    });
-
-    $('printPageBtn').addEventListener('click', () => {
-      cleanupPrintModes();
-      const pageNo = $('printPageSelect').value;
-      const target = document.querySelector(`.sheet-wrapper[data-sheet="${pageNo}"]`);
-      if (!target) return;
-      document.body.classList.add('print-page-mode');
-      target.classList.add('print-target');
-      window.print();
-    });
-
-    $('printAyatBtn').addEventListener('click', () => {
-      cleanupPrintModes();
-      const ayatId = $('printAyatSelect').value;
-      const item = state.ayat.find(a => a.id === ayatId);
-      if (!item) return;
-
-      const c = state.config;
-      const dim = getPaperDimensions();
-      const frameHtml = renderSingleFrameHtml({
-        type: 'ayat',
-        section: item.kategori + ' - Ayat ' + item.nomor_ayat,
-        items: [item]
-      }, 1, []);
-
-      $('singleAyatPrintArea').innerHTML = `
-        <div class="paper-sheet" style="
-          width:${dim.w}mm;
-          height:${dim.h}mm;
-          padding:${c.marginTop}mm ${c.marginRight}mm ${c.marginBottom}mm ${c.marginLeft}mm;
-        ">
-          <div class="paper-grid" style="grid-template-rows:1fr;grid-template-columns:1fr;">
-            ${frameHtml}
-          </div>
-        </div>
-      `;
-      document.body.classList.add('print-ayat-mode');
-      window.print();
-    });
-
-    // =================================================================
-    // EVENT LISTENERS UI
-    // =================================================================
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
-        btn.classList.add('active');
-        $(btn.dataset.tab).classList.add('active');
-      });
-    });
-
-    const configInputs = [
-      'paperSize', 'orientation', 'customW', 'customH',
-      'rows', 'cols', 'gap', 'versesPerFrame',
-      'marginTop', 'marginBottom', 'marginLeft', 'marginRight',
-      'frameType', 'frameColor', 'frameWidth', 'frameImageUrl',
-      'cfEnabled', 'cfMode', 'cfTitle', 'cfSubtitle', 'cfFooter', 'cfBgColor', 'cfTextColor',
-      'tocEnabled', 'tocTitle',
-      'cbEnabled', 'cbMode', 'cbTitle', 'cbSubtitle', 'cbBgColor', 'cbTextColor',
-      'showTranslation', 'showLatin', 'arabicSize'
-    ];
-    configInputs.forEach(id => {
-      $(id).addEventListener('input', readConfigFromForm);
-      $(id).addEventListener('change', readConfigFromForm);
-    });
-
-    $('zoomRange').addEventListener('input', renderPreview);
-
-    $('togglePreviewHeightBtn').addEventListener('click', () => {
-      const ws = $('workspace');
-      const tall = ws.classList.toggle('preview-tall');
-      $('togglePreviewHeightBtn').textContent = tall ? 'Normal' : 'Perbesar';
-    });
-
-    // Upload gambar bingkai & cover
-    $('frameImageFile').addEventListener('change', (e) => {
-      if (!e.target.files[0]) return;
-      compressImageFile(e.target.files[0], 500, 0.65, (dataUrl) => {
-        state.config.frameImage = dataUrl;
-        renderPreview();
-        scheduleConfigSave();
-      });
-    });
-    $('clearFrameImageBtn').addEventListener('click', () => {
-      state.config.frameImage = '';
-      $('frameImageUrl').value = '';
-      $('frameImageFile').value = '';
-      renderPreview();
-      scheduleConfigSave();
-    });
-
-    $('cfImageFile').addEventListener('change', (e) => {
-      if (!e.target.files[0]) return;
-      compressImageFile(e.target.files[0], 480, 0.65, (dataUrl) => {
-        state.config.coverFront.image = dataUrl;
-        renderPreview();
-        scheduleConfigSave();
-      });
-    });
-    $('clearCfImageBtn').addEventListener('click', () => {
-      state.config.coverFront.image = '';
-      $('cfImageFile').value = '';
-      renderPreview();
-      scheduleConfigSave();
-    });
-
-    $('cbImageFile').addEventListener('change', (e) => {
-      if (!e.target.files[0]) return;
-      compressImageFile(e.target.files[0], 480, 0.65, (dataUrl) => {
-        state.config.coverBack.image = dataUrl;
-        renderPreview();
-        scheduleConfigSave();
-      });
-    });
-    $('clearCbImageBtn').addEventListener('click', () => {
-      state.config.coverBack.image = '';
-      $('cbImageFile').value = '';
-      renderPreview();
-      scheduleConfigSave();
-    });
-
-    $('resetOrderBtn').addEventListener('click', () => {
-      state.config.pageOrder = [];
-      renderPreview();
-      scheduleConfigSave();
-    });
-
-    $('saveDoaBtn').addEventListener('click', () => {
-      const judul = $('doaJudul').value.trim();
-      const arab = $('doaArab').value.trim();
-      const terjemahan = $('doaTerjemahan').value.trim();
-      if (!judul && !arab) return alert('Isi minimal judul atau teks Arab doa.');
-      const editId = $('editDoaId').value;
-      const existing = state.doa.find(d => d.id === editId);
-      pushToSheets({
-        action: 'save_doa',
-        id: editId || ('DOA-' + Date.now()),
-        judul: judul,
-        arab: arab,
-        terjemahan: terjemahan,
-        dipilih: existing ? existing.dipilih : true
-      });
-      resetDoaForm();
-    });
-    $('cancelDoaBtn').addEventListener('click', resetDoaForm);
-
-    $('saveDraftBtn').addEventListener('click', () => {
-      const nama = $('draftName').value.trim();
-      if (!nama) return alert('Masukkan nama draft terlebih dahulu.');
-      const editId = $('editDraftId').value;
-      pushToSheets({
-        action: 'save_draft',
-        id: editId || ('DRAFT-' + Date.now()),
-        nama_draft: nama,
-        config: state.config
-      });
-      resetDraftForm();
-    });
-    $('cancelDraftBtn').addEventListener('click', resetDraftForm);
-
-    $('reseedAyatBtn').addEventListener('click', () => {
-      if (!confirm('Tarik ulang seluruh 83 ayat Surat Yasin dan susunan Tahlil ke sheet Ayat?')) return;
-      pushToSheets({ action: 'reseed_ayat' });
-    });
-
-    // =================================================================
-    // STARTUP: TARIK DATA LANGSUNG & POLLING OTOMATIS SETIAP 4 DETIK
-    // =================================================================
-    syncFormFromConfig();
-    pullFromSheets(true);
-    setInterval(() => pullFromSheets(false), POLL_INTERVAL_MS);
+    // Inisialisasi aplikasi (selalu online, polling tiap 4 detik)
+    bindEvents();
+    syncInputsFromState();
+    pullFromSpreadsheet(true);
+    setInterval(() => pullFromSpreadsheet(false), 4000);
   </script>
 </body>
 </html>
